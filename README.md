@@ -60,7 +60,12 @@ graph TD
 │   ├── po-kit.md                             # Quy tắc PO, guardrails & biểu mẫu chuẩn
 │   ├── prompts-and-reviews.md                # Nhật ký Human-in-the-loop & review thực tế
 │   ├── skill.md                              # PO Discovery Skill (Single Source of Truth)
-│   └── ui-ux-skill.md                        # UI/UX Web Design & Component Skill
+│   ├── ui-ux-skill.md                        # UI/UX Web Design & Component Skill
+│   ├── requirements-skill.md                 # Requirements Skill GĐ3 (PRD + User Stories)
+│   ├── requirements-contract.md              # Quy tắc chung GĐ3: thẻ nguồn, ID, truy vết, AC
+│   ├── requirements-prd.md                   # Module PRD
+│   ├── requirements-user-stories.md          # Module User Stories + Backlog
+│   └── glossary.md                           # Thuật ngữ và từ viết tắt
 ├── 01-discovery/                             # Giai đoạn Nghiên cứu & Định nghĩa Sản phẩm
 │   ├── 01-market-and-needs.md                # Nhu cầu người dùng, phân tích đối thủ & Market Gap
 │   ├── 02-problem-statement.md               # Tuyên bố vấn đề chuẩn hóa & sơ đồ nguyên nhân - hệ quả
@@ -74,8 +79,11 @@ graph TD
 │   ├── component-library.md
 │   ├── design-tokens.md
 │   └── prototype-screens.md
-├── 03-requirements/                          # Đặc tả yêu cầu kỹ thuật & User Stories (File trống - Chờ GĐ 3)
-│   ├── product-backlog.md
+├── 03-requirements/                          # Đặc tả yêu cầu & User Stories (V1 DRAFT, chờ PO review)
+│   ├── README.md                             # Mục lục, đầu vào đã dùng, bảng độ phủ
+│   ├── prd.md                                # PRD: FR, BR, NFR, vai trò, thực thể nghiệp vụ
+│   ├── open-decisions.md                     # Câu hỏi mở, giả định, lỗi báo lại GĐ trước
+│   ├── product-backlog.md                    # Backlog 4 sprint + ma trận truy vết
 │   └── user-stories/
 │       ├── us-01-auth-and-profile.md
 │       ├── us-02-ai-itinerary-generator.md
