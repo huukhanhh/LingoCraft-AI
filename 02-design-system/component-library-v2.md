@@ -1,8 +1,8 @@
-﻿> **Liên kết ngữ cảnh:** [UI/UX Skill](../00-ai-harness/ui-ux-skill.md) | [Design Tokens](./design-tokens.md) | [Screens](./prototype-screens.md) | [Product Backlog](../03-requirements/product-backlog.md) | [Personas](../01-discovery/personas/persona-01-trip-planner.md)
+﻿> **Liên kết ngữ cảnh:** [UI/UX Skill](../00-ai-harness/ui-ux-skill.md) | [Design Tokens](./design-tokens.md) | [Screens](./prototype-screens.md) | [Product Backlog](../03-requirements/product-backlog.md)
 
 # Component Library — SmartTrip Web
 
-Đặc tả component tái sử dụng cho web responsive. Tên component là đề xuất; implementation cụ thể cần theo framework đã được nhóm chốt. Mọi giao diện dùng token trong `design-tokens.md`.
+Đặc tả component tái sử dụng cho web responsive. Tên component là đề xuất; implementation cụ thể cần theo framework đã được nhóm chốt. Mọi giao diện dùng token ngữ nghĩa thay vì mã màu cứng và ưu tiên component có sẵn trong thư viện.
 
 ## 1. Cấu trúc
 
@@ -50,19 +50,19 @@ graph TD
 
 ### `TripRequestForm`
 
-Thu thập điểm đến, ngày/thời lượng, số người, ngân sách, sở thích và nhịp độ. Cho phép bỏ trống trường tùy chọn, tóm tắt đầu vào và thông báo dữ liệu cần thiết trước khi gửi.
+Thu thập điểm đến, ngày/thời lượng, số người, ngân sách, sở thích và nhịp độ. Cho phép bỏ trống trường tùy chọn, tóm tắt đầu vào và thông báo dữ liệu chưa hoàn chỉnh trước khi tạo lịch trình.
 
 ### `ItineraryDay`
 
-Hiển thị ngày, hoạt động theo thứ tự, khoảng thời gian, khu vực và khoảng di chuyển nếu có. Có thông báo khi thời gian bị chồng lấn; không tự thay đổi thứ tự người dùng.
+Hiển thị ngày, hoạt động theo thứ tự, khoảng thời gian, khu vực và khoảng di chuyển nếu có. Có thông báo khi thời gian bị chồng lấn; không tự thay đổi thứ tự hoặc dữ liệu người dùng đã nhập.
 
 ### `ActivityCard`
 
-Hiển thị tên, mô tả ngắn, thời lượng, địa chỉ/khu vực và chi phí nếu có. Gắn nhãn nguồn/độ tin cậy cho dữ liệu ngoài; menu hành động có sửa, thay, xóa và di chuyển.
+Hiển thị tên, mô tả ngắn, thời lượng, địa chỉ/khu vực và chi phí nếu có. Gắn nhãn nguồn/độ tin cậy cho dữ liệu ngoài; menu hành động có sửa, thay, xóa.
 
 ### `BudgetSummary`
 
-Phân biệt tổng do người dùng nhập, tổng khoản có giá, khoản ước tính và khoản chưa có dữ liệu. Không hiển thị tổng như con số chính xác nếu còn khoản chưa xác định.
+Phân biệt tổng do người dùng nhập, tổng khoản có giá, khoản ước tính và khoản chưa có dữ liệu. Không hiển thị tổng như con số chính xác nếu còn khoản chưa xác minh.
 
 ### `ItineraryStatus`
 
@@ -70,7 +70,7 @@ Phân biệt bản nháp, đang tạo, đã lưu và lỗi. Khi AI/API lỗi, th
 
 ### `SourceFreshness`
 
-Hiển thị nguồn và thời điểm cập nhật bên cạnh dữ liệu giá/giờ/đường đi. Nếu thiếu nguồn hoặc quá cũ, hiện rõ “Chưa xác minh” thay vì tự tạo giá trị.
+Hiển thị nguồn và thời điểm cập nhật bên cạnh dữ liệu giá/giờ/đường đi. Nếu thiếu nguồn hoặc quá cũ, hiện rõ “Chưa xác minh” thay vì tự tạo giá trị hoặc độ tin cậy.
 
 ## 4. Responsive và accessibility
 
@@ -80,3 +80,28 @@ Hiển thị nguồn và thời điểm cập nhật bên cạnh dữ liệu gi�
 - Mọi thao tác có thể dùng bàn phím; focus không bị che và thứ tự tab theo luồng đọc.
 - Kiểm tra ở độ phóng đại 200%, tương phản và chế độ giảm chuyển động.
 
+## 5. Vibe Coding Skill — TripMate
+
+### 5.1. Mục tiêu
+
+Quy chuẩn hóa quy trình sử dụng AI hỗ trợ lập trình (**Vibe Coding**) cho dự án **TripMate**, đảm bảo code sinh ra đồng nhất với Design Tokens, tuân thủ Component Library, sạch, dễ bảo trì và xử lý minh bạch dữ liệu du lịch/AI.
+
+### 5.2. Nguyên tắc cốt lõi khi prompting (Context-First)
+
+- Luôn đính kèm ngữ cảnh từ `design-tokens-v2.md` và `component-library-v2.md` trước khi yêu cầu AI viết code giao diện.
+- Không hard-code giá trị giao diện; sử dụng semantic tokens, Light/Dark mode, thang khoảng cách bội số 4px và 6 cấp typography đã định nghĩa.
+- Ưu tiên lắp ghép từ các primitive (`Button`, `TextField`, `DateField`, `NumberField`, `Select`, `Chip`, `Alert`, `Toast`, `Dialog`) thay vì tạo component mới trùng lặp.
+
+### 5.3. Quy trình 4 bước
+
+1. **Định nghĩa phạm vi nhỏ (Atomic Task):** Chia tính năng thành từng khối nhỏ, ví dụ chỉ làm `TripRequestForm`, `ActivityCard` hoặc `BudgetSummary`.
+2. **Sinh khung giao diện và trạng thái:** Yêu cầu code đầy đủ các trạng thái bắt buộc: `default`, `hover`, `focus-visible`, `disabled`, `loading`, `error` và `empty`.
+3. **Kiểm tra Accessibility và Responsive:** Rà soát `aria-describedby`, điều hướng bàn phím, chiều cao nút tối thiểu 44px, tương phản WCAG AA, `prefers-reduced-motion`, Desktop hai cột và Mobile/Tablet một cột.
+4. **Review và Commit:** Đọc hiểu toàn bộ code AI sinh ra, loại bỏ code thừa và kiểm tra tính nhất quán với nghiệp vụ TripMate trước khi commit.
+
+### 5.4. TripMate Guardrails
+
+- Tách bạch khoản có giá thật, khoản ước tính và khoản chưa xác định trong `BudgetSummary`.
+- Dữ liệu lịch trình hoặc giá cả từ AI/người ngoài phải đi kèm `ItineraryStatus`, nhãn độ tin cậy và thời điểm cập nhật.
+- Nếu thiếu nguồn hoặc dữ liệu quá cũ, `SourceFreshness` phải hiển thị rõ **“Chưa xác minh”** thay vì tự tạo độ tin cậy.
+- Khi API tạo lịch trình thất bại hoặc validate một trường bị lỗi, tuyệt đối không làm mất dữ liệu hợp lệ người dùng đã nhập.
