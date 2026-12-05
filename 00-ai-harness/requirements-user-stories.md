@@ -31,7 +31,6 @@ Theo cây thư mục trong `README.md` của vault. Nhóm story theo Scope `[PRO
 | `user-stories/us-05-budget-expense-vietqr.md` | E-BUDGET | US-BUDGET-01…05 |
 | `product-backlog.md` | Tất cả | Bảng tổng, sprint, ma trận truy vết |
 
-Nếu PO muốn chia khác, ghi `REQ-OPEN-nn`; không đổi ID story khi đổi file.
 
 ### Mẫu một file `us-0x-*.md`
 
