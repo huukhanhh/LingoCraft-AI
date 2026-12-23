@@ -1,0 +1,353 @@
+import { randomUUID } from 'node:crypto';
+import request from 'supertest';
+import { expect, it, vi } from 'vitest';
+import { Timestamp } from 'firebase-admin/firestore';
+import { createApp } from '../../src/app.js';
+import { createFirebaseDeps } from '../../src/lib/deps.js';
+import { firestore, firebaseAuth } from '../../src/lib/firebase-admin.js';
+import { emulatorEnv, signIn } from './setup.js';
+const env = emulatorEnv();
+const db = firestore(env);
+const sendOtp = vi.fn(async () => {});
+const app = createApp({ env, deps: { ...createFirebaseDeps(env), sendOtp } });
+const testEmail = () => randomUUID() + '@example.test';
+const password = randomUUID();
+const base = '/api/v1';
+const trip = {
+  name: 'Mùa hè',
+  destination: 'Huế',
+  startDate: '2027-05-02',
+  endDate: '2027-05-05',
+  travelerCount: 3,
+};
+async function active() {
+  const email = testEmail();
+  const { uid } = await firebaseAuth(env).createUser({ email, password });
+  await firebaseAuth(env).setCustomUserClaims(uid, { status: 'active', role: 'user' });
+  await db
+    .collection('users')
+    .doc(uid)
+    .set({ uid, displayName: 'Thành viên', status: 'active', role: 'user', email });
+  return { uid, auth: { Authorization: 'Bearer ' + (await signIn(email, password)) } };
+}
+it('TC-AUTH-02/03/07: đăng ký, OTP, quyền và lưu sở thích', async () => {
+  const email = testEmail();
+  let otp = '';
+  const api = createApp({
+    env,
+    deps: {
+      ...createFirebaseDeps(env),
+      sendOtp: async (_env, _email, code) => {
+        otp = code;
+      },
+    },
+  });
+  const input = { email, password, displayName: 'Hà An', role: 'admin' };
+  const signup = await request(api)
+    .post(base + '/auth/register')
+    .send(input)
+    .expect(201);
+  expect(otp).toMatch(/^\d{6}$/);
+  expect(signup.body).toEqual({ uid: expect.any(String) });
+  await request(api)
+    .post(base + '/auth/register')
+    .send(input)
+    .expect(409);
+  const pending = { Authorization: 'Bearer ' + (await signIn(email, password)) };
+  expect(
+    (
+      await request(api)
+        .get(base + '/me')
+        .set(pending)
+        .expect(200)
+    ).body,
+  ).toMatchObject({ status: 'pending', role: 'user' });
+  await request(api)
+    .get(base + '/trips')
+    .set(pending)
+    .expect(403);
+  await request(api)
+    .post(base + '/auth/otp/resend')
+    .set(pending)
+    .expect(429);
+  const verify = (code: string) =>
+    request(api)
+      .post(base + '/auth/otp/verify')
+      .set(pending)
+      .send({ code });
+  expect(
+    (await verify(otp === '000000' ? '111111' : '000000').expect(400)).body.error.attemptsLeft,
+  ).toBe(4);
+  await verify(otp).expect(200);
+  const auth = { Authorization: 'Bearer ' + (await signIn(email, password)) };
+  const prefs = { interests: ['am_thuc'], pace: 'thu_tha' };
+  await request(api)
+    .put(base + '/me/preferences')
+    .set(auth)
+    .send(prefs)
+    .expect(204);
+  expect(
+    (
+      await request(api)
+        .get(base + '/me')
+        .set(auth)
+        .expect(200)
+    ).body,
+  ).toMatchObject({ ...prefs, status: 'active', role: 'user' });
+});
+it('TC-AUTH-02-03/03-03/04: lỗi gửi mail, hết hạn, hết số lần thử', async () => {
+  sendOtp.mockRejectedValueOnce(new Error('smtp'));
+  const email = testEmail();
+  await request(app)
+    .post(base + '/auth/register')
+    .send({ email, password, displayName: 'Hà An' })
+    .expect(502);
+  const pending = { Authorization: 'Bearer ' + (await signIn(email, password)) };
+  const { uid } = await firebaseAuth(env).getUserByEmail(email);
+  const ref = db.collection('otpCodes').doc(uid);
+  const verify = () =>
+    request(app)
+      .post(base + '/auth/otp/verify')
+      .set(pending)
+      .send({ code: '123456' });
+  await ref.update({ expiresAt: Timestamp.fromMillis(1), lastSentAt: Timestamp.fromMillis(1) });
+  expect((await verify().expect(400)).body.error.code).toBe('otp-expired');
+  await request(app)
+    .post(base + '/auth/otp/resend')
+    .set(pending)
+    .expect(204);
+  await ref.update({ attemptsLeft: 0 });
+  expect((await verify().expect(429)).body.error.code).toBe('otp-attempts-exceeded');
+});
+it('TC-TRIP, TC-COLLAB-01/04: tham gia lặp, thu hồi, giao việc và phân quyền', async () => {
+  const owner = await active(),
+    member = await active(),
+    guest = await active();
+  const create = () =>
+    request(app)
+      .post(base + '/trips')
+      .set(owner.auth)
+      .set('Idempotency-Key', 'first')
+      .send({ ...trip, organizerId: guest.uid });
+  const { id } = (await create().expect(201)).body;
+  expect((await create()).body.id).toBe(id);
+  const path = base + '/trips/' + id;
+  await request(app).get(path).set(member.auth).expect(403);
+  expect(
+    (
+      await request(app)
+        .get(base + '/trips')
+        .set(member.auth)
+    ).body,
+  ).toEqual([]);
+  const { code } = (
+    await request(app)
+      .post(path + '/invites')
+      .set(owner.auth)
+      .expect(201)
+  ).body;
+  const invite = base + '/invites/' + code;
+  await request(app).get(invite).set(member.auth).expect(200);
+  for (let n = 0; n < 2; n++)
+    await request(app)
+      .post(invite + '/accept')
+      .set(member.auth)
+      .expect(200);
+  const view = (await request(app).get(path).set(member.auth).expect(200)).body;
+  expect(view.memberIds).toEqual([owner.uid, member.uid]);
+  expect(view.inviteLinks).toEqual([]);
+  await request(app)
+    .post(path + '/invites')
+    .set(member.auth)
+    .expect(403);
+  const add = (assigneeId: string) =>
+    request(app)
+      .post(path + '/tasks')
+      .set(owner.auth)
+      .send({ title: 'Thuê xe', assigneeId });
+  await add(guest.uid).expect(400);
+  const task = path + '/tasks/' + (await add(member.uid).expect(201)).body.id;
+  await request(app).patch(task).set(member.auth).send({ status: 'done' }).expect(200);
+  await request(app).delete(task).set(member.auth).expect(403);
+  await request(app)
+    .post(invite + '/accept')
+    .set(guest.auth)
+    .expect(200);
+  await request(app).patch(task).set(guest.auth).send({ status: 'todo' }).expect(403);
+  await request(app).delete(task).set(owner.auth).expect(204);
+  await request(app)
+    .delete(path + '/invites/' + code)
+    .set(owner.auth)
+    .expect(204);
+  await request(app).get(invite).set(guest.auth).expect(410);
+});
+
+import { valid, reply, place } from '../fixtures/ai/plan.js';
+it('TC-ITEM, TC-PLAN-01 T5/T6/T8: lưu thứ tự, cache, giới hạn, áp dụng đúng một lần', async () => {
+  const owner = await active();
+  const member = await active();
+  const send = vi.fn(async (url: Parameters<typeof fetch>[0]) =>
+    String(url).includes('places.googleapis.com') ? place() : reply(valid),
+  );
+  const api = createApp({
+    env: {
+      ...env,
+      GEMINI_MODEL: 'test',
+      GEMINI_API_KEY: 'test',
+      PLACES_API_KEY: 'test',
+      AI_DAILY_LIMIT: 1,
+    },
+    deps: { ...createFirebaseDeps(env), fetch: send },
+  });
+  const { id } = (
+    await request(api)
+      .post(base + '/trips')
+      .set(owner.auth)
+      .send(trip)
+      .expect(201)
+  ).body;
+  const path = base + '/trips/' + id;
+  const { code } = (
+    await request(api)
+      .post(path + '/invites')
+      .set(owner.auth)
+      .expect(201)
+  ).body;
+  await request(api)
+    .post(base + '/invites/' + code + '/accept')
+    .set(member.auth)
+    .expect(200);
+  const create = (title: string, startTime: string) =>
+    request(api)
+      .post(path + '/items')
+      .set(owner.auth)
+      .send({ title, day: 1, startTime });
+  await create('Ăn', '12:00').expect(204);
+  await create('Tắm biển', '06:00').expect(204);
+  const read = async () =>
+    (await request(api).get(path).set(member.auth).expect(200)).body.items as {
+      id: string;
+      order: number;
+      title: string;
+    }[];
+  const items = (await read()).sort((a, b) => a.order - b.order);
+  expect(items.map((x) => x.title)).toEqual(['Tắm biển', 'Ăn']);
+  await request(api)
+    .put(path + '/days/1/order')
+    .set(owner.auth)
+    .send({ itemIds: items.map((x) => x.id).reverse() })
+    .expect(204);
+  expect((await read()).find((i) => i.order === 0)?.title).toBe('Ăn');
+  await request(api)
+    .patch(path + '/items/' + items[0]?.id)
+    .set(owner.auth)
+    .send({ title: 'Bơi' })
+    .expect(204);
+  await request(api)
+    .delete(path + '/items/' + items[0]?.id)
+    .set(member.auth)
+    .expect(403);
+  await request(api)
+    .delete(path + '/items/' + items[0]?.id)
+    .set(owner.auth)
+    .expect(204);
+  const generate = (auth: typeof owner.auth, note = '') =>
+    request(api)
+      .post(path + '/ai-plans')
+      .set(auth)
+      .send({ interests: [], pace: 'vua_phai', note });
+  await generate(member.auth).expect(403);
+  const { requestId } = (await generate(owner.auth).expect(200)).body;
+  expect((await generate(owner.auth).expect(200)).body.requestId).toBe(requestId);
+  expect((await generate(owner.auth, 'khác').expect(429)).body.error.code).toBe('ai-limit-reached');
+  expect(send).toHaveBeenCalledTimes(9);
+  const url = path + '/ai-plans/' + requestId;
+  await request(api).get(url).set(owner.auth).expect(200);
+  const apply = () =>
+    request(api)
+      .post(url + '/apply')
+      .set(owner.auth);
+  await apply().send({}).expect(409);
+  await apply().send({ mode: 'replace' }).expect(200);
+  const applied = await read();
+  expect(applied).toHaveLength(8);
+  await apply().send({ mode: 'replace' }).expect(200);
+  expect(await read()).toEqual(applied);
+});
+
+it('TC-COLLAB-01-05/06: lời mời hết hạn và giới hạn 20 thành viên', async () => {
+  const owner = await active(),
+    member = await active();
+  const { id } = (
+    await request(app)
+      .post(base + '/trips')
+      .set(owner.auth)
+      .send(trip)
+      .expect(201)
+  ).body;
+  const path = base + '/trips/' + id;
+  await request(app).patch(path).set(owner.auth).send({ endDate: '2025-01-01' }).expect(400);
+  await request(app).patch(path).set(owner.auth).send({ name: 'Huế tháng 5' }).expect(204);
+  const { code } = (
+    await request(app)
+      .post(path + '/invites')
+      .set(owner.auth)
+      .expect(201)
+  ).body;
+  const join = () =>
+    request(app)
+      .post(base + '/invites/' + code + '/accept')
+      .set(member.auth);
+  await db
+    .collection('trips')
+    .doc(id)
+    .update({ memberIds: [owner.uid, ...Array.from({ length: 19 }, () => randomUUID())] });
+  expect((await join().expect(409)).body.error.code).toBe('trip-full');
+  await db
+    .collection('invites')
+    .doc(code)
+    .update({ expiresAt: Timestamp.fromMillis(1) });
+  expect((await join().expect(410)).body.error.code).toBe('invite-expired');
+});
+it('TC-SETUP-03-02: lỗi dịch vụ hoàn lượt, đầu ra sai trừ lượt, log không chứa ghi chú', async () => {
+  const owner = await active();
+  const log = vi.fn();
+  const send = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockImplementation(async () => reply({ days: [] }));
+  const api = createApp({
+    env: {
+      ...env,
+      GEMINI_MODEL: 'test',
+      GEMINI_API_KEY: 'test',
+      PLACES_API_KEY: 'test',
+      AI_DAILY_LIMIT: 1,
+    },
+    deps: { ...createFirebaseDeps(env), fetch: send },
+    logger: { log },
+  });
+  const { id } = (
+    await request(api)
+      .post(base + '/trips')
+      .set(owner.auth)
+      .send(trip)
+      .expect(201)
+  ).body;
+  const note = randomUUID();
+  const call = () =>
+    request(api)
+      .post(base + '/trips/' + id + '/ai-plans')
+      .set(owner.auth)
+      .send({ note, interests: [], pace: 'thu_tha' });
+  await call().expect(503);
+  await call().expect(502);
+  await call().expect(429);
+  expect(send).toHaveBeenCalledTimes(2);
+  expect(JSON.stringify(log.mock.calls)).not.toContain(note);
+  expect(log).toHaveBeenCalledWith(
+    'warn',
+    'ai-plan',
+    expect.objectContaining({ status: 'failed', durationMs: expect.any(Number) }),
+  );
+});
