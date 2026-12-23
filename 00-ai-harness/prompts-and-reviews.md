@@ -49,3 +49,37 @@ Một dòng cho mỗi story hoặc PR có code AI sinh, theo [build-docs.md](./b
 | :--- | :--- | :--- | :--- | :--- |
 | US-SETUP-01 Khung dự án | [build-skill.md](./build-skill.md) + [build-setup.md](./build-setup.md) | Dựng monorepo theo `software-architecture.md` §7–§8, kiểm biến môi trường, `/health`, CI | Phiên bản mới nhất của `typescript` không hợp peer dependency của `typescript-eslint`; nếu lấy số phiên bản từ trí nhớ sẽ sai | Tra `npm view` từng gói, ghim `typescript ~6.0.3`; ghi quy tắc "tra phiên bản khi làm" vào `build-setup.md` |
 | US-SETUP-02 Xác thực phiên, vai trò | [build-story.md](./build-story.md) + [build-test.md](./build-test.md) | Viết `auth`, `accountStatus`, `requireAdmin`, `tripAccess`, `validate` theo `api-spec.md` §2; test 4 AC | Dễ ánh xạ mọi lỗi `verifyIdToken` thành `session-expired`, khi đó tài khoản bị khoá (đã thu hồi phiên) nhận 401 thay vì 403 `account-locked` như AC02 | Kiểm thứ tự kiểm của Admin SDK (disabled trước revoked) và thêm TC-SETUP-02-22 chạy trên Emulator đúng thứ tự khoá của endpoint #31 |
+
+### Nhánh feat/trekmate-mvp
+
+Codex dùng `build-skill`, các module triển khai, kiểm thử, tự review và cập nhật tài liệu. Đây là kết quả tự kiểm tra trước khi gửi PR. Nhóm sẽ đánh giá độc lập khi review.
+
+| Story | Module | Yêu cầu | Điểm cần kiểm tra | Xử lý trên nhánh |
+|---|---|---|---|---|
+| US-SETUP-03 | build-test | Giới hạn AI và tránh lộ dữ liệu | Lỗi dịch vụ làm mất lượt | Kiểm tra hoàn lượt, log và bundle |
+| US-AUTH-01 | build-story | Đăng nhập | Mất đường dẫn mời | Lưu đích nội bộ và thử đăng nhập qua lời mời |
+| US-AUTH-02 | build-test | Đăng ký | Tên, email trùng, mật khẩu xác nhận | Kiểm tra trước khi gửi và trên API |
+| US-AUTH-03 | build-review | Xác minh email | Đếm sai bị hoàn tác khi transaction lỗi | Trả lỗi sau commit, giữ thời gian chờ |
+| US-AUTH-04 | build-test | Khôi phục mật khẩu | Thông báo tiết lộ tài khoản | Dùng Firebase và phản hồi chung |
+| US-AUTH-05 | build-review | Xử lý khoá và hết phiên | Token còn claim cũ | Kiểm tra thu hồi trên API và hồ sơ trong Rules |
+| US-AUTH-06 | build-test | Sửa hồ sơ | Thông tin riêng đi vào danh sách thành viên | Chỉ sao chép ảnh và tên |
+| US-AUTH-07 | build-story | Lưu sở thích | Giá trị không điền lại khi tạo lịch | Kiểm tra trên hai màn hình |
+| US-SYSTEM-01 | build-test | Phản hồi khi mất mạng | Mất nội dung đang nhập | Thử ngắt mạng trên Chromium |
+| US-TRIP-01 | build-test | Danh sách chuyến | Nhầm trạng thái lỗi với rỗng | Thử tải lại sau khi API lỗi |
+| US-TRIP-02 | build-review | Tạo chuyến | Gửi lặp | Kiểm tra khoá chống trùng theo người dùng |
+| US-TRIP-03 | build-story | Tổng quan | Lỗi ngân sách ảnh hưởng toàn trang | Tách phản hồi ngân sách |
+| US-TRIP-04 | build-story | Trang giới thiệu | Đích theo phiên | Liên kết tới đăng ký hoặc danh sách chuyến |
+| US-PLAN-01 | build-test | Tạo và áp dụng lịch | Toạ độ, JSON sai, ghi đè | Dùng dữ liệu mẫu T1–T8, bắt xác nhận thay thế |
+| US-PLAN-02 | build-review | Sửa lịch | Giữ vị trí cũ khi thay địa điểm | Xoá toạ độ cũ và kiểm tra tập ID khi đổi thứ tự |
+| US-PLAN-03 | build-test | Bản đồ | Thiếu khoá, thiếu điểm | Giữ danh sách, kiểm tra điểm đầu và độ dài |
+| US-COLLAB-01 | build-test | Link mời và QR | Lời mời hết hạn, đã thu hồi hoặc mở lặp | Kiểm tra API và hai phiên |
+| US-COLLAB-02 | build-review | Thành viên | Lộ mã mời cho thành viên | Lọc mã phía API |
+| US-COLLAB-03 | build-test | Đồng bộ công việc | WebChannel gián đoạn | Đọc lại qua API, đo thời gian trên hai phiên |
+| US-COLLAB-04 | build-test | Giao việc | Sửa hoặc xoá sai quyền | Kiểm tra người giao, người nhận và người ngoài |
+| US-BUDGET-01 | build-test | Phân bổ | Làm tròn lệch tổng | Kiểm tra tổng đến đơn vị đồng |
+| US-BUDGET-02 | build-story | Tiến độ | Hạn mức chưa đặt | Tách trường hợp chưa phân bổ |
+| US-BUDGET-03 | build-test | Khoản chi | Người trả ngoài nhóm và ghi lặp | Kiểm tra thành viên, quyền và khoá chống trùng |
+| US-BUDGET-04 | build-test | Chia chi phí | Chia không hết, chi hộ | Kiểm tổng số dư nhóm 1–20 người |
+| US-BUDGET-05 | build-review | VietQR | Quyết toán cũ, truy cập thông tin nhận tiền | Chặn đọc chéo và kiểm tra phiên bản trên API |
+| US-ADMIN-01 | build-test | Khoá và mở khoá | Email lỗi và phiên cũ | Giữ tác vụ, phản hồi riêng, đăng nhập lại sau mở khoá |
+| US-ADMIN-02 | build-review | Nhật ký | Chỉ quản trị được xem | API đọc giới hạn 100 thao tác, không có sửa hoặc xoá |

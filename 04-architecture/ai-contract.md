@@ -54,7 +54,7 @@ Tạo lại một ngày, gợi ý thay thế: chưa có US, không thiết kế.
 | Nhiệt độ | 0.4 | [PROP] |
 | Timeout gọi Gemini | 20 giây, huỷ request khi quá | NFR-01 [PROP chia thời gian] |
 | Thử lại | Tối đa 1 lần khi sai schema, chỉ nếu còn ≥ 12 giây | [PROP] |
-| SDK | `@google/genai` cho Node.js | [TBD: kiểm tra phiên bản khi tích hợp] |
+| SDK | REST generateContent qua fetch của Node.js, JSON Schema từ Zod | [PROP] Kiểm tra với model của nhóm trước khi phát hành |
 | Khoá | `GEMINI_API_KEY` chỉ ở biến môi trường của API | requirements-contract §6 |
 
 ## 3. Đầu vào

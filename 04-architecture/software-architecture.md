@@ -194,7 +194,7 @@ flowchart LR
 | `FIREBASE_PROJECT_ID`, `FIREBASE_AUTH_EMULATOR_HOST`, `FIRESTORE_EMULATOR_HOST` | api | Chạy với Emulator ở máy và CI; production cấm biến Emulator (US-SETUP-02) |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | api | ai-contract §2 |
 | `PLACES_API_KEY` | api | Xác minh địa điểm |
-| `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | api | OTP, thông báo khoá |
+| `SMTP_HOST`, `SMTP_PORT` (mặc định 465), `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | api | OTP, thông báo khoá |
 | `WEB_ORIGIN` | api | CORS |
 | `AI_DAILY_LIMIT` | api | Mặc định 5 (A-14) |
 
@@ -253,3 +253,9 @@ package.json                 npm workspaces
 
 - **GĐ4 (Vibe Code):** dựng cấu trúc §8, cấu hình §7, middleware theo `api-spec.md` §2; story đầu tiên US-SETUP-01 chứng minh deploy chạy được.
 - **GĐ5:** số liệu NFR theo cột "Nơi kiểm" ở §6.
+
+## Ghi chú triển khai [PROP]
+
+Bản đồ dùng Maps JavaScript API trên trình duyệt. Chỉ hoạt động có Place ID và toạ độ đã xác minh mới có ghim. Ước tính chiều dài tuyến mở theo đường chim bay bằng công thức Haversine. Thử đảo đoạn theo 2-opt và giữ nguyên điểm đầu cùng vị trí của hoạt động thiếu toạ độ. Chỉ ghi thứ tự qua API khi người tổ chức chọn Áp dụng. Chưa tính đường bộ hay thời gian di chuyển.
+
+Web lắng nghe thay đổi chuyến, thành viên, lịch và công việc qua Firestore. Nếu các luồng chưa có ảnh chụp dữ liệu từ máy chủ, giao diện đọc lại chuyến qua API mỗi ba giây khi có mạng. Dừng lắng nghe và dừng bộ hẹn giờ khi chuyển chuyến.

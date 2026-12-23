@@ -19,7 +19,7 @@
 ```bash
 git clone https://github.com/huukhanhh/LingoCraft-AI.git
 cd LingoCraft-AI
-npm install                         # cài mọi workspace, tự build packages/shared
+npm ci                              # cài mọi workspace, tự build packages/shared
 
 cp apps/api/.env.example apps/api/.env
 npm run dev:api                     # http://localhost:3001/api/v1/health
@@ -51,7 +51,7 @@ CI (`.github/workflows/ci.yml`) có 2 job cho mọi PR: `check` (lint → format
 | Nơi | File mẫu | Bắt buộc hiện tại |
 |---|---|---|
 | API | `apps/api/.env.example` → `apps/api/.env` | `WEB_ORIGIN`; và Firebase: `FIREBASE_AUTH_EMULATOR_HOST` (máy mình) hoặc `FIREBASE_SERVICE_ACCOUNT` (Vercel, bắt buộc ở production, khi đó không được đặt biến Emulator) |
-| Web | `apps/web/.env.example` → `apps/web/.env.local` | chưa có (Firebase config từ US-AUTH-01) |
+| Web | `apps/web/.env.example` → `apps/web/.env.local` | VITE_FIREBASE_CONFIG cho bản build. Vite dev mặc định dùng Emulator nếu bỏ trống |
 
 Thiếu biến bắt buộc, API dừng và in: `Thiếu hoặc sai biến môi trường: WEB_ORIGIN. Xem apps/api/.env.example.` Bảng đầy đủ: [software-architecture.md](../04-architecture/software-architecture.md) §7. Biến `VITE_*` nằm trong bundle trình duyệt nên chỉ chứa giá trị công khai.
 
@@ -81,3 +81,23 @@ API gọi Firebase khi có request cần đăng nhập; `/health` chạy đượ
 | `Thiếu hoặc sai biến môi trường` | Tạo `apps/api/.env` từ `.env.example` |
 | `npm run test:emulator` báo lỗi Java | Cài JDK 21 trở lên (firebase-tools sắp yêu cầu 25) |
 | ESLint báo `'process' is not defined` ở file mới | File nằm ngoài các nhóm file trong `eslint.config.js`; thêm đường dẫn vào nhóm Node |
+
+
+## 8. Chạy thử MVP theo vai trò
+
+1. Chạy Node theo `.nvmrc`, Java 21+, cài bằng `npm ci`. Cấu hình file API từ mẫu, bật Auth và Firestore Emulator trước khi chạy API và web. Dùng cùng project demo-trekmate. Khi không đặt `VITE_FIREBASE_CONFIG`, Vite dev nối Auth 9099 và Firestore 8080 trên máy **trình duyệt**. Nếu dùng máy từ xa cần chuyển tiếp cả hai cổng đó.
+2. Để nhận OTP thật, cấu hình riêng `SMTP_HOST`, `SMTP_PORT` (465 TLS hoặc cổng STARTTLS), `SMTP_USER`, `SMTP_PASS` và tùy chọn `MAIL_FROM` tại API. Không có SMTP, API báo lỗi gửi và giữ tài khoản pending. Đăng nhập lại để gửi lại sau 60 giây. Không dùng email thật trong bộ test.
+3. Với Firebase thật, bật đăng nhập Email/Password, khai báo JSON công khai của ứng dụng web trong `VITE_FIREBASE_CONFIG`, khai báo service account riêng cho API và bỏ hai biến Emulator. Phải áp dụng phiên bản `firestore.rules` của nhánh trước khi lưu thông tin ngân hàng. Chỉ dùng thông tin thử nghiệm trong quá trình review.
+4. Lịch AI cần `GEMINI_MODEL`, `GEMINI_API_KEY`, `PLACES_API_KEY` ở API. Bật Places API (New) và thiết lập giới hạn chi phí phía nhà cung cấp. Thiếu cấu hình, dùng Tự thêm hoạt động. Bản thử giới hạn 5 yêu cầu mỗi ngày theo giờ Việt Nam, điều chỉnh bằng `AI_DAILY_LIMIT`.
+5. Mở hai phiên trình duyệt riêng. Người tổ chức lưu sở thích, tạo chuyến, lập lịch và gửi link mời. Thành viên mở link, đăng nhập rồi tham gia. Thử giao việc và đổi trạng thái. Thành viên không sửa được lịch. Trang chuyến dùng listener Firestore và đọc lại qua API khi chưa đồng bộ.
+6. Đặt hạn mức, ghi một khoản chi và tính quyết toán. Kiểm tra số dư, sửa khoản chi rồi kiểm tra kết quả cũ không mở được QR. VietQR được tạo tại trình duyệt, không gọi ngân hàng và không xác nhận giao dịch.
+7. Để chạy tự động không cần khóa dịch vụ, dừng bộ Emulator thủ công rồi dùng `npm run test:emulator`. Bộ test MVP dùng Firebase Emulator, thay đầu gửi thư, Gemini và Places bằng dữ liệu giả chỉ trong test. Chỉ chạy trên project demo.
+
+Trước khi phát hành cần thử SMTP, Gemini, Places với cấu hình của nhóm, kiểm tra phân quyền bằng Rules đã triển khai, thử hai trình duyệt trên Firebase thật và đối chiếu QR với ứng dụng ngân hàng mà không chuyển tiền. Không dùng số liệu từ dịch vụ giả để báo cáo chất lượng dịch vụ thật.
+
+### Kiểm tra hồ sơ, bản đồ và quản trị
+
+- Trong **Sở thích → Sửa hồ sơ**, thử ảnh JPG/PNG/WebP dưới 2 MB. Sau khi lưu, mở lại trang thành viên để kiểm tra tên và ảnh. Số điện thoại chỉ nằm trong hồ sơ cá nhân.
+- Trong **Lịch trình → Xem bản đồ**, dùng `VITE_MAPS_BROWSER_KEY` đã giới hạn theo tên miền và Maps JavaScript API. Thiếu khoá vẫn xem được danh sách. Đề xuất tuyến cần ít nhất ba địa điểm đã xác minh, giữ nguyên điểm đầu và chỉ ước tính khoảng cách đường chim bay.
+- Với tài khoản quản trị thử do Tech Lead cấp trong Firebase (claim và hồ sơ cùng có role admin, status active), mở `/admin/users`. Thử khoá và mở khoá một tài khoản thử, kiểm tra lý do cùng kết quả gửi email ở `/admin/audit`. Không có màn hình nâng quyền. Test tự tạo tài khoản quản trị trong Emulator.
+- **Quên mật khẩu** dùng mẫu thư đặt lại mật khẩu của Firebase Auth. Bật bảo vệ chống dò email trong Firebase và kiểm tra tên miền, mẫu thư, đường dẫn khôi phục trước khi phát hành. Thư này tách riêng khỏi SMTP dùng cho OTP và thông báo quản trị.

@@ -64,14 +64,46 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-WEB-API-03 | api-spec §5 | C | Mã lạ hoặc mất mạng → `internal` | `apps/web/test/api-client.test.ts` | ✅ |
 | TC-SHARED-01…03 | api-spec §5 | U | Mã lỗi viết thường gạch nối, HTTP 4xx/5xx, `isErrorCode` | `packages/shared/test/errors.test.ts` | ✅ |
 
+### 2.1. Đối chiếu các luồng trên nhánh feat/trekmate-mvp
+
+Các nhóm dưới đây trỏ tới bài kiểm thử cụ thể. Một bài tích hợp có nhiều bước và có thể kiểm tra nhiều tiêu chí. Không dùng số bài kiểm thử làm số AC đã nghiệm thu.
+
+| TC | Tiêu chí và dữ liệu | Kết quả mong đợi | Bằng chứng |
+|---|---|---|---|
+| TC-AUTH-02/03/07 | US-AUTH-01/02/03/07, email ngẫu nhiên ở example.test, OTP 6 chữ số | Pending không xem chuyến, sai mã còn 4 lần, mã hết hạn bị từ chối, mã hợp lệ kích hoạt tài khoản và lưu sở thích | [API](../apps/api/test/emulator/mvp.emulator.test.ts), [web](../apps/web/test/mvp.test.tsx) |
+| TC-AUTH-04 | US-AUTH-04-AC01/02, Firebase thành công, email không tồn tại hoặc bị khoá, mất mạng | Gọi SDK với email, giữ thông báo chung, cho thử lại khi mất mạng | [Component với SDK giả](../apps/web/test/recovery.test.tsx) |
+| TC-AUTH-06 | US-AUTH-06-AC01…05, tên trống, UID khác, ảnh sai định dạng | Lỗi 400 hoặc 403. Tên mới đến danh sách thành viên, số điện thoại chỉ trong hồ sơ, email không đổi | [API](../apps/api/test/emulator/mvp.emulator.test.ts), Chromium |
+| TC-ADMIN-01/02 | US-ADMIN-01-AC02…06, US-ADMIN-02-AC01, lý do thiếu, tự khoá và lỗi SMTP | Nút xác nhận bị chặn khi thiếu lý do, API từ chối sai quyền, khoá có hiệu lực dù email lỗi. Mở khoá và đăng nhập lại được | [API](../apps/api/test/emulator/mvp.emulator.test.ts), [web](../apps/web/test/admin.test.tsx) |
+| TC-TRIP | US-TRIP-01/02/03, 0 hoặc 21 người, ngày đảo ngược, yêu cầu lặp | Chặn dữ liệu sai, không tạo trùng, trạng thái rỗng tách khỏi lỗi mạng, 403 không lộ tên chuyến | [Schema](../packages/shared/test/mvp.test.ts), [web](../apps/web/test/mvp.test.tsx), API |
+| TC-PLAN-01 T1…T8 | US-PLAN-01, US-SETUP-03, [mẫu 4 ngày](../apps/api/test/fixtures/ai/plan.ts), JSON lỗi, hết thời gian, thiếu ngày, sai quyền, hạn mức thử 1 lượt | Chỉ lấy toạ độ từ Places, hoàn lượt khi dịch vụ lỗi, dùng cache, hỏi trước khi ghi đè, áp dụng một lần | [Gemini](../apps/api/test/gemini.test.ts), [API](../apps/api/test/emulator/mvp.emulator.test.ts) |
+| TC-ITEM, TC-PLAN-03 | US-PLAN-02/03, hai giờ đảo thứ tự, tuyến 3 điểm và 1 điểm chưa xác minh | Chỉ người tổ chức sửa lịch. Giữ điểm đầu, rút ngắn tuyến mẫu, bỏ qua vị trí chưa xác minh. Thiếu khoá vẫn có danh sách | [Thuật toán](../apps/web/test/route.test.ts), API, Chromium |
+| TC-COLLAB | US-COLLAB-01…04, mời hết hạn, thu hồi, mở lặp, đủ 20 người, giao việc ngoài nhóm | Từ chối đúng quyền, không thêm trùng, người được giao cập nhật được nhưng không xoá được | [API](../apps/api/test/emulator/mvp.emulator.test.ts), Chromium |
+| TC-BUDGET-01…05 | US-BUDGET-01…05, tổng 1.000.001 đ, chi hộ, nhóm 1–20 người, chia 100.000 đ cho hai người | Tổng phân bổ đúng đến đồng, cân bằng số dư, thu 50.000 đ. Sửa chi phí khiến QR cũ trả 409 | [Phép tính](../packages/shared/test/budget.test.ts), API, Chromium |
+| TC-RULES-07/08 | US-BUDGET-05-AC06, US-ADMIN-01-AC01, tài khoản khác và claim cũ | Chặn đọc chéo thông tin nhận tiền hoặc đọc chuyến khi đã bị khoá | [Firebase Rules](../apps/api/test/emulator/rules.emulator.test.ts), chạy trên CI |
+| TC-WEB | US-SYSTEM-01-AC01…04, US-COLLAB-03-AC02, hai phiên Chromium | Trang 404, chặn truy cập chuyến người khác, giữ nội dung khi offline, đồng bộ công việc trong 5 giây | [Routes](../apps/web/test/routes.test.tsx), [ảnh 1280 px](./screenshots/overview.png), [ảnh 390 px](./screenshots/tasks.png) |
+
 ## 3. Kết quả theo sprint
 
 | Ngày | Nhánh / PR | Lệnh | Kết quả |
 |---|---|---|---|
 | 15/12/2026 | Khung GĐ4 (US-SETUP-01), PR #3 | `npm run lint && npm run typecheck && npm test && npm run build` | Lint, typecheck, build xanh. Test: shared 3/3, api 10/10, web 6/6 (19/19 pass) |
 | 15/12/2026 | US-SETUP-02 | như trên + `npm run test:emulator` | Lint, typecheck, build xanh. Test: shared 3/3, api 33/33, web 6/6 (42/42); Emulator 11/11 |
+| 23/12/2026 | feat/trekmate-mvp | `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build` | Đạt, 63/63 gồm 9 shared, 37 API và 17 web. Quét bundle sau build không tìm thấy tên biến máy chủ hoặc 5 giá trị thử |
+| 23/12/2026 | feat/trekmate-mvp | `npm run test:emulator -w @trekmate/api -- mvp` | 9/9 ca tích hợp MVP với Auth Emulator và Firestore mô phỏng gRPC |
+| 23/12/2026 | feat/trekmate-mvp | Chromium, hai phiên độc lập | Đạt các bước thử bên dưới, gồm màn hình 360, 390 và 1280 px |
 
-Cuối Sprint 1 và Sprint 2 thêm một dòng tổng: số TC, pass/fail, số AC của sprint đã có TC.
+### 3.1. Cách tái hiện trên trình duyệt
+
+1. Dùng hai tài khoản thử và chuyến Huế, từ 15 đến 18/05/2028, hai người. Nhập mật khẩu xác nhận sai, thử mã OTP sai rồi đúng. Kiểm tra ảnh không hợp lệ, lưu ảnh hợp lệ và tải lại hồ sơ. Người dùng thường vào quản trị phải thấy 403.
+2. Chọn Ẩm thực. Thử ngày về trước ngày đi, sau đó sửa ngày để tạo chuyến. Thêm hoạt động bằng tay, xem lịch AI mẫu và xác nhận thay thế. Tắt cấu hình Maps, kiểm tra danh sách và thông báo khi chưa đủ 3 điểm.
+3. Ở phiên thứ hai kiểm tra quyền trước khi tham gia. Mở link mời sau khi đăng xuất, đăng nhập và tham gia. Giao việc thuê xe, đánh dấu hoàn thành từ phiên thứ hai. Phiên đầu thấy thay đổi sau khoảng 3 giây trên đường dự phòng đọc API. Ngắt mạng khi thêm việc và kiểm tra tên việc vẫn còn trong form.
+4. Đặt hạn mức 1.000.000 đ, nhập khoản chi 120.000 đ, tính quyết toán rồi mở mã VietQR với thông tin giả. Không chuyển tiền.
+
+### 3.2. Giới hạn của kết quả tại máy
+
+- Máy không tải được JAR Firestore chính thức (HTTP 403). Kết quả gRPC ở trên không bao gồm đánh giá Rules. Kiểm tra kết quả đầy đủ của `npm run test:emulator` trên GitHub Actions.
+- Thư, Gemini và Places dùng dữ liệu thử. Cần thử lại với hạ tầng thật theo [dev-setup.md](./dev-setup.md) trước khi phát hành. Chưa nghiệm thu độ trễ, uptime, tỷ lệ xác minh địa điểm, UAT hoặc triển khai production.
+- Một số gói Firebase cảnh báo phiên bản Node cao hơn Node 22 của repo. Vite báo tệp JavaScript chính khoảng 929 kB sau rút gọn, 282 kB sau gzip. Cần đo lần tải đầu trên thiết bị thật.
 
 ## 4. Lỗi phát hiện chưa sửa
 
