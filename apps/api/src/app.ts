@@ -33,7 +33,7 @@ export function createApp({
   app.use(express.json({ limit: '100kb' }));
 
   const api = express.Router();
-  registerRoutes(api, { env, guards: createGuards(deps) });
+  registerRoutes(api, { env, guards: createGuards(deps), deps, logger });
 
   app.use(API_BASE_PATH, api);
   app.use(notFound);

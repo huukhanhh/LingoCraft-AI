@@ -40,6 +40,8 @@ export interface TripReader {
 
 /** Phụ thuộc bên ngoài của app. Test truyền bản giả; production dùng Firebase. */
 export interface AppDeps {
+  sendOtp?: (env: Env, email: string, code: string) => Promise<void>;
+  fetch?: typeof fetch;
   verifier: TokenVerifier;
   trips: TripReader;
 }

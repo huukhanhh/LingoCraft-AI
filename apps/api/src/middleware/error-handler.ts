@@ -31,8 +31,8 @@ export function errorHandler(logger: Logger): ErrorRequestHandler {
     logger.log('error', 'Unhandled error', {
       requestId,
       method: req.method,
-      path: req.path,
-      error: err instanceof Error ? err.message : String(err),
+      route: req.route?.path,
+      error: err instanceof Error ? err.name : 'unknown',
     });
     const e = new AppError('internal', 'Hệ thống đang gặp sự cố. Vui lòng thử lại sau.');
     res.status(e.status).json(e.toBody());
