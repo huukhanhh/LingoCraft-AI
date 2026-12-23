@@ -1,3 +1,4 @@
+import { RecoveryPage } from '../pages/auth/RecoveryPage';
 import { ProfilePage, AdminPage } from '../pages/user/AccountPage';
 import { Route, Routes } from 'react-router';
 import { HomePage } from '../pages/home/HomePage';
@@ -16,6 +17,7 @@ export function AppRoutes() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/auth/login" element={<AuthPage key="login" mode="login" />} />
+        <Route path="/auth/forgot-password" element={<RecoveryPage />} />
         <Route path="/auth/register" element={<AuthPage key="register" mode="register" />} />
         <Route path="/auth/verify-email" element={<AuthPage key="verify" mode="verify" />} />
         <Route path="/auth/account-status" element={<StatusPage />} />

@@ -165,6 +165,11 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' | 'verify' }) {
             {register ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký'}
           </Link>
         )}
+        {mode === 'login' && (
+          <Link className="center" to="/auth/forgot-password">
+            Quên mật khẩu?
+          </Link>
+        )}
       </form>
     </main>
   );
