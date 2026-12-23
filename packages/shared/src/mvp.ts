@@ -25,6 +25,8 @@ export const preferencesSchema = z.object({
 });
 export type Preferences = z.infer<typeof preferencesSchema>;
 export interface Profile extends Partial<Preferences> {
+  phone?: string;
+  avatarUrl?: string;
   uid: string;
   displayName: string;
   email: string;
@@ -51,7 +53,7 @@ export function dayCount(trip: Pick<Trip, 'startDate' | 'endDate'>) {
 export function vietnamDate(now = Date.now()) {
   return new Date(now + 7 * 3600000).toISOString().slice(0, 10);
 }
-export type Member = { uid: string; role: TripRole; displayName: string };
+export type Member = { avatarUrl?: string; uid: string; role: TripRole; displayName: string };
 export type Invite = { code: string; expiresAt: string };
 export type Invitation = Pick<TripInput, 'name' | 'startDate' | 'endDate'> & {
   invitedBy: string;
@@ -108,4 +110,29 @@ export type TripView = Trip & {
   tasks: Task[];
   items: Item[];
   budget: import('./budget.js').Summary | null;
+};
+export const profileSchema = z.object({
+  uid: idSchema.optional(),
+  displayName: registerSchema.shape.displayName.optional(),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[+0-9 ()-]{0,22}$/)
+    .optional(),
+  avatarUrl: z
+    .string()
+    .max(80000)
+    .regex(/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/=]+$/)
+    .optional(),
+});
+export const reasonSchema = z.object({ reason: text(500).min(10, 'Cần ít nhất 10 ký tự.') });
+export type AdminEntry = Pick<Profile, 'email' | 'uid' | 'displayName' | 'status' | 'role'>;
+export type Audit = {
+  id: string;
+  actorUid: string;
+  targetUid: string;
+  action: 'lock' | 'unlock';
+  reason: string;
+  result: 'ok' | 'email-failed';
+  createdAt: string;
 };

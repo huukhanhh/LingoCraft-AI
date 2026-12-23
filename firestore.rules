@@ -7,7 +7,11 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function isActive() { return signedIn() && request.auth.token.status == 'active'; }
+    // Token cũ có thể giữ claim active sau khi quản trị viên khoá tài khoản.
+    function isActive() {
+      return signedIn() && request.auth.token.status == 'active'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active';
+    }
     function isMember(tripId) {
       return isActive()
         && request.auth.uid in get(/databases/$(database)/documents/trips/$(tripId)).data.memberIds;
@@ -17,7 +21,8 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if signedIn()
         && request.auth.uid == uid
-        && request.auth.token.status in ['active', 'pending'];
+        && request.auth.token.status in ['active', 'pending']
+        && resource.data.status in ['active', 'pending'];
       allow write: if false;
     }
 

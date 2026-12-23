@@ -1,5 +1,5 @@
 import type { Router } from 'express';
-import { registerSchema, otpSchema, preferencesSchema } from '@trekmate/shared';
+import { profileSchema, registerSchema, otpSchema, preferencesSchema } from '@trekmate/shared';
 import { currentUser } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { accounts } from '../services/accounts.js';
@@ -20,6 +20,10 @@ export function accountRoutes(api: Router, ctx: RouteContext) {
   });
   api.get('/me', ...pendingOrActive, async (_, res) => {
     res.json(await service.me(currentUser(res.locals)));
+  });
+  api.patch('/me/profile', ...user, validate(profileSchema), async (req, res) => {
+    await service.profile(currentUser(res.locals).uid, req.body);
+    res.sendStatus(204);
   });
   api.put('/me/preferences', ...user, validate(preferencesSchema), async (req, res) => {
     await service.preferences(currentUser(res.locals).uid, req.body);

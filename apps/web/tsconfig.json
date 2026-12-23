@@ -5,7 +5,7 @@
     "moduleResolution": "Bundler",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
-    "types": ["vite/client", "@testing-library/jest-dom/vitest"],
+    "types": ["google.maps", "vite/client", "@testing-library/jest-dom/vitest"],
     "noEmit": true
   },
   "include": ["src", "test", "vite.config.ts"]

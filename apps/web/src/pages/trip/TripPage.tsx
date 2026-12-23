@@ -234,7 +234,11 @@ export function MembersPage() {
       <div className="card stack">
         {trip.members.map((m) => (
           <div key={m.uid} className="row">
-            <span className="avatar">{m.displayName.slice(0, 1)}</span>
+            {m.avatarUrl ? (
+              <img alt="" className="avatar object-cover" src={m.avatarUrl} />
+            ) : (
+              <span className="avatar">{m.displayName.slice(0, 1)}</span>
+            )}
             <strong>{m.displayName}</strong>
             <small className="tag">{m.role === 'organizer' ? 'Người tổ chức' : 'Thành viên'}</small>
           </div>

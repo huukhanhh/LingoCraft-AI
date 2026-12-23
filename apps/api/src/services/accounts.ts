@@ -11,6 +11,16 @@ import type { Env } from '../config/env.js';
 
 const derive = promisify(scrypt);
 async function mail(env: Env, email: string, code: string) {
+  await deliver(
+    env,
+    email,
+    'Xác minh tài khoản TrekMate',
+    'Mã xác minh TrekMate của bạn là ' +
+      code +
+      '. Mã có hiệu lực trong 10 phút. Không chia sẻ mã này.',
+  );
+}
+export async function deliver(env: Env, email: string, subject: string, text: string) {
   if (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASS) throw new Error('SMTP chưa cấu hình');
   const transport = nodemailer.createTransport({
     host: env.SMTP_HOST,
@@ -25,11 +35,8 @@ async function mail(env: Env, email: string, code: string) {
   await transport.sendMail({
     from: env.MAIL_FROM ?? env.SMTP_USER,
     to: email,
-    subject: 'Xác minh tài khoản TrekMate',
-    text:
-      'Mã xác minh TrekMate của bạn là ' +
-      code +
-      '. Mã có hiệu lực trong 10 phút. Không chia sẻ mã này.',
+    subject,
+    text,
   });
 }
 function cooldown(sent?: Timestamp) {
@@ -155,6 +162,31 @@ export function accounts({ env, deps, logger }: RouteContext) {
       if (profile.status === 'pending')
         profile.retryAfterSec = cooldown((await codes().doc(actor.uid).get()).get('lastSentAt'));
       return profile;
+    },
+    async profile(
+      uid: string,
+      patch: Pick<Partial<Profile>, 'displayName' | 'avatarUrl' | 'phone' | 'uid'>,
+    ) {
+      if (patch.uid !== undefined && patch.uid !== uid)
+        throw new AppError('forbidden', 'Bạn chỉ có thể chỉnh sửa tài khoản của mình.');
+      const db = firestore(env);
+      await db.runTransaction(async (tx) => {
+        const memberships = await tx.get(
+          db.collection('trips').where('memberIds', 'array-contains', uid),
+        );
+        const changes = {
+          ...(patch.displayName ? { displayName: patch.displayName } : {}),
+          ...(patch.avatarUrl ? { avatarUrl: patch.avatarUrl } : {}),
+        };
+        if (Object.keys(changes).length)
+          for (const trip of memberships.docs)
+            tx.update(trip.ref.collection('members').doc(uid), changes);
+        tx.update(users().doc(uid), {
+          ...changes,
+          ...(patch.phone !== undefined ? { phone: patch.phone } : {}),
+          updatedAt: Timestamp.now(),
+        });
+      });
     },
     async preferences(uid: string, input: Preferences) {
       await users()

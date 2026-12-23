@@ -46,6 +46,7 @@ export function tripService(db: Firestore, uid: string) {
         tx.create(ref.collection('members').doc(uid), {
           uid,
           displayName: profile.displayName,
+          ...(profile.avatarUrl ? { avatarUrl: profile.avatarUrl } : {}),
           role: 'organizer',
           joinedAt: now,
         });
@@ -159,10 +160,11 @@ export function tripService(db: Firestore, uid: string) {
         if (!joined) {
           if (trip.memberIds.length >= 20)
             throw new AppError('trip-full', 'Chuyến đi đã đủ 20 thành viên.');
-          const { displayName } = requireData<Member>(await tx.get(user));
+          const { displayName, avatarUrl } = requireData<Member>(await tx.get(user));
           tx.create(ref.collection('members').doc(uid), {
             uid,
             displayName,
+            ...(avatarUrl ? { avatarUrl } : {}),
             role: 'member',
             joinedAt: Timestamp.now(),
           });

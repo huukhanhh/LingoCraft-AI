@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { dayCount, type Activity, type Item, type PlanResponse } from '@trekmate/shared';
 import { ApiError, api } from '../../lib/api-client';
 import { Field, Notice, values, money, write, useAction } from '../../components/ui';
@@ -20,20 +20,24 @@ function Details({ item }: { item: Activity }) {
       </p>
       <div className="row">
         {item.verified && item.location ? (
-          <a
-            target="_blank"
-            rel="noreferrer"
-            href={
-              'https://www.google.com/maps/search/?api=1&query=' +
-              item.location.lat +
-              ',' +
-              item.location.lng +
-              '&query_place_id=' +
-              encodeURIComponent(item.placeId ?? '')
-            }
-          >
-            Bản đồ ↗
-          </a>
+          'id' in item ? (
+            <Link to={'../map?day=' + item.day + '&item=' + item.id}>Bản đồ →</Link>
+          ) : (
+            <a
+              target="_blank"
+              rel="noreferrer"
+              href={
+                'https://www.google.com/maps/search/?api=1&query=' +
+                item.location.lat +
+                ',' +
+                item.location.lng +
+                '&query_place_id=' +
+                encodeURIComponent(item.placeId ?? '')
+              }
+            >
+              Bản đồ ↗
+            </a>
+          )
         ) : (
           <small>Chưa có vị trí</small>
         )}
@@ -44,7 +48,8 @@ function Details({ item }: { item: Activity }) {
 }
 export function ItineraryPage() {
   const { trip, owner, path, refresh } = useTrip();
-  const [selected, choose] = useState(1);
+  const [search] = useSearchParams();
+  const [selected, choose] = useState(Math.max(1, Number.parseInt(search.get('day') ?? '1') || 1));
   const day = Math.min(selected, dayCount(trip));
   const [editing, edit] = useState<Item | 'new'>();
   const item = editing === 'new' ? undefined : editing;
@@ -100,6 +105,7 @@ export function ItineraryPage() {
           </button>
         )}
       </div>
+      <Link to={'../map?day=' + day}>Xem bản đồ ngày {day}</Link>
       {owner && editing && (
         <form
           key={item?.id ?? 'new'}

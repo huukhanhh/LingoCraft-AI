@@ -74,6 +74,10 @@ export function PreferencesPage() {
     <section className="narrow stack">
       <Link to={dashboard}>← Chuyến đi của tôi</Link>
       <h1>Sở thích của bạn</h1>
+      <div className="row">
+        <Link to="/app/profile">Sửa hồ sơ</Link>
+        {profile?.role === 'admin' && <Link to="/admin">Quản trị</Link>}
+      </div>
       <p>
         {profile?.displayName} · {profile?.email}
       </p>

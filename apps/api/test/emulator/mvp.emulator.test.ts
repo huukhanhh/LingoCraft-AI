@@ -434,3 +434,112 @@ it('TC-BUDGET-01…05: ngân sách nhóm, ghi chi một lần, quyền xem và h
   await request(app).delete(cost).set(member.auth).expect(204);
   expect((await view()).spent).toBe(0);
 });
+it('TC-AUTH-06: hồ sơ riêng tư, tên mới đồng bộ đến thành viên', async () => {
+  const user = await active();
+  const other = await active();
+  const { id } = (
+    await request(app)
+      .post(base + '/trips')
+      .set(user.auth)
+      .send(trip)
+      .expect(201)
+  ).body;
+  const edit = (fields: object) =>
+    request(app)
+      .patch(base + '/me/profile')
+      .set(user.auth)
+      .send(fields);
+  await edit({ uid: other.uid, displayName: 'Thử' }).expect(403);
+  await edit({ displayName: ' ' }).expect(400);
+  await edit({ avatarUrl: 'invalid' }).expect(400);
+  await edit({
+    displayName: 'An An',
+    phone: '0123456789',
+    email: 'other@example.test',
+    role: 'admin',
+  }).expect(204);
+  const me = (
+    await request(app)
+      .get(base + '/me')
+      .set(user.auth)
+      .expect(200)
+  ).body;
+  expect(me).toMatchObject({ displayName: 'An An', phone: '0123456789', role: 'user' });
+  expect(me.email).not.toBe('other@example.test');
+  const data = (
+    await request(app)
+      .get(base + '/trips/' + id)
+      .set(user.auth)
+      .expect(200)
+  ).body;
+  expect(data.members[0]).toMatchObject({ displayName: 'An An' });
+  expect(data.members[0]).not.toHaveProperty('phone');
+});
+it('TC-ADMIN-01/02: quyền, thu hồi phiên, lỗi email, nhật ký và mở khoá', async () => {
+  const admin = await active(),
+    user = await active();
+  const auth = firebaseAuth(env);
+  const email = (await auth.getUser(admin.uid)).email!;
+  await auth.setCustomUserClaims(admin.uid, { role: 'admin', status: 'active' });
+  await db.collection('users').doc(admin.uid).update({ role: 'admin' });
+  const header = { Authorization: 'Bearer ' + (await signIn(email, password)) };
+  const path = base + '/admin/users/';
+  const reason = 'Tạm khoá theo yêu cầu';
+  await request(app).get(path).set(user.auth).expect(403);
+  await request(app)
+    .post(path + user.uid + '/lock')
+    .set(user.auth)
+    .send({ reason })
+    .expect(403);
+  await request(app)
+    .post(path + admin.uid + '/lock')
+    .set(header)
+    .send({ reason })
+    .expect(400);
+  await request(app)
+    .post(path + user.uid + '/lock')
+    .set(header)
+    .send({ reason: ' ' })
+    .expect(400);
+  const target = (await auth.getUser(user.uid)).email!;
+  const rows = (await request(app).get(path).query({ q: target }).set(header).expect(200)).body;
+  expect(rows).toEqual([
+    { uid: user.uid, email: target, displayName: 'Thành viên', role: 'user', status: 'active' },
+  ]);
+  const lock = await request(app)
+    .post(path + user.uid + '/lock')
+    .set(header)
+    .send({ reason })
+    .expect(200);
+  expect(lock.body).toEqual({ status: 'locked', result: 'email-failed' });
+  expect((await auth.getUser(user.uid)).disabled).toBe(true);
+  await request(app)
+    .get(base + '/me')
+    .set(user.auth)
+    .expect(403);
+  await request(app)
+    .post(path + user.uid + '/unlock')
+    .set(header)
+    .send({ reason })
+    .expect(200);
+  const token = await signIn(target, password);
+  await request(app)
+    .get(base + '/me')
+    .set('Authorization', 'Bearer ' + token)
+    .expect(200);
+  await request(app)
+    .get(base + '/admin/audit')
+    .set('Authorization', 'Bearer ' + token)
+    .expect(403);
+  const entries = (
+    await request(app)
+      .get(base + '/admin/audit')
+      .set(header)
+      .expect(200)
+  ).body;
+  expect(entries.filter((row: { targetUid: string }) => row.targetUid === user.uid)).toEqual(
+    ['unlock', 'lock'].map((action) =>
+      expect.objectContaining({ action, reason, result: 'email-failed', actorUid: admin.uid }),
+    ),
+  );
+});
