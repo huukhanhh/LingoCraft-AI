@@ -25,8 +25,12 @@ service cloud.firestore {
       allow read: if isActive() && request.auth.uid in resource.data.memberIds;
       allow write: if false;
 
+      // US-BUDGET-05-AC06: tài khoản người khác chỉ đọc qua API kiểm tra khoản chuyển.
+      match /payees/{uid} {
+        allow read: if isMember(tripId) && request.auth.uid == uid;
+      }
       match /{sub}/{docId} {
-        allow read: if sub in ['members', 'items', 'tasks', 'budget', 'expenses', 'settlements', 'payees']
+        allow read: if sub in ['members', 'items', 'tasks', 'budget', 'expenses', 'settlements']
           && isMember(tripId);
         allow write: if false;
       }

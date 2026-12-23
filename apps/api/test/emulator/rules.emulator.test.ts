@@ -92,6 +92,9 @@ describe('Security Rules (db-schema.md §5)', () => {
     }
   });
 
+  it('TC-RULES-07: không đọc trực tiếp thông tin ngân hàng của người khác', async () => {
+    await assertFails(getDoc(doc(as('u-org'), 'trips/trip-x/payees/u-mem')));
+  });
   it('TC-RULES-04: client không ghi được gì, kể cả Organizer và chính chủ (DEC-09)', async () => {
     await assertFails(setDoc(doc(as('u-mem'), 'users/u-mem'), { role: 'admin' }));
     await assertFails(setDoc(doc(as('u-org'), 'trips/trip-x'), { name: 'Đổi tên' }));

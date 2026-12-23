@@ -351,3 +351,86 @@ it('TC-SETUP-03-02: lỗi dịch vụ hoàn lượt, đầu ra sai trừ lượt
     expect.objectContaining({ status: 'failed', durationMs: expect.any(Number) }),
   );
 });
+it('TC-BUDGET-01…05: ngân sách nhóm, ghi chi một lần, quyền xem và hiệu lực quyết toán', async () => {
+  const owner = await active(),
+    member = await active(),
+    other = await active();
+  const { id } = (
+    await request(app)
+      .post(base + '/trips')
+      .set(owner.auth)
+      .send(trip)
+      .expect(201)
+  ).body;
+  const path = base + '/trips/' + id;
+  const { code } = (
+    await request(app)
+      .post(path + '/invites')
+      .set(owner.auth)
+      .expect(201)
+  ).body;
+  for (const u of [member, other])
+    await request(app)
+      .post(base + '/invites/' + code + '/accept')
+      .set(u.auth)
+      .expect(200);
+  await request(app)
+    .put(path + '/budget')
+    .set(member.auth)
+    .send({ total: 1000001 })
+    .expect(403);
+  await request(app)
+    .put(path + '/budget')
+    .set(owner.auth)
+    .send({ total: 1000001, ratios: { food: 20, transport: 20, lodging: 20, reserve: 20 } })
+    .expect(400);
+  await request(app)
+    .put(path + '/budget')
+    .set(owner.auth)
+    .send({ total: 1000001 })
+    .expect(204);
+  const input = {
+    amount: 100000,
+    category: 'food',
+    description: 'Ăn trưa',
+    date: trip.startDate,
+    payerId: owner.uid,
+    sharerIds: [owner.uid, member.uid],
+  };
+  const add = () =>
+    request(app)
+      .post(path + '/expenses')
+      .set(member.auth)
+      .set('Idempotency-Key', 'first');
+  await add()
+    .send({ ...input, payerId: 'unknown' })
+    .expect(400);
+  const cost = path + '/expenses/' + (await add().send(input).expect(201)).body.id;
+  await add().send(input).expect(201);
+  await request(app).delete(cost).set(other.auth).expect(403);
+  await request(app)
+    .post(path + '/settlements')
+    .set(other.auth)
+    .expect(204);
+  const view = async () => (await request(app).get(path).set(other.auth).expect(200)).body.budget;
+  const budget = await view();
+  expect(budget.spent).toBe(100000);
+  const qr = path + '/settlements/0/qr?version=' + encodeURIComponent(budget.settlement.computedAt);
+  await request(app).get(qr).set(other.auth).expect(403);
+  const payee = { bankBin: '970416', accountNo: '0000000000', accountName: 'DEMO TEST' };
+  await request(app)
+    .put(path + '/payees/me')
+    .set(owner.auth)
+    .send(payee)
+    .expect(204);
+  expect((await view()).payee).toBeUndefined();
+  expect((await request(app).get(qr).set(member.auth).expect(200)).body).toMatchObject({
+    amount: 50000,
+    payee,
+  });
+  await request(app).patch(cost).set(owner.auth).send({ amount: 80000 }).expect(200);
+  expect((await view()).settlement.status).toBe('stale');
+  await request(app).get(qr).set(member.auth).expect(409);
+  await request(app).delete(cost).set(member.auth).expect(204);
+  expect((await view()).spent).toBe(0);
+});

@@ -78,9 +78,9 @@ export const itemSchema = z.object({
   day: z.int().positive(),
   title: text(120),
   placeName: z.string().trim().max(200).optional(),
-  startTime: timeSchema.optional(),
-  durationMin: z.int().positive().max(1440).optional(),
-  estimatedCost: z.int().nonnegative().optional(),
+  startTime: timeSchema.nullish(),
+  durationMin: z.int().positive().max(1440).nullish(),
+  estimatedCost: z.int().nonnegative().nullish(),
 });
 export type Activity = z.infer<typeof itemSchema> & {
   order: number;
@@ -107,5 +107,5 @@ export type TripView = Trip & {
   pendingInvites: number;
   tasks: Task[];
   items: Item[];
-  budget: { total: number; spent: number } | null;
+  budget: import('./budget.js').Summary | null;
 };

@@ -1,6 +1,13 @@
 import { randomBytes, createHash } from 'node:crypto';
 import { Timestamp, type Firestore, type DocumentSnapshot } from 'firebase-admin/firestore';
-import { dayCount, type TripInput, type Task, type Member, type Trip } from '@trekmate/shared';
+import {
+  defaultRatios,
+  dayCount,
+  type TripInput,
+  type Task,
+  type Member,
+  type Trip,
+} from '@trekmate/shared';
 import { AppError } from '../lib/app-error.js';
 export function requireData<T>(doc: DocumentSnapshot) {
   if (!doc.exists) throw new AppError('not-found', 'Không tìm thấy dữ liệu.');
@@ -60,11 +67,19 @@ export function tripService(db: Firestore, uid: string) {
       const rows = async (name: string) =>
         (await ref.collection(name).get()).docs.map((d) => d.data());
       async function summary() {
-        const [budget, expenses] = await Promise.all([
+        const [budget, expenses, last, me] = await Promise.all([
           ref.collection('budget').doc('main').get(),
           rows('expenses'),
+          ref.collection('settlements').doc('latest').get(),
+          ref.collection('payees').doc(uid).get(),
         ]);
         return {
+          ratios: budget.get('ratios') ?? defaultRatios,
+          expenses,
+          payee: me.data(),
+          settlement: last.exists
+            ? { ...last.data(), computedAt: last.get('computedAt').toDate().toISOString() }
+            : undefined,
           total: budget.get('total') ?? 0,
           spent: expenses.reduce((total, d) => total + d.amount, 0),
         };
@@ -100,16 +115,14 @@ export function tripService(db: Firestore, uid: string) {
     async invite(tripId: string) {
       const code = randomBytes(24).toString('base64url');
       const expiresAt = Timestamp.fromMillis(Date.now() + 7 * 86400000);
-      await invites
-        .doc(code)
-        .create({
-          tripId,
-          createdBy: uid,
-          code,
-          status: 'active',
-          createdAt: Timestamp.now(),
-          expiresAt,
-        });
+      await invites.doc(code).create({
+        tripId,
+        createdBy: uid,
+        code,
+        status: 'active',
+        createdAt: Timestamp.now(),
+        expiresAt,
+      });
       return { code, expiresAt: expiresAt.toDate().toISOString() };
     },
     async revoke(tripId: string, code: string) {

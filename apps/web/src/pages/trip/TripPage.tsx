@@ -129,6 +129,7 @@ function WorkspacePage({ id }: { id: string }) {
           ['itinerary', 'Lịch trình'],
           ['tasks', 'Công việc'],
           ['members', 'Thành viên'],
+          ['budget', 'Ngân sách'],
         ].map(([to, label]) => (
           <NavLink end to={to ?? ''} key={to}>
             {label}
@@ -174,7 +175,7 @@ export function OverviewPage() {
         </Link>
       </div>
       <section className="card row justify-between">
-        <h3>Đã chi / Hạn mức</h3>
+        <Link to="budget">Đã chi / Hạn mức →</Link>
         <p>
           {trip.budget
             ? money(trip.budget.spent) +

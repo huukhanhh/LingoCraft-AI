@@ -42,7 +42,7 @@ export async function editItems(trip: DocumentReference, edit: Edit) {
           .filter((d) => d.id !== ref.id)
           .sort((a, b) => a.get('order') - b.get('order'));
         if (others.length >= 200) invalid('day', 'Ngày này đã có 200 hoạt động.');
-        const start = edit.input.startTime ?? old?.startTime;
+        const start = edit.input.startTime === undefined ? old?.startTime : edit.input.startTime;
         const reposition = !old || old.day !== day || old.startTime !== start;
         const before = others.findIndex(
           (d) => (d.get('startTime') ?? '99:99') > (start ?? '99:99'),

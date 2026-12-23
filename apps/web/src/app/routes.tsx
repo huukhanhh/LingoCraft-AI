@@ -7,6 +7,7 @@ import { TripsPage, NewTripPage, InvitePage, PreferencesPage } from '../pages/us
 import { TripPage, OverviewPage, MembersPage } from '../pages/trip/TripPage';
 import { TasksPage } from '../pages/trip/TasksPage';
 import { AIPage, ItineraryPage } from '../pages/trip/ItineraryPage';
+import { BudgetPage, ExpensesPage, SettlementPage, QRPage } from '../pages/trip/BudgetPage';
 export function AppRoutes() {
   return (
     <SessionProvider>
@@ -23,6 +24,11 @@ export function AppRoutes() {
           <Route path="/app/trips/new" element={<NewTripPage />} />
           <Route path="/app/trips/:tripId" element={<TripPage />}>
             <Route index element={<OverviewPage />} />
+            <Route path="budget" element={<BudgetPage />} />
+            <Route path="budget/setup" element={<BudgetPage setup />} />
+            <Route path="expenses" element={<ExpensesPage />} />
+            <Route path="settlement" element={<SettlementPage />} />
+            <Route path="settlement/:index/qr" element={<QRPage />} />
             <Route path="members" element={<MembersPage />} />
             <Route path="tasks" element={<TasksPage />} />
             <Route path="itinerary" element={<ItineraryPage />} />

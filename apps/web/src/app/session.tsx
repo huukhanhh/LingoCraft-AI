@@ -35,6 +35,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [offline, setOffline] = useState(!navigator.onLine);
   const version = useRef(0);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const reload = useCallback(async () => {
     const ticket = ++version.current;
     fail(undefined);
@@ -112,9 +113,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
               </button>
             </nav>
           ) : (
-            <Link className="btn secondary" to="/auth/login">
-              Đăng nhập
-            </Link>
+            pathname !== '/auth/login' && (
+              <Link className="btn secondary" to="/auth/login">
+                Đăng nhập
+              </Link>
+            )
           )}
         </div>
       </header>

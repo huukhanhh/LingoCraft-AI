@@ -123,7 +123,7 @@ export function accounts({ env, deps, logger }: RouteContext) {
       // Trả lỗi sau khi commit để không hoàn tác số lượt sai (A-2).
       const result = await db.runTransaction(async (tx) => {
         const profile = (await tx.get(user)).data() as Profile | undefined;
-        if (profile?.status === 'active') return;
+
         pending(profile);
         const snapshot = await tx.get(ref);
         const otp = snapshot.data();
@@ -168,6 +168,9 @@ export function accounts({ env, deps, logger }: RouteContext) {
     const record = await auth.getUser(uid);
     if (record.disabled || record.customClaims?.status === 'locked')
       throw new AppError('account-locked', 'Tài khoản của bạn đã bị khoá.');
+    const email = (await users().doc(uid).get()).get('email');
+    if (!record.email || record.email.toLowerCase() !== email.toLowerCase())
+      throw new AppError('forbidden', 'Email đã thay đổi, vui lòng liên hệ hỗ trợ.');
     await auth.updateUser(uid, { emailVerified: true });
     await auth.setCustomUserClaims(uid, { ...record.customClaims, status: 'active' });
   }

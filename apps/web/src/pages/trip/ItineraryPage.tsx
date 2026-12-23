@@ -37,7 +37,7 @@ function Details({ item }: { item: Activity }) {
         ) : (
           <small>Chưa có vị trí</small>
         )}
-        {item.estimatedCost !== undefined && <small>Ước tính {money(item.estimatedCost)}</small>}
+        {item.estimatedCost != null && <small>Ước tính {money(item.estimatedCost)}</small>}
       </div>
     </div>
   );
@@ -111,9 +111,9 @@ export function ItineraryPage() {
               const input = {
                 ...data,
                 day: Number(data.day),
-                startTime: time || undefined,
-                estimatedCost: data.estimatedCost ? Number(data.estimatedCost) : undefined,
-                durationMin: data.durationMin ? Number(data.durationMin) : undefined,
+                startTime: time || null,
+                estimatedCost: data.estimatedCost ? Number(data.estimatedCost) : null,
+                durationMin: data.durationMin ? Number(data.durationMin) : null,
               };
               await write(item ? root + '/' + item.id : root, input, item ? 'PATCH' : 'POST');
               choose(input.day);
@@ -158,14 +158,14 @@ export function ItineraryPage() {
               type="number"
               min={1}
               max={1440}
-              defaultValue={item?.durationMin}
+              defaultValue={item?.durationMin ?? ''}
             />
             <Field
               label="Chi phí ước tính (₫)"
               name="estimatedCost"
               type="number"
               min={0}
-              defaultValue={item?.estimatedCost}
+              defaultValue={item?.estimatedCost ?? ''}
             />
           </div>
           <div className="row">

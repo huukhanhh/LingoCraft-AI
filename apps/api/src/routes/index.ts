@@ -1,3 +1,4 @@
+import { budgetRoutes } from './budget.js';
 import { itineraryRoutes } from './itinerary.js';
 import { tripRoutes } from './trips.js';
 import type { Router } from 'express';
@@ -18,7 +19,7 @@ export interface RouteContext {
 }
 
 export function registerRoutes(api: Router, ctx: RouteContext): void {
-  for (const name of ['tripId', 'itemId', 'taskId', 'code', 'requestId'])
+  for (const name of ['tripId', 'itemId', 'taskId', 'code', 'requestId', 'expenseId'])
     api.param(name, (_req, _res, next, value) =>
       next(
         idSchema.safeParse(value).success
@@ -30,4 +31,5 @@ export function registerRoutes(api: Router, ctx: RouteContext): void {
   accountRoutes(api, ctx);
   tripRoutes(api, ctx);
   itineraryRoutes(api, ctx);
+  budgetRoutes(api, ctx);
 }
