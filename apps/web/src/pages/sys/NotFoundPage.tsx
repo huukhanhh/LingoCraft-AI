@@ -8,10 +8,10 @@ export function NotFoundPage() {
       <h1 className="text-xl font-semibold">Không tìm thấy trang</h1>
       <p className="text-ink-muted">Đường dẫn có thể đã sai hoặc trang đã bị xoá.</p>
       <Link
-        to="/"
+        to="/app/trips"
         className="bg-brand hover:bg-brand-hover rounded-control inline-flex min-h-11 items-center px-5 font-semibold text-white"
       >
-        Về trang chủ
+        Về chuyến đi của tôi
       </Link>
     </main>
   );

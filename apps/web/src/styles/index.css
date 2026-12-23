@@ -41,3 +41,201 @@
     }
   }
 }
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[1160px] px-5 tablet:px-9;
+  }
+  main.wrap {
+    @apply pt-7 pb-16 tablet:pt-11;
+  }
+  .narrow {
+    @apply mx-auto w-full max-w-2xl;
+  }
+  .row,
+  nav {
+    @apply flex flex-wrap items-center gap-3;
+  }
+  .stack {
+    @apply flex min-w-0 flex-col gap-4;
+  }
+  .stack[hidden] {
+    display: none;
+  }
+  .pair {
+    @apply grid grid-cols-1 gap-4 tablet:grid-cols-2;
+  }
+  .cards,
+  .board {
+    @apply grid gap-4 tablet:grid-cols-3;
+  }
+  .board > section {
+    @apply rounded-panel bg-brand-soft min-w-0 p-3;
+  }
+  .board > section > h3 {
+    @apply px-2 py-1;
+  }
+  header {
+    @apply bg-surface border-line border-b py-3;
+  }
+  .brand {
+    @apply text-brand inline-flex items-center gap-2 text-xl font-extrabold tracking-tight;
+  }
+  a {
+    @apply text-brand font-semibold hover:underline;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply text-ink font-bold leading-tight tracking-tight;
+    text-wrap: balance;
+  }
+  h1 {
+    @apply text-3xl tablet:text-4xl;
+  }
+  h2 {
+    @apply text-2xl;
+  }
+  h3 {
+    @apply text-lg;
+  }
+  p,
+  small {
+    @apply text-ink-muted leading-relaxed;
+  }
+  main {
+    overflow-wrap: anywhere;
+  }
+  button,
+  .btn {
+    @apply bg-brand hover:bg-brand-hover rounded-control inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 px-4 py-2 font-semibold text-white hover:no-underline disabled:cursor-not-allowed disabled:opacity-55;
+  }
+  button.bare {
+    @apply text-brand bg-transparent px-1 hover:underline;
+  }
+  .secondary {
+    @apply border-line text-brand bg-surface hover:bg-brand-soft border;
+  }
+  .danger {
+    @apply text-error bg-transparent hover:underline;
+  }
+  .sunny {
+    @apply bg-accent text-ink hover:bg-surface;
+  }
+  input,
+  textarea,
+  select {
+    @apply border-line bg-surface text-ink rounded-control min-h-11 w-full min-w-0 border px-3 py-2 font-normal;
+  }
+  input[type='checkbox'] {
+    @apply accent-brand size-5 min-h-5 w-5;
+  }
+  label,
+  legend {
+    @apply text-ink flex min-w-0 flex-col gap-2 text-sm font-semibold;
+  }
+  .check {
+    @apply flex min-h-11 flex-row items-center gap-2;
+  }
+  :focus-visible {
+    @apply outline-brand outline-2 outline-offset-2;
+  }
+  .notice {
+    @apply text-error bg-surface rounded-control flex flex-wrap items-center justify-between gap-3 border border-current p-3;
+  }
+  .card {
+    @apply bg-surface rounded-card border-line min-w-0 border p-5 shadow-sm;
+  }
+  .lift {
+    @apply hover:border-brand transition hover:-translate-y-0.5 hover:no-underline hover:shadow-md;
+  }
+  .tag,
+  .avatar {
+    @apply bg-brand-soft text-brand rounded-full px-3 py-1 text-sm font-semibold;
+  }
+  .tag {
+    @apply whitespace-nowrap;
+  }
+  .avatar {
+    @apply inline-grid size-11 place-content-center;
+  }
+  .empty {
+    @apply flex flex-col gap-3 py-12 text-center;
+  }
+  .center {
+    @apply text-center;
+  }
+  .tabs {
+    @apply border-line gap-2 border-b tablet:gap-7;
+  }
+  .tabs a {
+    @apply text-ink-muted flex min-h-11 items-center border-b-2 border-transparent text-sm hover:no-underline tablet:text-base;
+  }
+  .tabs a.active {
+    @apply border-brand text-brand;
+  }
+  .trip-title {
+    @apply flex flex-wrap items-center justify-between gap-5;
+  }
+  .trip-title h1 {
+    @apply my-2;
+  }
+  progress {
+    @apply accent-brand h-2 w-full;
+  }
+  .postcard {
+    @apply rounded-panel bg-brand flex flex-col items-start gap-4 p-6 text-white tablet:p-10;
+    background-image:
+      linear-gradient(90deg, var(--color-brand-hover) 5%, transparent 130%), url('/bay.svg');
+    background-size: cover;
+    background-position: center;
+  }
+  .postcard :is(h1, h2, p, small) {
+    @apply text-white;
+  }
+  .postcard small,
+  .eyebrow {
+    @apply text-xs font-bold tracking-widest;
+  }
+  .welcome,
+  .auth-layout {
+    @apply grid items-center gap-8 tablet:min-h-[78dvh] tablet:grid-cols-2 tablet:gap-14;
+  }
+  .welcome .stack {
+    @apply items-start gap-6;
+  }
+  .eyebrow {
+    @apply text-brand;
+  }
+  .welcome h1 {
+    @apply text-[clamp(2.35rem,4.6vw,4rem)] leading-[1.14] tracking-[-0.045em];
+  }
+  .welcome em {
+    @apply text-brand font-serif;
+  }
+  .welcome .stack > p:first-of-type {
+    @apply max-w-md text-lg leading-relaxed;
+  }
+  .welcome .btn {
+    @apply min-h-13 px-6;
+  }
+  figure {
+    @apply rounded-panel relative overflow-hidden;
+  }
+  figure img {
+    @apply aspect-[4/3] w-full object-cover tablet:aspect-[10/11];
+  }
+  figcaption {
+    @apply absolute right-5 bottom-5 rounded-full bg-white/90 px-4 py-2 text-xs font-semibold;
+  }
+  .auth-layout .postcard {
+    @apply hidden min-h-[550px] tablet:flex;
+    background-image: linear-gradient(var(--color-brand-hover), transparent 72%), url('/bay.svg');
+  }
+  .auth-layout .postcard h2 {
+    @apply text-4xl;
+  }
+  .auth-layout form {
+    @apply mx-auto w-full max-w-md;
+  }
+}

@@ -39,6 +39,8 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (res.ok) return body as T;
 
   const err = (body as Partial<ApiErrorBody> | null)?.error;
+  if (err && ['account-locked', 'session-expired', 'unauthenticated'].includes(err.code))
+    window.dispatchEvent(new CustomEvent('session-error', { detail: err.code }));
   if (err && isErrorCode(err.code)) throw new ApiError(err.code, err.message, res.status, err);
   throw new ApiError('internal', 'Hệ thống đang gặp sự cố. Vui lòng thử lại sau.', res.status);
 }
