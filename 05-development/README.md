@@ -35,26 +35,26 @@ Trạng thái: `Todo` → `In progress` → `In review` → `Done`. Người nh�
 |---|---|---|---|---|---|
 | US-SETUP-01 Khởi tạo dự án, deploy | 3 | Tech Lead | Done (trừ deploy) | [#3](https://github.com/huukhanhh/LingoCraft-AI/pull/3) | AC01 phần deploy chờ Tech Lead tạo 2 project Vercel |
 | US-SETUP-02 Xác thực phiên, vai trò | 3 | Tech Lead | In review | PR US-SETUP-02 | Middleware + bộ guard, 4 AC có test giả và test Emulator, test Security Rules |
-| US-SETUP-03 Log, giới hạn lượt, secret | 2 | Developer | In review | [MVP][pr-mvp] | Chờ REQ-OPEN-03 |
-| US-AUTH-02 Đăng ký | 3 | Developer | In review | [MVP][pr-mvp] | Chờ OPEN-02 (dùng A-2) |
-| US-AUTH-03 Xác minh OTP | 5 | Developer | In review | [MVP][pr-mvp] | Chờ OPEN-02; SMTP Gmail (DEC-10) |
-| US-AUTH-01 Đăng nhập | 2 | Developer | In review | [MVP][pr-mvp] | |
-| US-AUTH-05 Trạng thái khoá / hết phiên | 2 | Developer | In review | [MVP][pr-mvp] | |
-| US-AUTH-07 Sở thích du lịch | 2 | Developer | In review | [MVP][pr-mvp] | Chờ REQ-OPEN-01 |
-| US-SYSTEM-01 Trang lỗi chung | 2 | Developer | In review | [MVP][pr-mvp] | 404, 403, cảnh báo mất mạng, giữ dữ liệu khi gặp lỗi |
+| US-SETUP-03 Log, giới hạn lượt, secret | 2 | Developer | In review | [#7][pr-mvp] | Chờ REQ-OPEN-03 |
+| US-AUTH-02 Đăng ký | 3 | Developer | In review | [#7][pr-mvp] | Chờ OPEN-02 (dùng A-2) |
+| US-AUTH-03 Xác minh OTP | 5 | Developer | In review | [#7][pr-mvp] | Chờ OPEN-02; SMTP Gmail (DEC-10) |
+| US-AUTH-01 Đăng nhập | 2 | Developer | In review | [#7][pr-mvp] | |
+| US-AUTH-05 Trạng thái khoá / hết phiên | 2 | Developer | In review | [#7][pr-mvp] | |
+| US-AUTH-07 Sở thích du lịch | 2 | Developer | In review | [#7][pr-mvp] | Chờ REQ-OPEN-01 |
+| US-SYSTEM-01 Trang lỗi chung | 2 | Developer | In review | [#7][pr-mvp] | 404, 403, cảnh báo mất mạng, giữ dữ liệu khi gặp lỗi |
 
 ### Sprint 2 — T4 Develop II (34 điểm)
 
 | Story | Điểm | Người nhận | Trạng thái | PR | Ghi chú |
 |---|---|---|---|---|---|
-| US-TRIP-01 Danh sách chuyến | 2 | Developer | In review | [MVP][pr-mvp] | |
-| US-TRIP-02 Tạo chuyến | 3 | Developer | In review | [MVP][pr-mvp] | |
-| US-TRIP-03 Tổng quan chuyến | 3 | Developer | In review | [MVP][pr-mvp] | |
-| US-PLAN-01 Lịch trình AI + xem trước | 8 | Developer | In review | [MVP][pr-mvp] | Theo `ai-contract.md`; cần `GEMINI_API_KEY`, `PLACES_API_KEY` |
-| US-PLAN-02 Timeline, chỉnh tay | 5 | Developer | In review | [MVP][pr-mvp] | |
-| US-COLLAB-01 Mời link/QR, tham gia | 5 | Developer | In review | [MVP][pr-mvp] | |
-| US-COLLAB-03 Checklist realtime | 5 | Developer | In review | [MVP][pr-mvp] | |
-| US-COLLAB-04 Tạo, giao task | 3 | Developer | In review | [MVP][pr-mvp] | |
+| US-TRIP-01 Danh sách chuyến | 2 | Developer | In review | [#7][pr-mvp] | |
+| US-TRIP-02 Tạo chuyến | 3 | Developer | In review | [#7][pr-mvp] | |
+| US-TRIP-03 Tổng quan chuyến | 3 | Developer | In review | [#7][pr-mvp] | |
+| US-PLAN-01 Lịch trình AI + xem trước | 8 | Developer | In review | [#7][pr-mvp] | Theo `ai-contract.md`; cần `GEMINI_API_KEY`, `PLACES_API_KEY` |
+| US-PLAN-02 Timeline, chỉnh tay | 5 | Developer | In review | [#7][pr-mvp] | |
+| US-COLLAB-01 Mời link/QR, tham gia | 5 | Developer | In review | [#7][pr-mvp] | |
+| US-COLLAB-03 Checklist realtime | 5 | Developer | In review | [#7][pr-mvp] | |
+| US-COLLAB-04 Tạo, giao task | 3 | Developer | In review | [#7][pr-mvp] | |
 
 ### Các chức năng bổ sung trên cùng nhánh
 
@@ -69,7 +69,7 @@ Theo yêu cầu bàn giao, các thay đổi được tách thành nhiều commit
 | US-COLLAB-02 | Thành viên | In review | Tên, ảnh, vai trò |
 | US-AUTH-04, US-TRIP-04 | Khôi phục mật khẩu, trang giới thiệu | In review | Hai story sau MVP, chờ PO quyết định thời điểm đưa vào bản phát hành |
 
-[pr-mvp]: https://github.com/huukhanhh/LingoCraft-AI/pulls?q=is%3Apr+head%3Afeat%2Ftrekmate-mvp
+[pr-mvp]: https://github.com/huukhanhh/LingoCraft-AI/pull/7
 
 ## 3. Velocity
 

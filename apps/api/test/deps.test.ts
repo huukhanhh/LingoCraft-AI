@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toAuthUser } from '../src/lib/deps.js';
+import { toAuthFailure, toAuthUser } from '../src/lib/deps.js';
 
 describe('toAuthUser — đọc custom claim (BR-12, từ chối mặc định)', () => {
   it('TC-SETUP-02-14: thiếu claim status → pending; thiếu role → user', () => {
@@ -26,5 +26,22 @@ describe('toAuthUser — đọc custom claim (BR-12, từ chối mặc định)'
       status: 'active',
       role: 'admin',
     });
+  });
+});
+
+describe('toAuthFailure — lỗi verifyIdToken', () => {
+  const err = (code: string) => Object.assign(new Error(code), { code });
+
+  it('TC-SETUP-02-26: mã auth/* đúng lý do', () => {
+    expect(toAuthFailure(err('auth/user-disabled'))?.reason).toBe('disabled');
+    expect(toAuthFailure(err('auth/id-token-expired'))?.reason).toBe('expired');
+    expect(toAuthFailure(err('auth/id-token-revoked'))?.reason).toBe('revoked');
+    expect(toAuthFailure(err('auth/argument-error'))?.reason).toBe('invalid');
+  });
+
+  it('TC-SETUP-02-27: Firebase không gọi được hoặc lỗi nội bộ → null (thành 500, không 401)', () => {
+    expect(toAuthFailure(err('app/network-error'))).toBeNull();
+    expect(toAuthFailure(err('auth/internal-error'))).toBeNull();
+    expect(toAuthFailure(new Error('ECONNREFUSED'))).toBeNull();
   });
 });

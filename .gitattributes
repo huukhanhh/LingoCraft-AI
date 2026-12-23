@@ -1,0 +1,5 @@
+# Giữ xuống dòng LF trên mọi máy (Windows có core.autocrlf=true) để Prettier và CI không báo lệch định dạng
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

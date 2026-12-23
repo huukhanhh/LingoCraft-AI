@@ -48,18 +48,25 @@ export interface AppDeps {
 
 const STATUSES: readonly string[] = ['pending', 'active', 'locked'];
 
-/** Mã lỗi Admin SDK → lý do. Thứ tự kiểm của SDK: chữ ký/hạn → disabled → revoked. */
-function reasonOf(error: unknown): AuthFailureReason {
-  const code = (error as { code?: string } | null)?.code;
+/**
+ * Lỗi của verifyIdToken → AuthFailure, hoặc `null` khi lỗi không do token (Firebase không gọi được,
+ * lỗi nội bộ): khi đó ném lại để errorHandler trả 500 `internal`, KHÔNG trả 401 khiến FE đăng xuất
+ * người dùng chỉ vì dịch vụ gián đoạn. Thứ tự kiểm của SDK: chữ ký/hạn → disabled → revoked.
+ */
+export function toAuthFailure(error: unknown): AuthFailure | null {
+  const code = (error as { code?: unknown } | null)?.code;
+  if (typeof code !== 'string' || !code.startsWith('auth/') || code === 'auth/internal-error') {
+    return null;
+  }
   switch (code) {
     case 'auth/user-disabled':
-      return 'disabled';
+      return new AuthFailure('disabled');
     case 'auth/id-token-expired':
-      return 'expired';
+      return new AuthFailure('expired');
     case 'auth/id-token-revoked':
-      return 'revoked';
+      return new AuthFailure('revoked');
     default:
-      return 'invalid';
+      return new AuthFailure('invalid');
   }
 }
 
@@ -85,7 +92,7 @@ export function createFirebaseDeps(env: Env): AppDeps {
           const decoded = await firebaseAuth(env).verifyIdToken(idToken, true);
           return toAuthUser(decoded);
         } catch (error) {
-          throw new AuthFailure(reasonOf(error));
+          throw toAuthFailure(error) ?? error;
         }
       },
     },

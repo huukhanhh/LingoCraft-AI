@@ -48,6 +48,8 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-SETUP-02-12, -13 | US-SETUP-02-AC04 | I | Thành viên đọc được, chỉ Organizer sửa; Admin không phải thành viên cũng bị chặn | `apps/api/test/guards.test.ts` | ✅ |
 | TC-SETUP-02-14…16 | BR-12 | U | Claim thiếu hoặc lạ không nâng quyền | `apps/api/test/deps.test.ts` | ✅ |
 | TC-SETUP-02-17…20 | US-SETUP-01-AC03 | U | Biến Firebase: thiếu, production bật Emulator, service account không phải JSON | `apps/api/test/env.test.ts` | ✅ |
+| TC-SETUP-02-26, -27 | api-spec §2 `auth` | U | Mã `auth/*` ra đúng lý do; lỗi mạng, lỗi nội bộ Firebase không bị coi là lỗi token | `apps/api/test/deps.test.ts` | ✅ |
+| TC-SETUP-02-28 | api-spec §5 `internal` | I | Firebase gián đoạn → 500 `internal`, không 401 (FE không đăng xuất nhầm người dùng) | `apps/api/test/guards.test.ts` | ✅ |
 | TC-SETUP-02-21 | US-SETUP-02-AC01 | E | Token thật của Emulator → 200; không token → 401 | `apps/api/test/emulator/auth.emulator.test.ts` | ✅ |
 | TC-SETUP-02-22 | US-SETUP-02-AC02 | E | Khoá đúng thứ tự api-spec #31 (disable → claim → revoke), token cũ → 403 `account-locked` (không phải `session-expired`) | `apps/api/test/emulator/auth.emulator.test.ts` | ✅ |
 | TC-SETUP-02-23 | api-spec §2 `auth` | E | Chỉ thu hồi phiên → 401 `session-expired` | `apps/api/test/emulator/auth.emulator.test.ts` | ✅ |
@@ -88,9 +90,13 @@ Các nhóm dưới đây trỏ tới bài kiểm thử cụ thể. Một bài t�
 |---|---|---|---|
 | 15/12/2026 | Khung GĐ4 (US-SETUP-01), PR #3 | `npm run lint && npm run typecheck && npm test && npm run build` | Lint, typecheck, build xanh. Test: shared 3/3, api 10/10, web 6/6 (19/19 pass) |
 | 15/12/2026 | US-SETUP-02 | như trên + `npm run test:emulator` | Lint, typecheck, build xanh. Test: shared 3/3, api 33/33, web 6/6 (42/42); Emulator 11/11 |
+| 23/12/2026 | Sửa lỗi sau rà soát (`fix/firebase-outage-windows`) | như trên | Lint, typecheck, build xanh. Test: shared 3/3, api 36/36, web 6/6 (45/45); Emulator 11/11 |
 | 23/12/2026 | feat/trekmate-mvp | `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build` | Đạt, 63/63 gồm 9 shared, 37 API và 17 web. Quét bundle sau build không tìm thấy tên biến máy chủ hoặc 5 giá trị thử |
 | 23/12/2026 | feat/trekmate-mvp | `npm run test:emulator -w @trekmate/api -- mvp` | 9/9 ca tích hợp MVP với Auth Emulator và Firestore mô phỏng gRPC |
 | 23/12/2026 | feat/trekmate-mvp | Chromium, hai phiên độc lập | Đạt các bước thử bên dưới, gồm màn hình 360, 390 và 1280 px |
+| 23/12/2026 | [PR #7](https://github.com/huukhanhh/LingoCraft-AI/pull/7) sau khi đồng bộ PR #6 | `npm test -w @trekmate/api` và chạy lại nhóm tích hợp MVP | API 40/40, tích hợp MVP 9/9. Tổng bộ mặc định tăng từ 63 lên 66 ca do 3 ca mới từ PR #6 |
+
+[GitHub Actions trên eca7e03](https://github.com/huukhanhh/LingoCraft-AI/actions/runs/51289666901) đã chạy thành công hai job `check` và `emulator`. Bộ Firebase Emulator gồm 5 ca xác thực, 9 ca MVP và 8 ca Security Rules. Xem [kiểm tra mới nhất của PR #7](https://github.com/huukhanhh/LingoCraft-AI/pull/7/checks) sau khi đồng bộ với PR #6.
 
 ### 3.1. Cách tái hiện trên trình duyệt
 

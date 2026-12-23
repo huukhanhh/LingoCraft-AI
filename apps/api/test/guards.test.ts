@@ -167,6 +167,23 @@ describe('US-SETUP-02-AC04 — không phải thành viên chuyến X → 403, kh
   });
 });
 
+describe('Firebase gián đoạn', () => {
+  it('TC-SETUP-02-28: verifier ném lỗi không phải AuthFailure → 500 internal, không phải 401', async () => {
+    const deps = fakeDeps();
+    deps.verifier.verify = async () => {
+      throw Object.assign(new Error('connect ECONNREFUSED'), { code: 'app/network-error' });
+    };
+    const g = createGuards(deps);
+    const app = express();
+    app.use(requestId);
+    app.get('/trips', ...g.user, (_req, res) => res.json({ ok: true }));
+    app.use(errorHandler({ log: () => {} }));
+    const res = await request(app).get('/trips').set('Authorization', bearer('member'));
+    expect(res.status).toBe(500);
+    expect(res.body.error.code).toBe('internal');
+  });
+});
+
 describe('Middleware validate (api-spec.md §2)', () => {
   it('TC-API-VAL-01: sai dữ liệu → 400 validation-failed kèm fields theo tên trường', async () => {
     const res = await request(guardedApp().app)
