@@ -9,7 +9,11 @@ import {
   type TripRole,
 } from './domain.js';
 const text = (max: number) =>
-  z.string().trim().min(1, 'Không được bỏ trống.').max(max, 'Nội dung quá dài.');
+  z
+    .string('Không được bỏ trống.')
+    .trim()
+    .min(1, 'Không được bỏ trống.')
+    .max(max, 'Nội dung quá dài.');
 export const idSchema = z.string().regex(/^[a-zA-Z0-9_-]{1,128}$/);
 export const preferencesSchema = z.object({
   interests: z
@@ -31,9 +35,12 @@ export interface Profile extends Partial<Preferences> {
 export const tripFields = z.object({
   name: text(80),
   destination: text(120),
-  startDate: z.iso.date(),
-  endDate: z.iso.date(),
-  travelerCount: z.int().min(1).max(20, 'Tối đa 20 người.'),
+  startDate: z.iso.date('Chọn ngày đi hợp lệ.'),
+  endDate: z.iso.date('Chọn ngày về hợp lệ.'),
+  travelerCount: z
+    .int('Số người phải là số nguyên.')
+    .min(1, 'Cần ít nhất 1 người.')
+    .max(20, 'Tối đa 20 người.'),
 });
 export const tripSchema = tripFields.refine((v) => v.startDate <= v.endDate, {
   path: ['endDate'],

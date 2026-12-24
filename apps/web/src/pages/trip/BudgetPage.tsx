@@ -47,10 +47,20 @@ function Level({ title, total, spent }: { title: string; total: number; spent: n
     </div>
   );
 }
+function BudgetUnavailable({ refresh }: { refresh: () => Promise<void> }) {
+  return (
+    <div role="alert" className="notice">
+      Không tải được ngân sách.
+      <button type="button" className="secondary" onClick={() => void refresh()}>
+        Thử lại
+      </button>
+    </div>
+  );
+}
 export function BudgetPage({ setup = false }: { setup?: boolean }) {
   const { trip, owner, refresh } = useTrip();
   const b = trip.budget;
-  if (!b) return <button onClick={refresh}>Thử tải lại ngân sách</button>;
+  if (!b) return <BudgetUnavailable refresh={refresh} />;
   if (setup) return owner ? <BudgetForm budget={b} /> : <Navigate to="../budget" replace />;
   const amounts = allocate(b);
   let previous = 0;
@@ -186,7 +196,7 @@ export function ExpensesPage() {
   const item = editing === 'new' ? undefined : editing;
   const [key, changeKey] = useState(() => crypto.randomUUID());
   const root = path + '/expenses';
-  if (!trip.budget) return <button onClick={refresh}>Thử tải lại khoản chi</button>;
+  if (!trip.budget) return <BudgetUnavailable refresh={refresh} />;
   return (
     <>
       <div className="row justify-between">
@@ -339,12 +349,14 @@ export function SettlementPage() {
   const result = trip.budget?.settlement;
   const bank = trip.budget?.payee;
   const name = (id: string) => trip.members.find((m) => m.uid === id)?.displayName;
+  // US-TRIP-03-AC03: tải lỗi khác với chưa có khoản chi
+  if (!trip.budget) return <BudgetUnavailable refresh={refresh} />;
   return (
     <>
       <div className="row justify-between">
         <h2>Quyết toán nhóm</h2>
         <button
-          disabled={action.busy || !trip.budget?.expenses.length}
+          disabled={action.busy || !trip.budget.expenses.length}
           onClick={() =>
             action.run(async () => {
               await write(path + '/settlements');
@@ -355,7 +367,7 @@ export function SettlementPage() {
           Tính quyết toán
         </button>
       </div>
-      {!trip.budget?.expenses.length && <p>Chưa có khoản chi để tính.</p>}
+      {!trip.budget.expenses.length && <p>Chưa có khoản chi để tính.</p>}
       {result?.status === 'stale' && (
         <p className="notice">Khoản chi đã thay đổi. Cần tính lại quyết toán.</p>
       )}
@@ -439,14 +451,15 @@ export function SettlementPage() {
 }
 export function QRPage() {
   const { index } = useParams();
-  const { trip, path } = useTrip();
+  const { trip, path, refresh } = useTrip();
   const version = new URLSearchParams(location.search).get('version');
   const { value, error, retry } = useLoad<{ payee: Payee | null; amount: number }>(
     path + '/settlements/' + index + '/qr?version=' + encodeURIComponent(version ?? ''),
   );
   const [copy, set] = useState('');
   const action = useAction();
-  const latest = trip.budget?.settlement;
+  if (!trip.budget) return <BudgetUnavailable refresh={refresh} />;
+  const latest = trip.budget.settlement;
   if (!latest || latest.status !== 'valid' || latest.computedAt !== version)
     return <p>Cần tính lại quyết toán.</p>;
   if (error) return <Notice error={error} retry={retry} />;

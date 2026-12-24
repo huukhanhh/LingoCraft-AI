@@ -89,6 +89,13 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-AUTH-01-17 | US-AUTH-01, FR-03 | Tay | Chromium 390 px với Emulator: mở `/app/trips` chưa đăng nhập → AUTH-01; pending mở `/app/trips` → AUTH-03; xác minh → USER-01; Đăng xuất; sai mật khẩu báo chung; đăng nhập lại → USER-01 (23/12/2026, Claude Code thay Thành viên 1) | — | ✅ |
 | TC-AUTH-01-18 | AUTH-01 | C | Mật khẩu ẩn sẵn; Hiện / Ẩn không gửi form, không mất dữ liệu | `apps/web/test/login-page.test.tsx` | ✅ |
 | TC-AUTH-05-04 | US-AUTH-05-AC01, DEF-07 | C | Mở thẳng AUTH-05 không có lý do → AUTH-01, không báo nhầm đã bị khoá | `apps/web/test/login-page.test.tsx` | ✅ |
+| TC-AUTH-04-03 | US-AUTH-04-AC01 | C | Email trống hoặc sai dạng → lỗi tiếng Việt tại ô, không gửi | `apps/web/test/recovery.test.tsx` | ✅ |
+| TC-SYS-01-03, -04 | US-SYSTEM-01-AC03, DEF-01 | C | Tải trang lỗi vì mất mạng: còn khung ngoài, có mạng thì tự tải tiếp; chỉ tải lại cả web khi có mạng mà vẫn lỗi | `apps/web/test/lazy-page.test.tsx` | ✅ |
+| TC-SYS-01-05 | US-SYSTEM-01-AC03, DEF-01, DEF-02 | Tay | Bản build, Chromium 390 px: cuộn xuống rồi tắt mạng → banner ở đầu khung nhìn; mở trang chưa tải → báo lỗi; có mạng lại → trang tự hiện (24/12/2026, Claude Code) | — | ✅ |
+| TC-TRIP-02-05, -06 | US-TRIP-02-AC02, AC03, DEF-05 | C | 0, 21, 2.5 người và ngày đảo ngược báo tiếng Việt tại trường, không gọi API; sửa trường thì lỗi mất | `apps/web/test/mvp.test.tsx` | ✅ |
+| TC-TRIP-02-07, -08 | US-TRIP-02-AC04, AC05, DEF-04 | C | Mất phản hồi, sửa tên rồi gửi lại: cùng khoá và lưu tên mới; không sửa thì không gọi thêm | `apps/web/test/mvp.test.tsx` | ✅ |
+| TC-TRIP-02-09 | US-TRIP-02-AC03, DEF-06 | U | Lỗi trong schema tạo chuyến đều là tiếng Việt | `packages/shared/test/mvp.test.ts` | ✅ |
+| TC-TRIP-03-05…07 | US-TRIP-03-AC01…03, DEF-03, DEF-08 | C | Chưa có hoạt động → "Chưa có lịch trình"; ngân sách lỗi chỉ báo ở vùng ngân sách, Quyết toán và VietQR báo lỗi kèm Thử lại | `apps/web/test/trip-overview.test.tsx` | ✅ |
 | TC-AUTH-03-28, -29 | AUTH-03 (prototype 6 ô) | C | Ô mã 6 ô: gõ từng số tự sang ô kế, Backspace về ô trước, dán cả mã chia đều; thiếu một ô → báo nhập đủ, không gọi API | `apps/web/test/verify-email-page.test.tsx` | ✅ |
 | TC-RULES-01…06 | db-schema §5, DEC-09 | E | Rules: `users` chính chủ; `trips` và 7 collection con chỉ thành viên active; client không ghi; 5 collection chỉ API; collection con lạ bị chặn | `apps/api/test/emulator/rules.emulator.test.ts` | ✅ |
 | TC-API-VAL-01…03 | api-spec §2 `validate` | I | Sai → 400 `validation-failed` kèm `fields`; bỏ trường lạ (`organizerId`); kiểm quyền chạy trước validate | `apps/api/test/guards.test.ts` | ✅ |
@@ -134,15 +141,23 @@ Các nhóm dưới đây trỏ tới bài kiểm thử cụ thể. Một bài t�
 | 24/12/2026 | Cùng nhánh, kiểm tra giao diện | Chromium 360, 390 và 1280 px, hai phiên với tài khoản thử | Đăng ký và OTP, hồ sơ, quản trị, tạo chuyến, AI, bản đồ, lời mời, công việc, mất mạng, ngân sách và QR. Đồng bộ trạng thái trong khoảng 0,69 giây và 1,52 giây ở hai lần đo trên Emulator |
 | 24/12/2026 | Kiểm tra hồi quy PR #12 | Cài sạch và build bằng `@vercel/express` trên Cloud | Chọn đúng entry, health 200, đăng ký sai 400, 34 route riêng trả 401 khi chưa đăng nhập. Dừng đúng dự kiến nếu thiếu cấu hình bắt buộc |
 | 24/12/2026 | Giao diện AUTH-01…05 (DEC-13) | `npm run lint`, `typecheck`, `test`, `build` và chụp màn hình Chromium 360, 390, 820, 1280 px | Lint, typecheck, build xanh. Test: shared 14/14, api 80/80, web 48/48. Không tràn ngang ở cả 4 cỡ màn hình |
+| 24/12/2026 | Sửa DEF-01…08 | `npm run lint`, `typecheck`, `test`, `build` | Lint, typecheck, build xanh. Test: shared 15/15, api 80/80, web 62/62 (157/157) |
 
 SMTP, Gemini, Places và Maps dùng dữ liệu hoặc dịch vụ mô phỏng. Đã kiểm tra cả trường hợp thiếu khoá Maps. Chưa gửi thư thật, đo chất lượng lịch AI thật, xác minh QR bằng ngân hàng, deploy hay UAT.
 
 Cuối Sprint 1 và Sprint 2 thêm một dòng tổng: số TC, pass/fail, số AC của sprint đã có TC.
 
-## 4. Lỗi phát hiện chưa sửa
+## 4. Lỗi phát hiện
 
 | ID | TC | Mô tả | Mức độ | Trạng thái |
 |---|---|---|---|---|
-| — | — | Chưa có | — | — |
+| DEF-01 | TC-SYS-01-03 | Mất mạng rồi mở trang chưa tải thì trắng cả web | High | Đã sửa, chờ Tester kiểm lại |
+| DEF-02 | TC-SYS-01-05 | Banner mất mạng khuất khi đã cuộn xuống | Medium | Đã sửa, chờ Tester kiểm lại |
+| DEF-03 | TC-TRIP-03-07 | Ngân sách tải lỗi nhưng Quyết toán báo chưa có khoản chi | Medium | Đã sửa, chờ Tester kiểm lại |
+| DEF-04 | TC-TRIP-02-07 | Mất phản hồi khi tạo chuyến, phần sửa sau đó bị mất | Medium | Đã sửa, chờ Tester kiểm lại |
+| DEF-05 | TC-TRIP-02-05, -06 | Số người sai chỉ báo bằng bong bóng trình duyệt, lỗi cũ không tự xoá | Medium | Đã sửa, chờ Tester kiểm lại |
+| DEF-06 | TC-TRIP-02-09 | API trả lỗi tạo chuyến bằng tiếng Anh | Low | Đã sửa, chờ Tester kiểm lại |
+| DEF-07 | TC-AUTH-05-04 | Mở thẳng AUTH-05 báo nhầm đã bị khoá | Low | Đã sửa (PR #16) |
+| DEF-08 | TC-TRIP-03-05 | Chuyến chưa có hoạt động vẫn ghi số ngày lịch trình | Low | Đã sửa, chờ Tester kiểm lại |
 
 T5 chuyển bảng này thành Defect Log (module GĐ5 `release-qa`).

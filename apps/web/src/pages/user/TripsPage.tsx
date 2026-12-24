@@ -1,15 +1,18 @@
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   PACES,
   TRAVEL_INTERESTS,
+  tripSchema,
   vietnamDate,
   type Invitation,
   type Preferences,
   type Trip,
 } from '@trekmate/shared';
 import { dashboard, useSession } from '../../app/session';
+import { ApiError } from '../../lib/api-client';
 import {
+  check,
   Field,
   Loading,
   Notice,
@@ -161,20 +164,40 @@ export function TripForm({ trip, done }: { trip?: Trip; done?: () => void }) {
   const navigate = useNavigate();
   const action = useAction();
   const [key] = useState(() => crypto.randomUUID());
+  // Nội dung các lần gửi không rõ server đã nhận hay chưa (mất phản hồi)
+  const unconfirmed = useRef<string[]>([]);
   return (
     <form
+      noValidate
       className="stack card"
+      onChange={(e) => action.clearField((e.target as unknown as HTMLInputElement).name)}
       onSubmit={(e) => {
         e.preventDefault();
         const data = values(e.currentTarget);
         void action.run(async () => {
-          const input = { ...data, travelerCount: Number(data.travelerCount) };
+          const input = check(tripSchema, {
+            ...data,
+            travelerCount: Number(data.travelerCount),
+          });
           if (trip) {
             await write('/trips/' + trip.id, input, 'PATCH');
             done?.();
           } else {
-            const { id } = await write<{ id: string }>('/trips', input, 'POST', key);
-            navigate(dashboard + '/' + id, { replace: true });
+            let created: string;
+            const body = JSON.stringify(input);
+            try {
+              const { id } = await write<{ id: string }>('/trips', input, 'POST', key);
+              // Cùng khoá thì server trả chuyến của lần gửi trước (AC05), nên lưu tiếp phần vừa sửa
+              if (unconfirmed.current.some((sent) => sent !== body))
+                await write('/trips/' + id, input, 'PATCH');
+              created = id;
+            } catch (error) {
+              // 4xx: server đã từ chối, chắc chắn chưa ghi. Còn lại thì chưa biết
+              if (!(error instanceof ApiError && error.status >= 400 && error.status < 500))
+                unconfirmed.current.push(body);
+              throw error;
+            }
+            navigate(dashboard + '/' + created, { replace: true });
           }
         });
       }}

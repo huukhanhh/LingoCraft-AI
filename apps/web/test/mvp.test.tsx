@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { it, vi, expect } from 'vitest';
 import { RegisterPage } from '../src/pages/auth/RegisterPage';
 import { TripForm, TripsPage } from '../src/pages/user/TripsPage';
@@ -41,7 +41,25 @@ it('TC-TRIP-01-04: phân biệt không tải được và danh sách rỗng', as
   fireEvent.click(screen.getByText('Thử lại'));
   expect(await screen.findByText('Bạn chưa có chuyến nào')).toBeVisible();
 });
-it('TC-TRIP-02-04: từ chối ngày sai mà vẫn giữ dữ liệu', async () => {
+function tripForm() {
+  render(
+    <MemoryRouter initialEntries={['/new']}>
+      <Routes>
+        <Route path="/new" element={<TripForm />} />
+        <Route path="/app/trips/:tripId" element={<p>Tổng quan chuyến</p>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+  type('Tên chuyến đi', 'Mùa hè');
+  type('Điểm đến', 'Huế');
+  type('Ngày đi', '2028-04-01');
+  type('Ngày về', '2028-04-03');
+}
+const type = (label: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(new RegExp('^' + label)), { target: { value } });
+const create = () => fireEvent.click(screen.getByText('Tạo chuyến'));
+
+it('TC-TRIP-02-04: server từ chối → lỗi tại trường, vẫn giữ dữ liệu', async () => {
   vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
     Response.json(
       {
@@ -54,18 +72,63 @@ it('TC-TRIP-02-04: từ chối ngày sai mà vẫn giữ dữ liệu', async () 
       { status: 400 },
     ),
   );
-  render(
-    <MemoryRouter>
-      <TripForm />
-    </MemoryRouter>,
-  );
-  fireEvent.change(screen.getByLabelText('Tên chuyến đi'), { target: { value: 'Mùa hè' } });
-  fireEvent.change(screen.getByLabelText('Điểm đến'), { target: { value: 'Huế' } });
-  fireEvent.change(screen.getByLabelText('Ngày đi'), { target: { value: '2028-04-02' } });
-  fireEvent.change(screen.getByLabelText('Ngày về'), { target: { value: '2028-04-01' } });
-  fireEvent.click(screen.getByText('Tạo chuyến'));
+  tripForm();
+  create();
   expect(await screen.findByText('Kiểm tra ngày về')).toBeVisible();
   expect(screen.getByLabelText('Tên chuyến đi')).toHaveValue('Mùa hè');
+});
+it.each([
+  ['0', 'Cần ít nhất 1 người.'],
+  ['21', 'Tối đa 20 người.'],
+  ['2.5', 'Số người phải là số nguyên.'],
+])('TC-TRIP-02-05 (AC03): %s người → báo tiếng Việt tại trường, không gọi API', async (n, text) => {
+  const send = vi.spyOn(globalThis, 'fetch').mockClear();
+  tripForm();
+  type('Số người', n);
+  create();
+  expect(await screen.findByText(text)).toBeVisible();
+  expect(send).not.toHaveBeenCalled();
+});
+it('TC-TRIP-02-06 (AC02): ngày đảo ngược báo tại ngày về, sửa ngày thì lỗi tự mất', async () => {
+  tripForm();
+  type('Ngày về', '2028-03-01');
+  create();
+  expect(await screen.findByText('Ngày về không được trước ngày đi.')).toBeVisible();
+  type('Ngày về', '2028-04-05');
+  expect(screen.queryByText('Ngày về không được trước ngày đi.')).toBeNull();
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+it('TC-TRIP-02-07 (AC04, AC05): mất phản hồi, sửa tên rồi gửi lại → lưu tên mới, cùng khoá', async () => {
+  const send = vi
+    .spyOn(globalThis, 'fetch')
+    .mockClear()
+    .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    .mockResolvedValueOnce(Response.json({ id: 't1' }, { status: 201 }))
+    .mockResolvedValueOnce(new Response(null, { status: 204 }));
+  tripForm();
+  create();
+  await screen.findByRole('alert');
+  type('Tên chuyến đi', 'Mùa thu');
+  create();
+  expect(await screen.findByText('Tổng quan chuyến')).toBeVisible();
+  const key = (i: number) => new Headers(send.mock.calls[i]?.[1]?.headers).get('Idempotency-Key');
+  expect(key(0)).toBe(key(1));
+  expect(send.mock.calls[2]?.[0]).toBe('/api/v1/trips/t1');
+  expect(send.mock.calls[2]?.[1]?.method).toBe('PATCH');
+  expect(JSON.parse(String(send.mock.calls[2]?.[1]?.body))).toMatchObject({ name: 'Mùa thu' });
+});
+it('TC-TRIP-02-08: gửi lại không sửa gì → không gọi thêm PATCH', async () => {
+  const send = vi
+    .spyOn(globalThis, 'fetch')
+    .mockClear()
+    .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    .mockResolvedValueOnce(Response.json({ id: 't1' }, { status: 201 }));
+  tripForm();
+  create();
+  await screen.findByRole('alert');
+  create();
+  expect(await screen.findByText('Tổng quan chuyến')).toBeVisible();
+  expect(send).toHaveBeenCalledTimes(2);
 });
 it('TC-COLLAB-01-03: chỉ quay lại đường dẫn nội bộ hợp lệ', () => {
   remember('/invite/viet-nam');

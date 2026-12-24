@@ -45,7 +45,7 @@ export function SessionEvents() {
     };
   }, [navigate, pathname, search]);
   return offline ? (
-    <div role="alert" className="notice">
+    <div role="alert" className="notice sticky top-0 z-50 rounded-none shadow-md">
       Mất kết nối mạng. Dữ liệu đang nhập vẫn được giữ lại.
     </div>
   ) : null;

@@ -1,14 +1,19 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { sendPasswordResetEmail } from 'firebase/auth';
+import { loginInputSchema } from '@trekmate/shared';
 import { auth } from '../../lib/firebase';
 import { ApiError } from '../../lib/api-client';
 import { AuthLayout } from '../../components/AuthLayout';
-import { Field, Notice, useAction, values } from '../../components/ui';
+import { TextField } from '../../components/TextField';
+import { check, Notice, useAction, values } from '../../components/ui';
+
+const emailInput = loginInputSchema.pick({ email: true });
 
 export function RecoveryPage() {
   const action = useAction();
   const [sent, done] = useState(false);
+  const emailError = action.error?.details?.fields?.email;
   async function request(email: string) {
     if (!auth) throw new ApiError('internal', 'Cần cấu hình Firebase cho ứng dụng.', 500);
     try {
@@ -32,23 +37,27 @@ export function RecoveryPage() {
           </p>
         ) : (
           <form
+            noValidate
             className="stack"
             onSubmit={(e) => {
               e.preventDefault();
               const { email = '' } = values(e.currentTarget);
-              void action.run(() => request(email));
+              void action.run(() => request(check(emailInput, { email }).email));
             }}
           >
-            <Field
+            <TextField
+              id="f-email"
               label="Email"
               name="email"
               type="email"
-              required
-              maxLength={254}
               autoComplete="email"
+              error={emailError}
+              onChange={() => action.clearField('email')}
             />
-            <Notice error={action.error} />
-            <button disabled={action.busy}>Gửi hướng dẫn</button>
+            {!emailError && <Notice error={action.error} />}
+            <button disabled={action.busy} className="min-h-12">
+              Gửi hướng dẫn
+            </button>
           </form>
         )}
         <Link to="/auth/login" className="inline-flex min-h-11 items-center self-start">

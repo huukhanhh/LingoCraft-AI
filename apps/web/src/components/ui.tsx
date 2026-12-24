@@ -10,6 +10,26 @@ export function write<T = void>(path: string, data?: unknown, method = 'POST', k
     headers: key ? { 'Idempotency-Key': key } : undefined,
   });
 }
+interface Schema<T> {
+  safeParse(
+    input: unknown,
+  ):
+    | { success: true; data: T }
+    | { success: false; error: { issues: { path: PropertyKey[]; message: string }[] } };
+}
+/** Kiểm input bằng schema dùng chung với API, lỗi có cùng dạng với lỗi API trả về để hiện dưới trường. */
+export function check<T>(schema: Schema<T>, input: unknown): T {
+  const result = schema.safeParse(input);
+  if (result.success) return result.data;
+  const fields: Record<string, string> = {};
+  for (const issue of result.error.issues) fields[issue.path.join('.') || '_'] ??= issue.message;
+  const message = 'Kiểm tra lại các trường được đánh dấu.';
+  throw new ApiError('validation-failed', message, 400, {
+    code: 'validation-failed',
+    message,
+    fields,
+  });
+}
 export function useAction() {
   const [busy, setBusy] = useState(false);
   const locked = useRef(false);
@@ -32,7 +52,18 @@ export function useAction() {
       setBusy(false);
     }
   }
-  return { busy, error, run, clear: () => setError(undefined) };
+  /** Người dùng sửa một trường thì chỉ xoá lỗi của trường đó. */
+  function clearField(name: string) {
+    setError((e) => {
+      const fields = e?.details?.fields;
+      if (!e?.details || !fields?.[name]) return e;
+      const rest = Object.fromEntries(Object.entries(fields).filter(([key]) => key !== name));
+      return Object.keys(rest).length
+        ? new ApiError(e.code, e.message, e.status, { ...e.details, fields: rest })
+        : undefined;
+    });
+  }
+  return { busy, error, run, clear: () => setError(undefined), clearField };
 }
 export function useLoad<T>(path: string) {
   const [state, set] = useState<{ path: string; value?: T; error?: ApiError }>({ path });

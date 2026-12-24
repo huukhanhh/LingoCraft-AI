@@ -27,7 +27,7 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
           onError={(e) => (e.currentTarget.hidden = true)}
           className="absolute inset-0 size-full object-cover"
         />
-        <div className="from-ink/70 absolute inset-0 bg-linear-to-t via-transparent to-transparent max-desktop:from-ink/30" />
+        <div className="from-ink/90 via-ink/60 absolute inset-0 hidden bg-linear-to-t via-45% to-transparent to-75% desktop:block" />
         <div className="absolute inset-x-10 bottom-10 hidden desktop:block">
           <p className="max-w-md text-4xl leading-tight font-bold text-white">
             Cùng lên lịch.
@@ -45,7 +45,7 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
       </aside>
 
       <main className="bg-surface rounded-t-panel relative -mt-6 flex flex-1 flex-col px-6 pt-7 pb-10 tablet:px-10 desktop:mt-0 desktop:py-10">
-        <Link to="/" className="brand self-start" aria-label="TrekMate, về trang chủ">
+        <Link to="/" className="brand min-h-11 self-start" aria-label="TrekMate, về trang chủ">
           <img src="/favicon.svg" alt="" className="size-8" />
           TrekMate
         </Link>

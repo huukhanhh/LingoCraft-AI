@@ -29,6 +29,17 @@ it('TC-TRIP-02-02/03: ngày, số người, vai trò và múi giờ VN', () => {
   ])
     expect(tripSchema.safeParse({ ...valid, ...invalid }).success).toBe(false);
 });
+it('TC-TRIP-02-09 (DEF-06): lỗi tạo chuyến đều là tiếng Việt', () => {
+  const messages = (input: object) =>
+    tripSchema.safeParse(input).error?.issues.map((i) => i.message) ?? [];
+  expect(messages({ startDate: '', endDate: '', travelerCount: 2.5 })).toEqual([
+    'Không được bỏ trống.',
+    'Không được bỏ trống.',
+    'Chọn ngày đi hợp lệ.',
+    'Chọn ngày về hợp lệ.',
+    'Số người phải là số nguyên.',
+  ]);
+});
 it('TC-AUTH-02-04: không nhận role từ client, mã 6 số có thể bắt đầu bằng 0', () => {
   expect(
     registerInputSchema.parse({

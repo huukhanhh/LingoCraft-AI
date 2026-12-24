@@ -162,8 +162,8 @@ export function OverviewPage() {
       <div className="cards">
         <Link className="card lift stack" to="itinerary">
           <span>Lịch trình</span>
-          <h2>{dayCount(trip)} ngày</h2>
-          <p>{trip.items.length} hoạt động →</p>
+          <h2>{trip.items.length ? dayCount(trip) + ' ngày' : 'Chưa có lịch trình'}</h2>
+          <p>{trip.items.length ? trip.items.length + ' hoạt động' : 'Mở lịch trình'} →</p>
         </Link>
         <Link className="card lift stack" to="tasks">
           <span>Công việc</span>
