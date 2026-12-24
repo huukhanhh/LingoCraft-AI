@@ -43,7 +43,7 @@
 | Xong | Việc | Đã biết với bản 884bfd8 |
 |---|---|---|
 | ☐ | [`/api/v1/health`](https://trekmate-eight.vercel.app/api/v1/health) trả `ok` | Đã trả `ok` |
-| ☐ | Đăng ký bằng hộp thư thử, nhận OTP, đăng nhập | Đã chạy với hộp thư thật |
+| ☐ | Đăng ký bằng hộp thư thử, nhận OTP, đăng nhập | Chưa thử lại; chạy được ở bản trước PR #16 |
 | ☐ | Tạo chuyến, mở lịch trình; tài khoản ngoài chuyến mở link chuyến bị chặn | Chưa kiểm trên web thật |
 | ☐ | Tạo một lịch AI, mở bản đồ | Chờ khoá |
 | ☐ | Khoá một tài khoản thử: phiên cũ bị từ chối, có email báo | Chưa kiểm trên web thật |

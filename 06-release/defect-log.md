@@ -7,7 +7,7 @@
 ## TL;DR
 
 - 31 lỗi: 1 Critical, 2 High, 15 Medium, 13 Low. **Không còn lỗi nào `Open`.** Lỗi mới mở từ DEF-32.
-- DEF-01…28 do Tester tìm khi đối chiếu AC. DEF-29…31 là lỗi đã sửa trước đợt đối chiếu, ghi lại ở [PR #14](https://github.com/huukhanhh/LingoCraft-AI/pull/14).
+- DEF-01…27 do Tester tìm khi đối chiếu AC. DEF-28 tìm thấy khi rà mã, DEF-29…31 đã sửa trước đợt đối chiếu; cả bốn ghi lần đầu ở [PR #14](https://github.com/huukhanhh/LingoCraft-AI/pull/14).
 - Chưa có lỗi từ người dùng vì chưa chạy UAT.
 
 Bảng DEF-01…28 chuyển từ `05-development/test-cases.md` §4. Bản đầu của file này ở PR #14 dùng mã riêng; mã đó đổi như sau để không trùng: DEF-01 → DEF-29, DEF-02 → DEF-30, DEF-03 → DEF-31, DEF-04 → DEF-28.
@@ -45,7 +45,7 @@ Mã TC tra ở [test-cases.md](../05-development/test-cases.md) §2.
 | DEF-25 | Màn hạn mức thiếu số tiền mỗi người và nút Huỷ | US-BUDGET-01 (A-9, BUD-01) | Low | Verified | [#19](https://github.com/huukhanhh/LingoCraft-AI/pull/19) | TC-BUDGET-01-05 | Tester |
 | DEF-26 | Tuyến đã ngắn nhất vẫn cho Áp dụng | US-PLAN-03-AC05, AC07 | Low | Verified | [#19](https://github.com/huukhanhh/LingoCraft-AI/pull/19) | TC-PLAN-03-06 | Tester |
 | DEF-27 | Nhật ký chỉ có mã tài khoản; tìm tên phân biệt hoa thường | US-ADMIN-01, 02 | Low | Verified | [#19](https://github.com/huukhanhh/LingoCraft-AI/pull/19) | TC-ADMIN-02-04, TC-ADMIN-01/02 | Tester |
-| DEF-28 | Lần gọi Places lỗi hoặc quá giờ không có log riêng (NFR-12) | NFR-12, US-SETUP-03-AC01 | Medium | Verified | [#21](https://github.com/huukhanhh/LingoCraft-AI/pull/21) | TC-PLAN-01-11, -12 | Tester |
+| DEF-28 | Lần gọi Places lỗi hoặc quá giờ không có log riêng (NFR-12) | NFR-12, US-SETUP-03-AC01 | Medium | Verified | [#21](https://github.com/huukhanhh/LingoCraft-AI/pull/21) | TC-PLAN-01-11, -12 | Rà mã (PR #14) |
 | DEF-29 | API trả lỗi 500 trên Vercel, không dùng được | US-SETUP-01-AC01 | Critical | Verified | [#12](https://github.com/huukhanhh/LingoCraft-AI/pull/12), [#15](https://github.com/huukhanhh/LingoCraft-AI/pull/15) | TC-SETUP-01-13, -14, -15, -10 | Developer |
 | DEF-30 | Thiếu biến môi trường nhưng API vẫn khởi động | US-SETUP-01-AC03 | High | Verified | [#12](https://github.com/huukhanhh/LingoCraft-AI/pull/12) | TC-SETUP-01-11, -12 | Developer (review PR) |
 | DEF-31 | Mở lại lịch AI đã áp dụng bị tính thêm lượt | US-SETUP-03-AC03 | Medium | Verified | [#13](https://github.com/huukhanhh/LingoCraft-AI/pull/13) | TC-PLAN-01 T6 | Developer |
@@ -84,7 +84,7 @@ Mọi lỗi tái hiện bằng tài khoản `@example.test` hoặc dữ liệu g
 | ID | Bước tái hiện và thực tế | Mong đợi |
 |---|---|---|
 | DEF-16 | Thêm khoản chi 1.200.000 ₫, máy chủ đã lưu nhưng phản hồi bị mất, màn báo lỗi mạng. Sửa số thành 1.300.000 rồi Lưu: form đóng như thành công nhưng danh sách vẫn là 1.200.000 ₫. Do `Idempotency-Key` giữ nguyên khi nội dung đã đổi | Đổi nội dung thì không được bỏ im lặng: dùng key mới sau khi tải lại danh sách, hoặc API báo lỗi khi cùng key khác nội dung. Vẫn không được tạo hai khoản khi bấm lại cùng nội dung |
-| DEF-17 | Hạn mức 0, tiền 0 / âm / 1,5, số tài khoản sai, tên trống: chỉ có bong bóng tiếng Anh của trình duyệt, trong trang không có lỗi | Lỗi tiếng Việt dưới trường, như đã làm ở DEF-13 (`noValidate` + `check`) |
+| DEF-17 | Hạn mức 0, tiền 0 / âm / 1,5, số tài khoản sai, tên trống: chỉ có bong bóng tiếng Anh của trình duyệt, trong trang không có lỗi | Lỗi tiếng Việt dưới trường |
 | DEF-18 | Số điện thoại "abc": hiện nguyên văn `Invalid string: must match pattern /^[+0-9 ()-]{0,22}$/` | Thông báo tiếng Việt dễ hiểu |
 | DEF-19 | Google Maps tải được script nhưng từ chối khoá (sai domain, chưa bật billing): Google gọi `window.gm_authFailure`, web không khai báo hàm này nên không có thông báo | Hiện "Bản đồ tạm thời không khả dụng" và danh sách. Mất mạng hoàn toàn thì đã đúng |
 | DEF-20 | Áp dụng tuyến cho ngày có giờ sẵn: lịch thành 08:00, 11:00, 14:00, 09:30 mà không cảnh báo | [hỏi PO] Đề xuất: giữ hành vi, thêm dòng "Giờ của các hoạt động không đổi, hãy kiểm tra lại" khi xem trước nếu giờ bị ngược |

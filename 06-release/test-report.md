@@ -24,9 +24,9 @@
 |---|---|---|
 | CI trên GitHub | Test tự động, quét secret trong bundle | Cả Firebase Emulator |
 | Máy kiểm thử, 24/12/2026 | Đối chiếu AC, đo giao diện | Chromium, 360, 390 và 1280 px; Firebase Emulator; AI, Places, Maps, email là bản giả |
-| Web thật [trekmate-web-chi.vercel.app](https://trekmate-web-chi.vercel.app), API [trekmate-eight.vercel.app](https://trekmate-eight.vercel.app/api/v1/health) | Đăng ký nhận OTP, đăng nhập, mở danh sách chuyến, health | Commit 884bfd8, Chrome; chưa đi lại đủ AC |
+| Web thật [trekmate-web-chi.vercel.app](https://trekmate-web-chi.vercel.app), API [trekmate-eight.vercel.app](https://trekmate-eight.vercel.app/api/v1/health) | Health, bundle, form hồ sơ khi đã đăng nhập (commit 884bfd8) | Chrome. Đăng ký nhận OTP và đăng nhập đã chạy với hộp thư thật ở bản trước PR #16, chưa thử lại trên bản hiện tại |
 
-Vai trò người kiểm: Tester. Các đợt đối chiếu AC chạy trên commit 97f1e39, 2a89575 và 1aa8ec0; phần sửa sau đó được kiểm lại theo từng lỗi, không đi lại toàn bộ AC trên commit 021b43c.
+Vai trò người kiểm: Tester. Các đợt đối chiếu AC chạy trên commit 97f1e39, 2a89575 và 1aa8ec0; phần sửa sau đó được kiểm lại theo từng lỗi, không đi lại toàn bộ AC trên commit 021b43c. Đợt kiểm bổ sung trên commit 0113515 đi thử bằng trình duyệt US-AUTH-03-AC03…05, US-BUDGET-01-AC02, US-BUDGET-05-AC05, US-COLLAB-01-AC05 và AC06.
 
 ## 3. Kết quả tự động
 
@@ -64,7 +64,7 @@ CI: [lần chạy trên 021b43c](https://github.com/huukhanhh/LingoCraft-AI/acti
 | US-PLAN-01 | 8 | 8 | AI, Places giả |
 | US-PLAN-02 | 8 | 8 | Places giả |
 | US-PLAN-03 | 9 | 9 | Maps, Places giả |
-| US-COLLAB-01 | 8 | 8 | AC08 kiểm qua API |
+| US-COLLAB-01 | 8 | 8 | AC08 kiểm bằng đọc code |
 | US-COLLAB-02 | 2 | 2 | — |
 | US-COLLAB-03 | 6 | 6 | — |
 | US-COLLAB-04 | 6 | 6 | AC03 kiểm qua API |
@@ -81,7 +81,7 @@ Luồng lấy từ [prototype-screens.md](../02-design-system/prototype-screens.
 
 | Luồng | Kết quả trên môi trường giả lập | Lỗi đã gặp | Còn kiểm trên web thật |
 |---|---|---|---|
-| FLOW-01 Đăng ký, xác minh, đăng nhập | Đạt | DEF-07 | Đã chạy với hộp thư thật |
+| FLOW-01 Đăng ký, xác minh, đăng nhập | Đạt | DEF-07 | Đi lại với hộp thư thật; lần chạy được gần nhất là bản trước PR #16 |
 | FLOW-02 Tạo chuyến, lịch trình, bản đồ | Đạt với AI và bản đồ giả | DEF-04, 05, 09, 10, 12, 19, 20, 26 | Lịch AI, xác minh địa điểm, bản đồ (cần khoá) |
 | FLOW-03 Mời bạn, chia việc | Đạt với hai phiên | DEF-11, 13, 14, 15 | Hai thiết bị khác mạng |
 | FLOW-04 Ngân sách, quyết toán | Đạt | DEF-03, 16, 17, 21, 23, 24, 25 | Quét VietQR, dừng trước khi chuyển tiền |
@@ -101,7 +101,7 @@ Luồng lấy từ [prototype-screens.md](../02-design-system/prototype-screens.
 | NFR-08 | Tài khoản bị khoá bị từ chối ngay ở mọi API | Token cũ nhận 403. [TBD: lặp lại trên web thật] | Test Emulator | Đạt trên Emulator |
 | NFR-09 | Đồng bộ công việc ≤ 5 giây | 44–101 ms trên Emulator. [TBD: đo ở Firebase thật] | Hai trình duyệt | Đạt trên Emulator |
 | NFR-10 | Dùng được ở 360 px, zoom 200%, trên Chrome, Edge, Safari | 21 màn không tràn ngang ở 360 px, 640 px (tương đương zoom 200% trên màn 1280 px) và 1280 px. [TBD: Edge, Safari] | Playwright, Chromium | Một phần |
-| NFR-11 | Tương phản WCAG AA; dialog dùng được bằng bàn phím | axe-core không báo vi phạm A, AA nào trên 21 màn. [TBD: đi dialog bằng bàn phím] | axe-core 4.14.1 | Một phần |
+| NFR-11 | Tương phản WCAG AA; dialog dùng được bằng bàn phím | axe-core không báo vi phạm A, AA nào trên 21 màn. Chưa đo màn tài khoản bị khoá. [TBD: đi dialog bằng bàn phím] | axe-core 4.14.1 | Một phần |
 | NFR-12 | Log mỗi lần gọi AI, Maps và thao tác Admin; không có dữ liệu nhạy cảm | Có log cho lịch AI, từng lần gọi Places, thao tác Admin; Tester đã rà log của API chạy thử với AI và Places giả; test xác nhận không có mật khẩu, OTP. [TBD: rà log thật] | Test, rà mã | Đạt trên Emulator |
 
 ## 7. Lỗi

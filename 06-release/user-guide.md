@@ -18,7 +18,7 @@ Bạn cần một tài khoản để tạo hoặc tham gia chuyến đi (UAT-01)
 2. Điền tên, email và mật khẩu từ 8 ký tự, rồi bấm **Đăng ký**.
 3. Mở email, lấy mã 6 số và nhập vào ô mã.
 4. Bấm **Xác thực**.
-5. Chọn sở thích du lịch rồi bấm **Lưu sở thích**, hoặc bấm **Bỏ qua**.
+5. Ở danh sách chuyến, bấm **Chọn sở thích du lịch →**, chọn rồi bấm **Lưu sở thích**. Bước này không bắt buộc, bạn có thể bấm **Bỏ qua**.
 
 Lần sau, mở trang đăng nhập, nhập email và mật khẩu rồi bấm **Đăng nhập**.
 
@@ -159,6 +159,7 @@ Lưu ý: ảnh JPG, PNG hoặc WebP, tối đa 2 MB. Email không đổi đượ
 | Đặt hạn mức | Có | Không |
 | Tạo công việc | Có | Có |
 | Sửa công việc | Mọi việc | Việc mình tạo hoặc được giao |
+| Xoá công việc | Mọi việc | Việc mình tạo |
 | Ghi khoản chi | Có | Có |
 | Sửa, xoá khoản chi | Mọi khoản | Khoản mình ghi |
 
@@ -181,10 +182,10 @@ Chưa có câu hỏi từ người dùng; nhóm sẽ bổ sung sau UAT.
 |---|---|
 | "Dịch vụ AI chưa sẵn sàng. Bạn có thể tự thêm hoạt động." | Tự thêm hoạt động, thử AI lại sau. Lần này không tính lượt. |
 | "Tạo lịch quá thời gian. Vui lòng thử lại." | Thử lại. Lần này có tính lượt. |
-| "Bản đồ tạm thời không khả dụng." | Xem danh sách địa điểm ngay bên dưới. |
+| "Bản đồ tạm thời không khả dụng." | Xem danh sách địa điểm; trên điện thoại, bấm **Danh sách**. |
 | Lời mời đã hết hạn hoặc đã bị thu hồi | Xin người tổ chức link mới. |
 | "Chuyến đi đã đủ 20 thành viên." | Báo người tổ chức; chuyến không nhận thêm được. |
-| "Hãy tính lại quyết toán." | Khoản chi đã đổi. Mở **Quyết toán** và bấm **Tính quyết toán**. |
+| "Cần tính lại quyết toán." | Khoản chi đã đổi. Mở **Quyết toán** và bấm **Tính quyết toán**. |
 | "Mất kết nối mạng. Dữ liệu đang nhập vẫn được giữ lại." | Đừng đóng trang. Có mạng lại thì bấm lưu lần nữa. |
 | Tài khoản đã bị khoá | [TBD: kênh hỗ trợ, chờ PO chọn] |
 
