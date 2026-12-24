@@ -98,6 +98,14 @@ it('TC-TRIP-02-06 (AC02): ngày đảo ngược báo tại ngày về, sửa ng�
   expect(screen.queryByText('Ngày về không được trước ngày đi.')).toBeNull();
   expect(screen.queryByRole('alert')).toBeNull();
 });
+it('TC-TRIP-02-10 (AC02): sửa ngày đi cũng xoá lỗi ở ngày về', async () => {
+  tripForm();
+  type('Ngày về', '2028-03-01');
+  create();
+  expect(await screen.findByText('Ngày về không được trước ngày đi.')).toBeVisible();
+  type('Ngày đi', '2028-02-01');
+  expect(screen.queryByText('Ngày về không được trước ngày đi.')).toBeNull();
+});
 it('TC-TRIP-02-07 (AC04, AC05): mất phản hồi, sửa tên rồi gửi lại → lưu tên mới, cùng khoá', async () => {
   const send = vi
     .spyOn(globalThis, 'fetch')

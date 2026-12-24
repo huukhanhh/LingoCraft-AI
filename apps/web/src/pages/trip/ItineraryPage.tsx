@@ -1,8 +1,14 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
-import { dayCount, type Activity, type Item, type PlanResponse } from '@trekmate/shared';
+import {
+  dayCount,
+  itemSchema,
+  type Activity,
+  type Item,
+  type PlanResponse,
+} from '@trekmate/shared';
 import { ApiError, api } from '../../lib/api-client';
-import { Field, Notice, values, money, write, useAction } from '../../components/ui';
+import { check, Field, Notice, values, money, write, useAction } from '../../components/ui';
 import { PreferenceFields, preferences } from '../user/TripsPage';
 import { useTrip } from './TripPage';
 
@@ -97,6 +103,7 @@ export function ItineraryPage() {
         {owner && (
           <button
             onClick={() => {
+              action.clear();
               edit('new');
               setTime('');
             }}
@@ -109,18 +116,20 @@ export function ItineraryPage() {
       {owner && editing && (
         <form
           key={item?.id ?? 'new'}
+          noValidate
           className="card stack"
+          onChange={(e) => action.clearField((e.target as unknown as HTMLInputElement).name)}
           onSubmit={(e) => {
             e.preventDefault();
             const data = values(e.currentTarget);
             void action.run(async () => {
-              const input = {
+              const input = check(itemSchema, {
                 ...data,
                 day: Number(data.day),
                 startTime: time || null,
                 estimatedCost: data.estimatedCost ? Number(data.estimatedCost) : null,
                 durationMin: data.durationMin ? Number(data.durationMin) : null,
-              };
+              });
               await write(item ? root + '/' + item.id : root, input, item ? 'PATCH' : 'POST');
               choose(input.day);
               edit(undefined);
@@ -136,7 +145,13 @@ export function ItineraryPage() {
             defaultValue={item?.title}
             error={action.error}
           />
-          <Field label="Địa điểm" name="placeName" maxLength={200} defaultValue={item?.placeName} />
+          <Field
+            label="Địa điểm"
+            name="placeName"
+            maxLength={200}
+            defaultValue={item?.placeName}
+            error={action.error}
+          />
           <div className="pair">
             <Field
               label="Ngày thứ"
@@ -146,6 +161,7 @@ export function ItineraryPage() {
               min={1}
               max={dayCount(trip)}
               required
+              error={action.error}
             />
             <Field
               label="Giờ bắt đầu"
@@ -165,6 +181,7 @@ export function ItineraryPage() {
               min={1}
               max={1440}
               defaultValue={item?.durationMin ?? ''}
+              error={action.error}
             />
             <Field
               label="Chi phí ước tính (₫)"
@@ -172,6 +189,7 @@ export function ItineraryPage() {
               type="number"
               min={0}
               defaultValue={item?.estimatedCost ?? ''}
+              error={action.error}
             />
           </div>
           <div className="row">
@@ -208,6 +226,7 @@ export function ItineraryPage() {
               <button
                 className="bare"
                 onClick={() => {
+                  action.clear();
                   edit(i);
                   setTime(i.startTime ?? '');
                   window.scrollTo(0, 0);

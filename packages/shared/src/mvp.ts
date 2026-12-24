@@ -62,9 +62,9 @@ export type Invitation = Pick<TripInput, 'name' | 'startDate' | 'endDate'> & {
 };
 export const taskSchema = z.object({
   title: text(120),
-  description: z.string().trim().max(1000).optional(),
+  description: z.string().trim().max(1000, 'Nội dung quá dài.').optional(),
   assigneeId: idSchema.nullable().optional(),
-  dueDate: z.iso.date().nullable().optional(),
+  dueDate: z.iso.date('Chọn ngày hợp lệ.').nullable().optional(),
 });
 export const taskPatch = taskSchema
   .partial()
@@ -78,12 +78,19 @@ export type Task = z.infer<typeof taskSchema> & {
 };
 export const timeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 export const itemSchema = z.object({
-  day: z.int().positive(),
+  day: z.int('Chọn ngày trong chuyến đi.').positive('Chọn ngày trong chuyến đi.'),
   title: text(120),
-  placeName: z.string().trim().max(200).optional(),
+  placeName: z.string().trim().max(200, 'Nội dung quá dài.').optional(),
   startTime: timeSchema.nullish(),
-  durationMin: z.int().positive().max(1440).nullish(),
-  estimatedCost: z.int().nonnegative().nullish(),
+  durationMin: z
+    .int('Thời lượng phải là số nguyên.')
+    .positive('Thời lượng phải lớn hơn 0.')
+    .max(1440, 'Tối đa 1440 phút (24 giờ).')
+    .nullish(),
+  estimatedCost: z
+    .int('Chi phí phải là số nguyên.')
+    .nonnegative('Chi phí không được âm.')
+    .nullish(),
 });
 export type Activity = z.infer<typeof itemSchema> & {
   order: number;

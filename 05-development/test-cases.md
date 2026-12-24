@@ -95,7 +95,7 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-TRIP-02-05, -06 | US-TRIP-02-AC02, AC03, DEF-05 | C | 0, 21, 2.5 người và ngày đảo ngược báo tiếng Việt tại trường, không gọi API; sửa trường thì lỗi mất | `apps/web/test/mvp.test.tsx` | ✅ |
 | TC-TRIP-02-07, -08 | US-TRIP-02-AC04, AC05, DEF-04 | C | Mất phản hồi, sửa tên rồi gửi lại: cùng khoá và lưu tên mới; không sửa thì không gọi thêm | `apps/web/test/mvp.test.tsx` | ✅ |
 | TC-TRIP-02-09 | US-TRIP-02-AC03, DEF-06 | U | Lỗi trong schema tạo chuyến đều là tiếng Việt | `packages/shared/test/mvp.test.ts` | ✅ |
-| TC-TRIP-03-05…07 | US-TRIP-03-AC01…03, DEF-03, DEF-08 | C | Chưa có hoạt động → "Chưa có lịch trình"; ngân sách lỗi chỉ báo ở vùng ngân sách, Quyết toán và VietQR báo lỗi kèm Thử lại | `apps/web/test/trip-overview.test.tsx` | ✅ |
+| TC-TRIP-03-05…07 | US-TRIP-03-AC01…03, DEF-03, DEF-08 | C | Chưa có hoạt động → "Chưa có lịch trình"; ngân sách lỗi chỉ báo ở vùng ngân sách, Quyết toán và VietQR báo lỗi kèm Thử lại | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-AUTH-03-28, -29 | AUTH-03 (prototype 6 ô) | C | Ô mã 6 ô: gõ từng số tự sang ô kế, Backspace về ô trước, dán cả mã chia đều; thiếu một ô → báo nhập đủ, không gọi API | `apps/web/test/verify-email-page.test.tsx` | ✅ |
 | TC-RULES-01…06 | db-schema §5, DEC-09 | E | Rules: `users` chính chủ; `trips` và 7 collection con chỉ thành viên active; client không ghi; 5 collection chỉ API; collection con lạ bị chặn | `apps/api/test/emulator/rules.emulator.test.ts` | ✅ |
 | TC-API-VAL-01…03 | api-spec §2 `validate` | I | Sai → 400 `validation-failed` kèm `fields`; bỏ trường lạ (`organizerId`); kiểm quyền chạy trước validate | `apps/api/test/guards.test.ts` | ✅ |

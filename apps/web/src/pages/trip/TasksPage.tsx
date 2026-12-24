@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { TASK_STATUSES, type Task } from '@trekmate/shared';
+import { TASK_STATUSES, taskSchema, type Task } from '@trekmate/shared';
 import { useSession } from '../../app/session';
-import { Field, Notice, useAction, values, write } from '../../components/ui';
+import { check, Field, Notice, useAction, values, write } from '../../components/ui';
 import { useTrip } from './TripPage';
 const labels = { todo: 'Cần làm', in_progress: 'Đang làm', done: 'Hoàn thành' };
 export function TasksPage() {
@@ -11,6 +11,7 @@ export function TasksPage() {
   const task = edit === 'new' ? undefined : edit;
   const action = useAction();
   const [unsaved, mark] = useState('');
+  const [filter, choose] = useState<Task['status']>('todo');
   const count = trip.tasks.filter((t) => t.status === 'done').length;
   const root = path + '/tasks';
   return (
@@ -33,15 +34,22 @@ export function TasksPage() {
         <form
           className="card stack"
           key={task?.id ?? 'new'}
+          noValidate
+          onChange={(e) => action.clearField((e.target as unknown as HTMLInputElement).name)}
           onSubmit={(e) => {
             e.preventDefault();
             const data = values(e.currentTarget);
             void action.run(async () => {
               await write(
                 task ? root + '/' + task.id : root,
-                { ...data, dueDate: data.dueDate || null, assigneeId: data.assigneeId || null },
+                check(taskSchema, {
+                  ...data,
+                  dueDate: data.dueDate || null,
+                  assigneeId: data.assigneeId || null,
+                }),
                 task ? 'PATCH' : 'POST',
               );
+              if (!task) choose('todo'); // việc mới nằm ở Cần làm, mobile phải thấy ngay
               show(undefined);
               await refresh();
             });
@@ -76,6 +84,7 @@ export function TasksPage() {
               label="Hạn hoàn thành"
               type="date"
               defaultValue={task?.dueDate ?? ''}
+              error={action.error}
             />
           </div>
           <div className="row">
@@ -87,9 +96,30 @@ export function TasksPage() {
         </form>
       )}
       <Notice error={action.error} />
+      {/* US-COLLAB-03-AC06: mobile chỉ hiện một danh sách theo trạng thái đang chọn */}
+      <div
+        role="group"
+        aria-label="Lọc theo trạng thái"
+        className="grid grid-cols-3 gap-2 tablet:hidden"
+      >
+        {TASK_STATUSES.map((status) => (
+          <button
+            key={status}
+            type="button"
+            aria-pressed={filter === status}
+            className={(filter === status ? '' : 'secondary ') + 'px-1 text-sm'}
+            onClick={() => choose(status)}
+          >
+            {labels[status]} ({trip.tasks.filter((t) => t.status === status).length})
+          </button>
+        ))}
+      </div>
       <div className="board">
         {TASK_STATUSES.map((status) => (
-          <section key={status} className="stack">
+          <section
+            key={status}
+            className={'stack' + (filter === status ? '' : ' max-tablet:hidden')}
+          >
             <h3>{labels[status]}</h3>
             {!trip.tasks.some((t) => t.status === status) && <p>Chưa có việc</p>}
             {trip.tasks
@@ -132,6 +162,7 @@ export function TasksPage() {
                           <button
                             className="bare"
                             onClick={() => {
+                              action.clear();
                               show(t);
                               window.scrollTo(0, 0);
                             }}
