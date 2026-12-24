@@ -29,7 +29,7 @@ function fill(values: Partial<Record<'name' | 'email' | 'pass' | 'confirm', stri
   });
 }
 
-const submit = () => fireEvent.click(screen.getByRole('button', { name: /Đăng ký và nhận mã/ }));
+const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Đăng ký' }));
 
 function mockApi(status: number, body: unknown) {
   return vi
@@ -42,7 +42,7 @@ describe('AUTH-02 Đăng ký', () => {
     const fetch = mockApi(201, { uid: 'u1' });
     renderRegister();
     fill({ email: 'An.SV@example.test' });
-    const button = screen.getByRole('button', { name: /Đăng ký và nhận mã/ });
+    const button = screen.getByRole('button', { name: 'Đăng ký' });
     fireEvent.click(button);
     fireEvent.click(button); // bấm lặp khi đang gửi
 
@@ -107,6 +107,16 @@ describe('AUTH-02 Đăng ký', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/Không kết nối được máy chủ/);
     expect(screen.getByLabelText('Tên hiển thị')).toHaveValue('An');
-    expect(screen.getByRole('button', { name: /Đăng ký và nhận mã/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Đăng ký' })).toBeEnabled();
+  });
+
+  it('TC-AUTH-02-25: nút chỉ ghi "Đăng ký"; bấm Hiện thì mỗi ô mật khẩu hiện riêng', () => {
+    renderRegister();
+    const button = screen.getByRole('button', { name: 'Đăng ký' });
+    expect(button).toHaveTextContent(/^Đăng ký$/);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hiện mật khẩu' }));
+    expect(screen.getByLabelText('Mật khẩu')).toHaveAttribute('type', 'text');
+    expect(screen.getByLabelText('Xác nhận mật khẩu')).toHaveAttribute('type', 'password');
   });
 });

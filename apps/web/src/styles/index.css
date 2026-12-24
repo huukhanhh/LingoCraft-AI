@@ -197,8 +197,7 @@
   .eyebrow {
     @apply text-xs font-bold tracking-widest;
   }
-  .welcome,
-  .auth-layout {
+  .welcome {
     @apply grid items-center gap-8 tablet:min-h-[78dvh] tablet:grid-cols-2 tablet:gap-14;
   }
   .welcome .stack {
@@ -227,15 +226,5 @@
   }
   figcaption {
     @apply absolute right-5 bottom-5 rounded-full bg-white/90 px-4 py-2 text-xs font-semibold;
-  }
-  .auth-layout .postcard {
-    @apply hidden min-h-[550px] tablet:flex;
-    background-image: linear-gradient(var(--color-brand-hover), transparent 72%), url('/bay.svg');
-  }
-  .auth-layout .postcard h2 {
-    @apply text-4xl;
-  }
-  .auth-layout form {
-    @apply mx-auto w-full max-w-md;
   }
 }

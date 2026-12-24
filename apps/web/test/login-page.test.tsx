@@ -177,3 +177,25 @@ it('TC-COLLAB-01-08: khách đăng nhập xong quay lại đúng lời mời', a
   await screen.findByRole('alert');
   expect(calls.mock.calls.at(-1)?.[0]).toBe('/api/v1/invites/abc123');
 });
+
+it('TC-AUTH-01-18: mật khẩu ẩn sẵn; Hiện / Ẩn không gửi form, không mất dữ liệu', () => {
+  const fetch = vi.spyOn(globalThis, 'fetch');
+  vi.mocked(login).mockClear();
+  renderAt('/auth/login');
+  const input = screen.getByLabelText('Mật khẩu');
+  fireEvent.change(input, { target: { value: 'Matkhau2026' } });
+  expect(input).toHaveAttribute('type', 'password');
+  fireEvent.click(screen.getByRole('button', { name: 'Hiện mật khẩu' }));
+  expect(input).toHaveAttribute('type', 'text');
+  fireEvent.click(screen.getByRole('button', { name: 'Ẩn mật khẩu' }));
+  expect(input).toHaveAttribute('type', 'password');
+  expect(input).toHaveValue('Matkhau2026');
+  expect(login).not.toHaveBeenCalled();
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+it('TC-AUTH-05-04 (DEF-07): mở thẳng AUTH-05 không có lý do → AUTH-01, không báo nhầm đã bị khoá', async () => {
+  renderAt('/auth/account-status');
+  expect(await screen.findByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument();
+  expect(screen.queryByText('Tài khoản đã bị khoá')).not.toBeInTheDocument();
+});

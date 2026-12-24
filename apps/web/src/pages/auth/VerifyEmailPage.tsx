@@ -10,6 +10,7 @@ import {
   type ResendOtpResponse,
   type VerifyOtpResponse,
 } from '@trekmate/shared';
+import { AuthLayout } from '../../components/AuthLayout';
 import { OtpInput } from '../../components/OtpInput';
 import { api, ApiError } from '../../lib/api-client';
 import { currentEmail, refreshToken } from '../../lib/session';
@@ -152,19 +153,17 @@ export function VerifyEmailPage() {
   const signedOut = sessionChecked && !email;
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-[440px] flex-col justify-center p-6">
-      <Link to="/" className="text-brand text-sm font-semibold tracking-wide uppercase">
-        TrekMate
-      </Link>
-      <h1 className="mt-6 text-[28px] leading-tight font-bold">Xác minh email</h1>
-
-      {email && !state?.sendFailed && (
-        <p className="text-ink-muted mt-2">
-          Nhập mã {OTP_LENGTH} số đã gửi tới <b className="text-ink">{email}</b>. Mã có hiệu lực{' '}
-          {OTP_TTL_MINUTES} phút.
-        </p>
-      )}
-
+    <AuthLayout
+      title="Xác minh email"
+      subtitle={
+        email && !state?.sendFailed ? (
+          <>
+            Nhập mã {OTP_LENGTH} số đã gửi tới <b className="text-ink">{email}</b>. Mã có hiệu lực{' '}
+            {OTP_TTL_MINUTES} phút.
+          </>
+        ) : undefined
+      }
+    >
       <div aria-live="polite">
         {alert && (
           <p role="alert" className={`rounded-control mt-4 border p-3 ${TONE[alert.tone]}`}>
@@ -194,11 +193,7 @@ export function VerifyEmailPage() {
               label={`Mã OTP ${OTP_LENGTH} số`}
               invalid={alert?.tone === 'error'}
             />
-            <button
-              type="submit"
-              disabled={busy !== null}
-              className="bg-brand hover:bg-brand-hover rounded-control min-h-11 w-full px-4 font-semibold text-white disabled:opacity-60"
-            >
+            <button type="submit" disabled={busy !== null} className="min-h-12 w-full">
               {busy === 'verify' ? 'Đang xác thực…' : 'Xác thực'}
             </button>
           </form>
@@ -210,13 +205,13 @@ export function VerifyEmailPage() {
               type="button"
               onClick={onResend}
               disabled={cooldown > 0 || busy !== null}
-              className="text-brand rounded-control min-h-11 px-3 font-semibold disabled:opacity-50"
+              className="bare"
             >
               {busy === 'resend' ? 'Đang gửi…' : 'Gửi lại mã'}
             </button>
           </div>
         </>
       )}
-    </main>
+    </AuthLayout>
   );
 }

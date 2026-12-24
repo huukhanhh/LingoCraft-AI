@@ -44,7 +44,8 @@ export function RequireActive() {
           state: { email, resendReady: true },
         });
       }
-      if (me.status !== 'active') return done({ kind: 'redirect', to: '/auth/account-status' });
+      if (me.status !== 'active')
+        return done({ kind: 'redirect', to: '/auth/account-status?reason=locked' });
       sessionStorage.removeItem('returnTo');
       done({ kind: 'ok', profile: me });
     } catch (error) {

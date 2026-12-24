@@ -35,6 +35,7 @@ Nơi ghi mọi quyết định đã chốt của PO và nhóm. AI phải đọc 
 | DEC-10 | 15/12/2026 | OTP tự làm (mã 6 số băm trong Firestore), gửi email qua SMTP Gmail bằng mật khẩu ứng dụng cho MVP; đổi dịch vụ qua biến môi trường `SMTP_*` (ADR-04) | Link xác minh có sẵn của Firebase; dịch vụ gửi mail trả phí | PO | US-AUTH-02, US-AUTH-03, US-ADMIN-01 | |
 | DEC-11 | 15/12/2026 | Chấp nhận rủi ro R-A1: tài khoản vừa bị khoá còn đọc realtime tới khi ID token cũ hết hạn; FE đăng xuất ngay khi API trả `account-locked` | Kiểm thêm trạng thái trong mọi listener | PO | `software-architecture.md` §5 | |
 | DEC-12 | 15/12/2026 | Chuyến không tồn tại trả 403 `not-trip-member` giống hệt người ngoài chuyến, để không dò được tripId nào có thật | Trả 404 `not-found` | PO | `api-spec.md` §2, `apps/api/src/middleware/trip-access.ts` | PR #4 |
+| DEC-13 | 24/12/2026 | Nút ở màn đăng ký (AUTH-02) chỉ ghi "Đăng ký"; nhóm màn AUTH dùng ảnh chụp thật, form một cột trên mobile, chia đôi với ảnh từ 1024 px | Nút "Đăng ký và nhận mã"; form trơn không ảnh như prototype | PO | `apps/web/src/pages/auth/`, `apps/web/src/components/AuthLayout.tsx` | Chữ nút trong prototype đã đổi theo; bố cục có ảnh thì chưa (DEV-R3) |
 
 ## Đã xử lý từ open-decisions
 

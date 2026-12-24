@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { sendPasswordResetEmail } from 'firebase/auth';
 import { auth } from '../../lib/firebase';
 import { ApiError } from '../../lib/api-client';
+import { AuthLayout } from '../../components/AuthLayout';
 import { Field, Notice, useAction, values } from '../../components/ui';
 
 export function RecoveryPage() {
@@ -22,9 +23,8 @@ export function RecoveryPage() {
     done(true);
   }
   return (
-    <main className="wrap">
-      <section className="narrow stack">
-        <h1>Khôi phục mật khẩu</h1>
+    <AuthLayout title="Khôi phục mật khẩu">
+      <div className="mt-6 flex flex-col gap-4">
         {sent ? (
           <p role="status">
             Nếu email này đã đăng ký, bạn sẽ nhận được hướng dẫn đặt lại mật khẩu. Hãy kiểm tra cả
@@ -32,7 +32,7 @@ export function RecoveryPage() {
           </p>
         ) : (
           <form
-            className="card stack"
+            className="stack"
             onSubmit={(e) => {
               e.preventDefault();
               const { email = '' } = values(e.currentTarget);
@@ -51,8 +51,10 @@ export function RecoveryPage() {
             <button disabled={action.busy}>Gửi hướng dẫn</button>
           </form>
         )}
-        <Link to="/auth/login">← Về đăng nhập</Link>
-      </section>
-    </main>
+        <Link to="/auth/login" className="inline-flex min-h-11 items-center self-start">
+          ← Về đăng nhập
+        </Link>
+      </div>
+    </AuthLayout>
   );
 }

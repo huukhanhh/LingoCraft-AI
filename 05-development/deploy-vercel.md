@@ -93,7 +93,7 @@ Dùng một email thật mà mình mở được hộp thư (không dùng `@exam
 | # | Làm | Kết quả đúng | Story |
 |---|---|---|---|
 | 1 | Mở `https://<web>/` | Thẻ "API hoạt động · phiên bản 0.1.0" | US-SETUP-01 |
-| 2 | Bấm **Bắt đầu ngay** → điền form → **Đăng ký và nhận mã** | Sang màn "Xác minh email", nút Gửi lại đếm ngược 60 giây | US-AUTH-02 |
+| 2 | Bấm **Bắt đầu ngay** → điền form → **Đăng ký** | Sang màn "Xác minh email", nút Gửi lại đếm ngược 60 giây | US-AUTH-02 |
 | 3 | Mở hộp thư (xem cả Spam) | Email "TrekMate: mã xác minh …" có mã 6 số | US-AUTH-02 |
 | 4 | Nhập sai một mã | "Mã không đúng. Bạn còn 4 lần thử." | US-AUTH-03 |
 | 5 | Dán mã đúng vào ô đầu → **Xác thực** | Mã tự chia vào 6 ô, vào "Chuyến đi của tôi", thấy "Bạn chưa có chuyến nào" | US-AUTH-03 |

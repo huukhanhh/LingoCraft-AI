@@ -13,6 +13,7 @@
     "check:secrets": "node ../../scripts/check-bundle-secrets.mjs dist"
   },
   "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.3.1",
     "@trekmate/shared": "*",
     "firebase": "^13.5.1",
     "qrcode.react": "^4.2.0",

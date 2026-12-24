@@ -69,6 +69,7 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-AUTH-02-14…16 | A-2, ADR-04 | U | Mã 6 số, băm theo uid, so khớp; nội dung email; mailer dev in mã, môi trường khác báo lỗi | `apps/api/test/otp-mailer.test.ts` | ✅ |
 | TC-AUTH-02-17…19 | US-AUTH-02-AC01…04 | E | Firebase thật: Auth user, claim, `users`, `otpCodes`; email trùng → 409; SMTP lỗi → 502 | `apps/api/test/emulator/register.emulator.test.ts` | ✅ |
 | TC-AUTH-02-20…24 | US-AUTH-02-AC01…03, AUTH-02 | C | Màn AUTH-02: thành công → AUTH-03 (bấm lặp gọi 1 lần); email trùng báo tại trường; email lỗi không nói "đã gửi mã"; lỗi nhập không gọi API; mất mạng giữ dữ liệu | `apps/web/test/register-page.test.tsx` | ✅ |
+| TC-AUTH-02-25 | DEC-13, AUTH-02 | C | Nút chỉ ghi "Đăng ký"; nút Hiện mở riêng từng ô mật khẩu | `apps/web/test/register-page.test.tsx` | ✅ |
 | TC-AUTH-03-01 | US-AUTH-03 | U | Schema mã: đúng 6 chữ số, giữ số 0 đầu | `packages/shared/test/auth.test.ts` | ✅ |
 | TC-AUTH-03-02 | US-AUTH-03-AC01 | I | Mã đúng, còn hạn → 200 active, kích hoạt, xoá mã | `apps/api/test/otp-flow.test.ts` | ✅ |
 | TC-AUTH-03-03 | US-AUTH-03-AC02 | I | Mã sai → 400 `otp-invalid`, `attemptsLeft` giảm dần, vẫn pending | `apps/api/test/otp-flow.test.ts` | ✅ |
@@ -86,6 +87,8 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-AUTH-01-07 | US-AUTH-01-AC01, AC03 | E | `GET /me` với token thật: pending trước, active sau khi xác minh | `apps/api/test/emulator/otp.emulator.test.ts` | ✅ |
 | TC-AUTH-01-08…16 | US-AUTH-01-AC01…AC04, AUTH-01-AC01…AC03 | C | Màn AUTH-01: active → USER-01; mở `/app/*` chưa đăng nhập → AUTH-01 rồi quay lại; sai thông tin báo chung; pending → AUTH-03; bị khoá (disable hoặc claim) → AUTH-05; lỗi tại trường; bấm lặp 1 lần; Đăng xuất; chặn `next` ra ngoài | `apps/web/test/login-page.test.tsx` | ✅ |
 | TC-AUTH-01-17 | US-AUTH-01, FR-03 | Tay | Chromium 390 px với Emulator: mở `/app/trips` chưa đăng nhập → AUTH-01; pending mở `/app/trips` → AUTH-03; xác minh → USER-01; Đăng xuất; sai mật khẩu báo chung; đăng nhập lại → USER-01 (23/12/2026, Claude Code thay Thành viên 1) | — | ✅ |
+| TC-AUTH-01-18 | AUTH-01 | C | Mật khẩu ẩn sẵn; Hiện / Ẩn không gửi form, không mất dữ liệu | `apps/web/test/login-page.test.tsx` | ✅ |
+| TC-AUTH-05-04 | US-AUTH-05-AC01, DEF-07 | C | Mở thẳng AUTH-05 không có lý do → AUTH-01, không báo nhầm đã bị khoá | `apps/web/test/login-page.test.tsx` | ✅ |
 | TC-AUTH-03-28, -29 | AUTH-03 (prototype 6 ô) | C | Ô mã 6 ô: gõ từng số tự sang ô kế, Backspace về ô trước, dán cả mã chia đều; thiếu một ô → báo nhập đủ, không gọi API | `apps/web/test/verify-email-page.test.tsx` | ✅ |
 | TC-RULES-01…06 | db-schema §5, DEC-09 | E | Rules: `users` chính chủ; `trips` và 7 collection con chỉ thành viên active; client không ghi; 5 collection chỉ API; collection con lạ bị chặn | `apps/api/test/emulator/rules.emulator.test.ts` | ✅ |
 | TC-API-VAL-01…03 | api-spec §2 `validate` | I | Sai → 400 `validation-failed` kèm `fields`; bỏ trường lạ (`organizerId`); kiểm quyền chạy trước validate | `apps/api/test/guards.test.ts` | ✅ |
@@ -130,6 +133,7 @@ Các nhóm dưới đây trỏ tới bài kiểm thử cụ thể. Một bài t�
 | 24/12/2026 | `feat/trekmate-mvp-integration` từ `main` f8c7e45 và PR #7 | `npm run test --workspaces --if-present -- --maxWorkers=1` và `npm run test:emulator -w @trekmate/api` với Auth và Firestore Emulator đang chạy | 14/14 shared, 79/79 API, 45/45 web và 29/29 Emulator. Tổng 167/167. Lần chạy song song có ca quá thời gian. Khi chạy lại tuần tự giữ nguyên giới hạn và các kiểm tra |
 | 24/12/2026 | Cùng nhánh, kiểm tra giao diện | Chromium 360, 390 và 1280 px, hai phiên với tài khoản thử | Đăng ký và OTP, hồ sơ, quản trị, tạo chuyến, AI, bản đồ, lời mời, công việc, mất mạng, ngân sách và QR. Đồng bộ trạng thái trong khoảng 0,69 giây và 1,52 giây ở hai lần đo trên Emulator |
 | 24/12/2026 | Kiểm tra hồi quy PR #12 | Cài sạch và build bằng `@vercel/express` trên Cloud | Chọn đúng entry, health 200, đăng ký sai 400, 34 route riêng trả 401 khi chưa đăng nhập. Dừng đúng dự kiến nếu thiếu cấu hình bắt buộc |
+| 24/12/2026 | Giao diện AUTH-01…05 (DEC-13) | `npm run lint`, `typecheck`, `test`, `build` và chụp màn hình Chromium 360, 390, 820, 1280 px | Lint, typecheck, build xanh. Test: shared 14/14, api 80/80, web 48/48. Không tràn ngang ở cả 4 cỡ màn hình |
 
 SMTP, Gemini, Places và Maps dùng dữ liệu hoặc dịch vụ mô phỏng. Đã kiểm tra cả trường hợp thiếu khoá Maps. Chưa gửi thư thật, đo chất lượng lịch AI thật, xác minh QR bằng ngân hàng, deploy hay UAT.
 

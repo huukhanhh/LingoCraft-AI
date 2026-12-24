@@ -82,3 +82,4 @@ Các dòng **MVP** ghi nhận phần tích hợp trên nhánh `feat/trekmate-mvp
 |---|---|---|---|
 | DEV-R1 | `04-architecture/software-architecture.md` §6 | Chưa ghi cách Vercel cài monorepo cho project api (cần `@trekmate/shared` đã build) | Đã kiểm bằng `vercel build` ở máy (23/12): cài từ gốc repo, bundle có `@trekmate/shared`. Lỗi tìm ra: Vercel chọn `src/app.ts` làm entry → đổi tên thành `create-app.ts`. Chờ deploy thật xanh rồi đóng |
 | DEV-R2 | `04-architecture/api-spec.md` §2 | Chưa nói chuyến **không tồn tại** trả gì ở `tripAccess` | Đã xử lý: PO chốt DEC-12 (trả `not-trip-member` như người ngoài), cập nhật §2 |
+| DEV-R3 | `02-design-system/prototype/index.html` AUTH-01…05 | Chữ nút đã đổi thành "Đăng ký"; bố cục trong prototype chưa có ảnh | Cập nhật prototype theo DEC-13 khi chạy lại GĐ2 |

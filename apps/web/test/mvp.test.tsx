@@ -23,7 +23,7 @@ it('TC-AUTH-02: xác nhận mật khẩu tại chỗ trước khi gọi API', as
   fireEvent.change(screen.getByLabelText('Xác nhận mật khẩu'), {
     target: { value: 'b'.repeat(9) },
   });
-  fireEvent.click(screen.getByRole('button', { name: 'Đăng ký và nhận mã' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Đăng ký' }));
   expect(await screen.findByText(/chưa khớp/)).toBeVisible();
   expect(send).not.toHaveBeenCalled();
 });

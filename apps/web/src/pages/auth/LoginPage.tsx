@@ -5,13 +5,11 @@ import { api, ApiError } from '../../lib/api-client';
 import { destination, remember } from '../../app/session';
 import { safeNextPath } from '../../lib/next-path';
 import { login } from '../../lib/session';
+import { AuthLayout } from '../../components/AuthLayout';
+import { TextField } from '../../components/TextField';
 import type { VerifyEmailState } from './RegisterPage';
 
 type Errors = Partial<Record<keyof LoginInput, string>>;
-
-const inputClass =
-  'border-line bg-surface rounded-control mt-1 block min-h-11 w-full border px-3 text-base ' +
-  'focus:outline-brand focus:outline-2 aria-invalid:border-error';
 
 /** Chữ chung cho sai email hoặc mật khẩu, không nói trường nào sai (AC02, prototype AUTH-01). */
 const INVALID = 'Email hoặc mật khẩu không đúng.';
@@ -44,7 +42,7 @@ export function LoginPage() {
     try {
       const result = await login(parsed.data.email, parsed.data.password);
       if (result === 'locked') {
-        navigate('/auth/account-status', { replace: true }); // AC04
+        navigate('/auth/account-status?reason=locked', { replace: true }); // AC04
         return;
       }
       if (result !== 'ok') {
@@ -90,13 +88,7 @@ export function LoginPage() {
     setForm((f) => ({ ...f, [field]: e.target.value }));
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-[440px] flex-col justify-center p-6">
-      <Link to="/" className="text-brand text-sm font-semibold tracking-wide uppercase">
-        TrekMate
-      </Link>
-      <h1 className="mt-6 text-[28px] leading-tight font-bold">Đăng nhập</h1>
-      <p className="text-ink-muted mt-2">Lập lịch trình và chia việc cho cả nhóm ở một nơi.</p>
-
+    <AuthLayout title="Đăng nhập" subtitle="Lập lịch trình và chia việc cho cả nhóm ở một nơi.">
       <div aria-live="polite">
         {alert && (
           <p role="alert" className="border-error text-error rounded-control mt-4 border p-3">
@@ -106,64 +98,41 @@ export function LoginPage() {
       </div>
 
       <form noValidate onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
-        <div>
-          <label htmlFor="l-email" className="font-medium">
-            Email
-          </label>
-          <input
-            id="l-email"
-            type="email"
-            autoComplete="email"
-            className={inputClass}
-            value={form.email}
-            onChange={set('email')}
-            aria-invalid={!!errors.email}
-            aria-describedby={errors.email ? 'l-email-err' : undefined}
-          />
-          {errors.email && (
-            <p id="l-email-err" className="text-error mt-1 text-sm">
-              {errors.email}
-            </p>
-          )}
-        </div>
-        <div>
-          <label htmlFor="l-password" className="font-medium">
-            Mật khẩu
-          </label>
-          <input
-            id="l-password"
-            type="password"
-            autoComplete="current-password"
-            className={inputClass}
-            value={form.password}
-            onChange={set('password')}
-            aria-invalid={!!errors.password}
-            aria-describedby={errors.password ? 'l-password-err' : undefined}
-          />
-          {errors.password && (
-            <p id="l-password-err" className="text-error mt-1 text-sm">
-              {errors.password}
-            </p>
-          )}
-        </div>
-        <button
-          type="submit"
-          disabled={submitting}
-          className="bg-brand hover:bg-brand-hover rounded-control mt-2 min-h-11 w-full px-4 font-semibold text-white disabled:opacity-60"
+        <TextField
+          id="l-email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          value={form.email}
+          onChange={set('email')}
+          error={errors.email}
+        />
+        <TextField
+          id="l-password"
+          label="Mật khẩu"
+          type="password"
+          autoComplete="current-password"
+          value={form.password}
+          onChange={set('password')}
+          error={errors.password}
+        />
+        <Link
+          to="/auth/forgot-password"
+          className="-my-2 inline-flex min-h-11 items-center self-end text-sm"
         >
+          Quên mật khẩu?
+        </Link>
+        <button type="submit" disabled={submitting} className="min-h-12 w-full">
           {submitting ? 'Đang đăng nhập…' : 'Đăng nhập'}
         </button>
       </form>
 
-      <Link to="/auth/forgot-password" className="text-brand mt-4 text-sm underline">
-        Quên mật khẩu?
-      </Link>
-      <p className="text-ink-muted mt-4 text-sm">
+      <p className="mt-5 text-center">
         Chưa có tài khoản?{' '}
-        <Link to="/auth/register" className="text-brand font-semibold underline">
+        <Link to="/auth/register" className="inline-flex min-h-11 items-center">
           Đăng ký
         </Link>
       </p>
-    </main>
+    </AuthLayout>
   );
 }
