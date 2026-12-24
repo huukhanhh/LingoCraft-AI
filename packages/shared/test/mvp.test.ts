@@ -1,6 +1,7 @@
 import { it, expect } from 'vitest';
 import {
   registerInputSchema,
+  timesOverlap,
   tripSchema,
   dayCount,
   vietnamDate,
@@ -55,4 +56,20 @@ it('TC-COLLAB-04-02, TC-ITEM-04: chặn tên trống, giờ sai, đường dẫn
   expect(taskSchema.safeParse({ title: ' ' }).success).toBe(false);
   expect(taskSchema.safeParse({ title: 'Xe', assigneeId: 'a/b' }).success).toBe(false);
   expect(itemSchema.safeParse({ title: 'Xe', day: 1, startTime: '24:00' }).success).toBe(false);
+});
+it('TC-PLAN-02-10 (AC05, DEF-10): chồng giờ theo thời lượng, liền kề thì không', () => {
+  const at = (startTime: string | null, durationMin: number | null = null) => ({
+    startTime,
+    durationMin,
+  });
+  for (const [a, b, expected] of [
+    [at('09:00', 120), at('10:00'), true],
+    [at('09:00', 60), at('10:00', 30), false],
+    [at('09:00'), at('09:00'), true],
+    [at('09:00'), at('10:00'), false],
+    [at(null, 60), at('09:00', 60), false],
+  ] as const) {
+    expect(timesOverlap(a, b)).toBe(expected);
+    expect(timesOverlap(b, a)).toBe(expected);
+  }
 });

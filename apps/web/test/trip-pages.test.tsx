@@ -1,13 +1,18 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router';
 import { expect, it, vi } from 'vitest';
 import type { TripView } from '@trekmate/shared';
 import { QRPage, SettlementPage } from '../src/pages/trip/BudgetPage';
 import { ItineraryPage } from '../src/pages/trip/ItineraryPage';
 import { TasksPage } from '../src/pages/trip/TasksPage';
-import { OverviewPage } from '../src/pages/trip/TripPage';
+import { MembersPage, OverviewPage } from '../src/pages/trip/TripPage';
+import { InvitePage } from '../src/pages/user/TripsPage';
 
 vi.mock('../src/lib/firestore', () => ({ db: {} }));
+vi.mock('../src/app/session', async (original) => ({
+  ...(await original<typeof import('../src/app/session')>()),
+  useSession: () => ({ profile: { uid: 'u1' }, reload: async () => {} }),
+}));
 
 const trip: TripView = {
   id: 't1',
@@ -96,4 +101,58 @@ it('TC-COLLAB-03-07 (AC06): bộ chọn trạng thái trên mobile chỉ mở m�
   fireEvent.click(screen.getByRole('button', { name: 'Hoàn thành (1)' }));
   expect(section('Hoàn thành')).not.toHaveClass('max-tablet:hidden');
   expect(section('Cần làm')).toHaveClass('max-tablet:hidden');
+});
+it('TC-PLAN-02-11 (AC05, DEF-09): cảnh báo trùng giờ theo ngày sẽ lưu, không theo ngày đang xem', () => {
+  const item = { order: 0, verified: false, source: 'manual' as const };
+  renderTrip(<ItineraryPage />, {
+    items: [
+      { ...item, id: 'i1', day: 1, title: 'Ăn sáng', startTime: '08:00' },
+      { ...item, id: 'i2', day: 2, title: 'Tắm biển', startTime: '07:00', durationMin: 30 },
+    ],
+  });
+  fireEvent.click(screen.getByRole('button', { name: /Thêm hoạt động/ }));
+  const type = (label: string, value: string) =>
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  type('Giờ bắt đầu', '08:00');
+  expect(screen.getByRole('status')).toHaveTextContent('Trùng giờ với “Ăn sáng”');
+  type('Ngày thứ', '2');
+  expect(screen.queryByRole('status')).toBeNull();
+  type('Giờ bắt đầu', '07:15');
+  expect(screen.getByRole('status')).toHaveTextContent('Trùng giờ với “Tắm biển”');
+});
+it('TC-COLLAB-03-08 (AC03, DEF-11, DEF-13): mất mạng, hai việc đều giữ nhãn Chưa lưu; hạn dạng dd/mm/yyyy', async () => {
+  vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'));
+  const task = { status: 'todo' as const, createdBy: 'u1', updatedBy: 'u1' };
+  renderTrip(<TasksPage />, {
+    tasks: [
+      { ...task, id: 'k1', title: 'Thuê xe', dueDate: '2028-03-27' },
+      { ...task, id: 'k2', title: 'Đặt phòng' },
+    ],
+  });
+  expect(screen.getByText(/27\/03\/2028/)).toBeVisible();
+  for (const [n, title] of ['Thuê xe', 'Đặt phòng'].entries()) {
+    fireEvent.change(screen.getByLabelText('Trạng thái ' + title), { target: { value: 'done' } });
+    await waitFor(() => {
+      expect(screen.getAllByText('Chưa lưu')).toHaveLength(n + 1);
+      expect(screen.getByLabelText('Trạng thái ' + title)).toBeEnabled();
+    });
+  }
+});
+it('TC-COLLAB-01-09 (AC05, DEF-14): lời mời đã thu hồi → có đường về, không mời Thử lại', async () => {
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+    Response.json(
+      { error: { code: 'invite-revoked', message: 'Lời mời đã bị thu hồi.' } },
+      { status: 410 },
+    ),
+  );
+  renderTrip(<InvitePage />);
+  expect(await screen.findByRole('alert')).toHaveTextContent('Lời mời đã bị thu hồi.');
+  expect(screen.getByRole('link', { name: /Chuyến đi của tôi/ })).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Thử lại' })).toBeNull();
+});
+it('TC-COLLAB-01-10 (AC01, DEF-15): link mời ghi rõ còn hiệu lực đến khi nào', () => {
+  renderTrip(<MembersPage />, {
+    inviteLinks: [{ code: 'abc', expiresAt: new Date(2027, 11, 31, 14, 54).toISOString() }],
+  });
+  expect(screen.getByText('Hiệu lực đến 14:54, 31/12/2027')).toBeVisible();
 });

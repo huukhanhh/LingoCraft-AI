@@ -330,6 +330,53 @@ it('TC-COLLAB-01-05/06: lời mời hết hạn và giới hạn 20 thành viên
     .update({ expiresAt: Timestamp.fromMillis(1) });
   expect((await join().expect(410)).body.error.code).toBe('invite-expired');
 });
+it('TC-PLAN-01-10 (DEF-12): yêu cầu AI khác đầu vào khi đang chạy → 409, không trừ lượt, không nhận nhầm lịch', async () => {
+  const owner = await active();
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  let started = () => {};
+  const calling = new Promise<void>((resolve) => (started = resolve));
+  const send = vi.fn(async (url: Parameters<typeof fetch>[0]) => {
+    if (String(url).includes('places.googleapis.com')) return place();
+    started();
+    await gate;
+    return reply(valid);
+  });
+  const api = createApp({
+    env: {
+      ...env,
+      GEMINI_MODEL: 'test',
+      GEMINI_API_KEY: 'test',
+      PLACES_API_KEY: 'test',
+      AI_DAILY_LIMIT: 2,
+    },
+    deps: { ...createFirebaseDeps(env), fetch: send },
+  });
+  const { id } = (
+    await request(api)
+      .post(base + '/trips')
+      .set(owner.auth)
+      .send(trip)
+      .expect(201)
+  ).body;
+  const generate = (note: string) =>
+    request(api)
+      .post(base + '/trips/' + id + '/ai-plans')
+      .set(owner.auth)
+      .send({ interests: [], pace: 'vua_phai', note });
+  const first = generate('A').then((res) => res);
+  await calling;
+  expect((await generate('B').expect(409)).body.error.code).toBe('ai-in-progress');
+  const same = (await generate('A').expect(202)).body;
+  release();
+  const done = await first;
+  expect(done.status).toBe(200);
+  expect(same.requestId).toBe(done.body.requestId);
+  // Hạn mức 2: B bị từ chối không tốn lượt nên gửi lại vẫn được, lần khác nữa mới hết lượt
+  await generate('B').expect(200);
+  expect((await generate('C').expect(429)).body.error.code).toBe('ai-limit-reached');
+});
+
 it('TC-SETUP-03-02: lỗi dịch vụ hoàn lượt, đầu ra sai trừ lượt, log không chứa ghi chú', async () => {
   const owner = await active();
   const log = vi.fn();

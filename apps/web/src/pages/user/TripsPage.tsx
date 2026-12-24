@@ -273,7 +273,16 @@ export function InvitePage() {
   const { value, error, retry } = useLoad<Invitation>(path);
   const action = useAction();
   const navigate = useNavigate();
-  if (error) return <Notice error={error} retry={retry} />;
+  if (error) {
+    // Lời mời sai, hết hạn hoặc đã thu hồi: thử lại không giúp gì
+    const gone = error.status === 404 || error.status === 410;
+    return (
+      <div className="narrow stack">
+        <Notice error={error} retry={gone ? undefined : retry} />
+        <Link to={dashboard}>← Chuyến đi của tôi</Link>
+      </div>
+    );
+  }
   if (!value) return <Loading />;
   if (value.joinedTripId) return <Navigate replace to={dashboard + '/' + value.joinedTripId} />;
   return (

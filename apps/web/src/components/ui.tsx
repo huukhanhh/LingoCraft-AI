@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode, type InputHTMLAttributes } from 'react';
 import { ApiError, api } from '../lib/api-client';
-export const dates = (start: string, end: string) =>
-  [start, end].map((d) => d.split('-').reverse().join('/')).join(' – ');
+/** 2026-12-27 → 27/12/2026 */
+export const date = (value: string) => value.split('-').reverse().join('/');
+export const dates = (start: string, end: string) => [start, end].map(date).join(' – ');
 export const money = (value: number) => value.toLocaleString('vi-VN') + ' ₫';
 export function write<T = void>(path: string, data?: unknown, method = 'POST', key?: string) {
   return api<T>(path, {

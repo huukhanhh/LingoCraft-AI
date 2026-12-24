@@ -6,6 +6,7 @@ import {
   type Activity,
   type Item,
   type PlanResponse,
+  timesOverlap,
 } from '@trekmate/shared';
 import { ApiError, api } from '../../lib/api-client';
 import { check, Field, Notice, values, money, write, useAction } from '../../components/ui';
@@ -59,9 +60,18 @@ export function ItineraryPage() {
   const day = Math.min(selected, dayCount(trip));
   const [editing, edit] = useState<Item | 'new'>();
   const item = editing === 'new' ? undefined : editing;
-  const [time, setTime] = useState('');
-  const items = trip.items.filter((i) => i.day === day).sort((a, b) => a.order - b.order);
   const action = useAction();
+  // Giá trị đang nhập, để cảnh báo trùng giờ theo đúng ngày sẽ lưu (AC05)
+  const [draft, setDraft] = useState<Pick<Item, 'day' | 'startTime' | 'durationMin'>>({ day });
+  const clash =
+    editing &&
+    trip.items.find((i) => i.day === draft.day && i.id !== item?.id && timesOverlap(i, draft));
+  const open = (target: Item | 'new') => {
+    action.clear();
+    edit(target);
+    setDraft(target === 'new' ? { day } : target);
+  };
+  const items = trip.items.filter((i) => i.day === day).sort((a, b) => a.order - b.order);
   const root = path + '/items';
   const changeOrder = (index: number, offset: number) =>
     action.run(async () => {
@@ -103,9 +113,7 @@ export function ItineraryPage() {
         {owner && (
           <button
             onClick={() => {
-              action.clear();
-              edit('new');
-              setTime('');
+              open('new');
             }}
           >
             ＋ Thêm hoạt động
@@ -118,7 +126,15 @@ export function ItineraryPage() {
           key={item?.id ?? 'new'}
           noValidate
           className="card stack"
-          onChange={(e) => action.clearField((e.target as unknown as HTMLInputElement).name)}
+          onChange={(e) => {
+            action.clearField((e.target as unknown as HTMLInputElement).name);
+            const now = values(e.currentTarget);
+            setDraft({
+              day: Number(now.day),
+              startTime: now.startTime,
+              durationMin: Number(now.durationMin) || null,
+            });
+          }}
           onSubmit={(e) => {
             e.preventDefault();
             const data = values(e.currentTarget);
@@ -126,7 +142,7 @@ export function ItineraryPage() {
               const input = check(itemSchema, {
                 ...data,
                 day: Number(data.day),
-                startTime: time || null,
+                startTime: data.startTime || null,
                 estimatedCost: data.estimatedCost ? Number(data.estimatedCost) : null,
                 durationMin: data.durationMin ? Number(data.durationMin) : null,
               });
@@ -165,14 +181,12 @@ export function ItineraryPage() {
             />
             <Field
               label="Giờ bắt đầu"
+              name="startTime"
               type="time"
-              value={time}
-              onChange={(e) => setTime(e.target.value)}
+              defaultValue={item?.startTime ?? ''}
             />
           </div>
-          {time && items.some((i) => i.startTime === time && i.id !== item?.id) && (
-            <p role="status">Trùng giờ với hoạt động khác. Bạn vẫn có thể lưu.</p>
-          )}
+          {clash && <p role="status">Trùng giờ với “{clash.title}”. Bạn vẫn có thể lưu.</p>}
           <div className="pair">
             <Field
               label="Thời lượng (phút)"
@@ -226,9 +240,7 @@ export function ItineraryPage() {
               <button
                 className="bare"
                 onClick={() => {
-                  action.clear();
-                  edit(i);
-                  setTime(i.startTime ?? '');
+                  open(i);
                   window.scrollTo(0, 0);
                 }}
               >

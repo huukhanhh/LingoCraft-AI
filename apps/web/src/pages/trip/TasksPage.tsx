@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { TASK_STATUSES, taskSchema, type Task } from '@trekmate/shared';
 import { useSession } from '../../app/session';
-import { check, Field, Notice, useAction, values, write } from '../../components/ui';
+import { check, date, Field, Notice, useAction, values, write } from '../../components/ui';
 import { useTrip } from './TripPage';
 const labels = { todo: 'Cần làm', in_progress: 'Đang làm', done: 'Hoàn thành' };
 export function TasksPage() {
@@ -10,7 +10,8 @@ export function TasksPage() {
   const [edit, show] = useState<Task | 'new'>();
   const task = edit === 'new' ? undefined : edit;
   const action = useAction();
-  const [unsaved, mark] = useState('');
+  // US-COLLAB-03-AC03: mất mạng có thể làm nhiều việc cùng chưa lưu
+  const [unsaved, mark] = useState<readonly string[]>([]);
   const [filter, choose] = useState<Task['status']>('todo');
   const count = trip.tasks.filter((t) => t.status === 'done').length;
   const root = path + '/tasks';
@@ -133,9 +134,9 @@ export function TasksPage() {
                     {t.description && <p>{t.description}</p>}
                     <p>
                       {trip.members.find((m) => m.uid === t.assigneeId)?.displayName ?? 'Chưa giao'}{' '}
-                      · {t.dueDate || 'Chưa có hạn'}
+                      · {t.dueDate ? 'Hạn ' + date(t.dueDate) : 'Chưa có hạn'}
                     </p>
-                    {unsaved === t.id && <strong className="text-error">Chưa lưu</strong>}
+                    {unsaved.includes(t.id) && <strong className="text-error">Chưa lưu</strong>}
                     {canEdit && (
                       <>
                         <select
@@ -145,9 +146,9 @@ export function TasksPage() {
                           onChange={(e) => {
                             const next = e.target.value;
                             void action.run(async () => {
-                              mark(t.id);
+                              mark((ids) => [...ids.filter((id) => id !== t.id), t.id]);
                               await write(root + '/' + t.id, { status: next }, 'PATCH');
-                              mark('');
+                              mark((ids) => ids.filter((id) => id !== t.id));
                               await refresh();
                             });
                           }}

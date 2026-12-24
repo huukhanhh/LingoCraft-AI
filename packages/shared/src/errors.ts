@@ -19,6 +19,7 @@ export const ERROR_HTTP_STATUS = {
   'otp-resend-too-soon': 429,
   'email-send-failed': 502,
   'ai-limit-reached': 429,
+  'ai-in-progress': 409,
   'ai-invalid-output': 502,
   'ai-timeout': 504,
   'ai-unavailable': 503,

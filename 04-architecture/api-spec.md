@@ -149,6 +149,7 @@ Các endpoint còn lại theo cùng mẫu: Quyền ở §3, input là kiểu tro
 | `otp-invalid` · `otp-expired` · `otp-attempts-exceeded` · `otp-resend-too-soon` | 400 / 429 | Xem §4 | AUTH-03 |
 | `email-send-failed` | 502 | Không gửi được email | Nút Gửi lại |
 | `ai-limit-reached` | 429 | Hết lượt AI trong ngày, kèm `resetAt` | TRIP-02, gợi ý tự thêm |
+| `ai-in-progress` [PROP] | 409 | Đang chạy một yêu cầu AI khác đầu vào cho cùng chuyến, không trừ lượt | TRIP-02, giữ dữ liệu đã nhập, cho thử lại |
 | `ai-invalid-output` · `ai-timeout` · `ai-unavailable` | 502 / 504 / 503 | Xem ai-contract §7 | TRIP-03 trạng thái lỗi |
 | `itinerary-exists` | 409 | Cần xác nhận thay thế lịch | Dialog xác nhận |
 | `invite-not-found` · `invite-expired` · `invite-revoked` · `trip-full` | 404 / 410 / 409 | Xem §4 | USER-03 |

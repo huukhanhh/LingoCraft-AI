@@ -99,6 +99,22 @@ export type Activity = z.infer<typeof itemSchema> & {
   location?: { lat: number; lng: number };
   source: 'ai' | 'manual';
 };
+/**
+ * US-PLAN-02-AC05: hai hoạt động cùng ngày có chồng giờ không.
+ * Không có giờ bắt đầu thì không tính; không có thời lượng thì coi như một thời điểm.
+ */
+export function timesOverlap(
+  a: Pick<Activity, 'startTime' | 'durationMin'>,
+  b: Pick<Activity, 'startTime' | 'durationMin'>,
+) {
+  if (!a.startTime || !b.startTime) return false;
+  const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+  const [startA, startB] = [minutes(a.startTime), minutes(b.startTime)];
+  if (startA === startB) return true;
+  return startA < startB
+    ? startB < startA + (a.durationMin ?? 0)
+    : startA < startB + (b.durationMin ?? 0);
+}
 export type Item = Activity & { id: string };
 export const orderSchema = z.object({ itemIds: z.array(idSchema).min(1).max(200) });
 export const planSchema = preferencesSchema.extend({

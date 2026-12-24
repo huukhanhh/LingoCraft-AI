@@ -96,6 +96,13 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-TRIP-02-07, -08 | US-TRIP-02-AC04, AC05, DEF-04 | C | Mất phản hồi, sửa tên rồi gửi lại: cùng khoá và lưu tên mới; không sửa thì không gọi thêm | `apps/web/test/mvp.test.tsx` | ✅ |
 | TC-TRIP-02-09 | US-TRIP-02-AC03, DEF-06 | U | Lỗi trong schema tạo chuyến đều là tiếng Việt | `packages/shared/test/mvp.test.ts` | ✅ |
 | TC-TRIP-03-05…07 | US-TRIP-03-AC01…03, DEF-03, DEF-08 | C | Chưa có hoạt động → "Chưa có lịch trình"; ngân sách lỗi chỉ báo ở vùng ngân sách, Quyết toán và VietQR báo lỗi kèm Thử lại | `apps/web/test/trip-pages.test.tsx` | ✅ |
+| TC-TRIP-02-10 | US-TRIP-02-AC02 | C | Sửa ngày đi cũng xoá lỗi ở ô Ngày về | `apps/web/test/mvp.test.tsx` | ✅ |
+| TC-PLAN-02-09, -11 | US-PLAN-02-AC04, AC05, DEF-09 | C | Tên trống, thời lượng sai báo tại trường; cảnh báo trùng giờ theo ngày sẽ lưu | `apps/web/test/trip-pages.test.tsx` | ✅ |
+| TC-PLAN-02-10 | US-PLAN-02-AC05, DEF-10 | U | Chồng giờ tính theo thời lượng, liền kề thì không cảnh báo | `packages/shared/test/mvp.test.ts` | ✅ |
+| TC-PLAN-01-10 | US-PLAN-01, US-SETUP-03, DEF-12 | E | Yêu cầu AI khác đầu vào khi đang chạy → 409 `ai-in-progress`, không trừ lượt; cùng đầu vào thì dùng chung | `apps/api/test/emulator/mvp.emulator.test.ts` | ✅ |
+| TC-COLLAB-01-09, -10 | US-COLLAB-01-AC01, AC05, DEF-14, DEF-15 | C | Lời mời đã thu hồi có đường về; link mời ghi "Hiệu lực đến" | `apps/web/test/trip-pages.test.tsx` | ✅ |
+| TC-COLLAB-03-07, -08 | US-COLLAB-03-AC03, AC06, DEF-11, DEF-13 | C | Mobile chọn từng trạng thái; nhiều việc cùng giữ nhãn "Chưa lưu"; hạn dạng dd/mm/yyyy | `apps/web/test/trip-pages.test.tsx` | ✅ |
+| TC-COLLAB-04-07 | US-COLLAB-04-AC02 | C | Tên công việc trống báo tại trường, không gọi API | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-AUTH-03-28, -29 | AUTH-03 (prototype 6 ô) | C | Ô mã 6 ô: gõ từng số tự sang ô kế, Backspace về ô trước, dán cả mã chia đều; thiếu một ô → báo nhập đủ, không gọi API | `apps/web/test/verify-email-page.test.tsx` | ✅ |
 | TC-RULES-01…06 | db-schema §5, DEC-09 | E | Rules: `users` chính chủ; `trips` và 7 collection con chỉ thành viên active; client không ghi; 5 collection chỉ API; collection con lạ bị chặn | `apps/api/test/emulator/rules.emulator.test.ts` | ✅ |
 | TC-API-VAL-01…03 | api-spec §2 `validate` | I | Sai → 400 `validation-failed` kèm `fields`; bỏ trường lạ (`organizerId`); kiểm quyền chạy trước validate | `apps/api/test/guards.test.ts` | ✅ |
@@ -142,6 +149,7 @@ Các nhóm dưới đây trỏ tới bài kiểm thử cụ thể. Một bài t�
 | 24/12/2026 | Kiểm tra hồi quy PR #12 | Cài sạch và build bằng `@vercel/express` trên Cloud | Chọn đúng entry, health 200, đăng ký sai 400, 34 route riêng trả 401 khi chưa đăng nhập. Dừng đúng dự kiến nếu thiếu cấu hình bắt buộc |
 | 24/12/2026 | Giao diện AUTH-01…05 (DEC-13) | `npm run lint`, `typecheck`, `test`, `build` và chụp màn hình Chromium 360, 390, 820, 1280 px | Lint, typecheck, build xanh. Test: shared 14/14, api 80/80, web 48/48. Không tràn ngang ở cả 4 cỡ màn hình |
 | 24/12/2026 | Sửa DEF-01…08 | `npm run lint`, `typecheck`, `test`, `build` | Lint, typecheck, build xanh. Test: shared 15/15, api 80/80, web 62/62 (157/157) |
+| 24/12/2026 | Sửa DEF-09…15 | như trên + `npm run test:emulator` | Lint, typecheck, build xanh. Test: shared 16/16, api 80/80, web 70/70 (166/166); Emulator 30/30 |
 
 SMTP, Gemini, Places và Maps dùng dữ liệu hoặc dịch vụ mô phỏng. Đã kiểm tra cả trường hợp thiếu khoá Maps. Chưa gửi thư thật, đo chất lượng lịch AI thật, xác minh QR bằng ngân hàng, deploy hay UAT.
 
@@ -151,13 +159,20 @@ Cuối Sprint 1 và Sprint 2 thêm một dòng tổng: số TC, pass/fail, số 
 
 | ID | TC | Mô tả | Mức độ | Trạng thái |
 |---|---|---|---|---|
-| DEF-01 | TC-SYS-01-03 | Mất mạng rồi mở trang chưa tải thì trắng cả web | High | Đã sửa, chờ Tester kiểm lại |
-| DEF-02 | TC-SYS-01-05 | Banner mất mạng khuất khi đã cuộn xuống | Medium | Đã sửa, chờ Tester kiểm lại |
-| DEF-03 | TC-TRIP-03-07 | Ngân sách tải lỗi nhưng Quyết toán báo chưa có khoản chi | Medium | Đã sửa, chờ Tester kiểm lại |
-| DEF-04 | TC-TRIP-02-07 | Mất phản hồi khi tạo chuyến, phần sửa sau đó bị mất | Medium | Đã sửa, chờ Tester kiểm lại |
-| DEF-05 | TC-TRIP-02-05, -06 | Số người sai chỉ báo bằng bong bóng trình duyệt, lỗi cũ không tự xoá | Medium | Đã sửa, chờ Tester kiểm lại |
-| DEF-06 | TC-TRIP-02-09 | API trả lỗi tạo chuyến bằng tiếng Anh | Low | Đã sửa, chờ Tester kiểm lại |
+| DEF-01 | TC-SYS-01-03 | Mất mạng rồi mở trang chưa tải thì trắng cả web | High | Đã sửa (PR #17), Tester kiểm lại đạt |
+| DEF-02 | TC-SYS-01-05 | Banner mất mạng khuất khi đã cuộn xuống | Medium | Đã sửa (PR #17), Tester kiểm lại đạt |
+| DEF-03 | TC-TRIP-03-07 | Ngân sách tải lỗi nhưng Quyết toán báo chưa có khoản chi | Medium | Đã sửa (PR #17), Tester kiểm lại đạt |
+| DEF-04 | TC-TRIP-02-07 | Mất phản hồi khi tạo chuyến, phần sửa sau đó bị mất | Medium | Đã sửa (PR #17), Tester kiểm lại đạt |
+| DEF-05 | TC-TRIP-02-05, -06 | Số người sai chỉ báo bằng bong bóng trình duyệt, lỗi cũ không tự xoá | Medium | Đã sửa (PR #17), Tester kiểm lại đạt |
+| DEF-06 | TC-TRIP-02-09 | API trả lỗi tạo chuyến bằng tiếng Anh | Low | Đã sửa (PR #17), Tester kiểm lại đạt |
 | DEF-07 | TC-AUTH-05-04 | Mở thẳng AUTH-05 báo nhầm đã bị khoá | Low | Đã sửa (PR #16) |
-| DEF-08 | TC-TRIP-03-05 | Chuyến chưa có hoạt động vẫn ghi số ngày lịch trình | Low | Đã sửa, chờ Tester kiểm lại |
+| DEF-08 | TC-TRIP-03-05 | Chuyến chưa có hoạt động vẫn ghi số ngày lịch trình | Low | Đã sửa (PR #17), Tester kiểm lại đạt |
+| DEF-09 | TC-PLAN-02-11 | Cảnh báo trùng giờ so với ngày đang xem, không phải ngày sẽ lưu | Medium | Đã sửa, chờ Tester kiểm lại |
+| DEF-10 | TC-PLAN-02-10 | Trùng giờ bỏ qua khoảng thời gian chồng nhau | Medium | Đã sửa, chờ Tester kiểm lại |
+| DEF-11 | TC-COLLAB-03-08 | Chỉ một việc giữ được nhãn "Chưa lưu" | Medium | Đã sửa, chờ Tester kiểm lại |
+| DEF-12 | TC-PLAN-01-10 | Yêu cầu AI thứ hai nhận nhầm kết quả của yêu cầu đang chạy | Medium | Đã sửa, chờ Tester kiểm lại |
+| DEF-13 | TC-COLLAB-03-08 | Hạn công việc hiện dạng yyyy-mm-dd | Low | Đã sửa, chờ Tester kiểm lại |
+| DEF-14 | TC-COLLAB-01-09 | Lời mời đã thu hồi không có đường về | Low | Đã sửa, chờ Tester kiểm lại |
+| DEF-15 | TC-COLLAB-01-10 | Chữ "Hết hạn" trên link mời dễ đọc nhầm | Low | Đã sửa, chờ Tester kiểm lại |
 
 T5 chuyển bảng này thành Defect Log (module GĐ5 `release-qa`).

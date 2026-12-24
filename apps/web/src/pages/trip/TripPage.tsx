@@ -212,6 +212,11 @@ export function OverviewPage() {
     </>
   );
 }
+const expiry = (iso: string) => {
+  const at = new Date(iso);
+  const time = at.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  return time + ', ' + at.toLocaleDateString('vi-VN');
+};
 export function MembersPage() {
   const { trip, owner, path, refresh } = useTrip();
   const action = useAction();
@@ -261,7 +266,7 @@ export function MembersPage() {
                   Link mời
                   <input readOnly value={url} onFocus={(e) => e.target.select()} />
                 </label>
-                <small>Hết hạn {new Date(invite.expiresAt).toLocaleString('vi-VN')}</small>
+                <small>Hiệu lực đến {expiry(invite.expiresAt)}</small>
                 <div className="row">
                   <button
                     onClick={() =>

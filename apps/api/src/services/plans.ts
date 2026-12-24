@@ -83,7 +83,14 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
         const running = history.find(
           (old) => old.status === 'running' && start - old.createdAt.toMillis() < 60000,
         );
-        if (running) return { cached: response(running) };
+        if (running) {
+          if (running.inputHash === inputHash) return { cached: response(running) };
+          // DEF-12: đầu vào khác thì không được trả kết quả của yêu cầu cũ. Chưa trừ lượt ở đây
+          throw new AppError(
+            'ai-in-progress',
+            'Đang tạo một lịch trình khác cho chuyến này. Đợi khoảng 1 phút rồi thử lại.',
+          );
+        }
 
         const matches = history.filter(
           (old) =>
