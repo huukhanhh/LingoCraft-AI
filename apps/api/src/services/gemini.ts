@@ -123,15 +123,40 @@ async function verifyPlaces(
     }),
   );
 }
-const unavailable = () =>
-  new AppError('ai-unavailable', 'Dịch vụ AI chưa sẵn sàng. Bạn có thể tự thêm hoạt động.');
+/** Lý do kỹ thuật của `ai-unavailable`, chỉ để ghi log (NFR-12); không trả cho client. */
+export type GeminiFailure = {
+  geminiReason: string;
+  geminiHttpStatus?: number;
+};
+const unavailable = (cause: GeminiFailure) =>
+  Object.assign(
+    new AppError('ai-unavailable', 'Dịch vụ AI chưa sẵn sàng. Bạn có thể tự thêm hoạt động.'),
+    { cause },
+  );
+const geminiError = z.object({
+  error: z.object({
+    status: z.string().optional(),
+    details: z.array(z.object({ reason: z.string().optional() })).optional(),
+  }),
+});
+/** Chỉ lấy mã như API_KEY_INVALID, NOT_FOUND; không lấy `message` vì có thể chứa nội dung yêu cầu. */
+async function failureOf(res: Response): Promise<GeminiFailure> {
+  const parsed = geminiError.safeParse(await res.json().catch(() => null));
+  const error = parsed.data?.error;
+  const code = error?.details?.find((d) => d.reason)?.reason ?? error?.status ?? '';
+  return {
+    geminiHttpStatus: res.status,
+    geminiReason: /^[A-Z_]{1,60}$/.test(code) ? code : 'http-error',
+  };
+}
 export async function generate(
   input: PlanInput,
   env: Env,
   send: typeof fetch,
   onPlacesCall: (call: PlacesCall) => void = () => {},
 ) {
-  if (!env.GEMINI_MODEL || !env.GEMINI_API_KEY || !env.PLACES_API_KEY) throw unavailable();
+  if (!env.GEMINI_MODEL || !env.GEMINI_API_KEY)
+    throw unavailable({ geminiReason: 'missing-config' });
   const started = Date.now();
   const signal = AbortSignal.timeout(20000);
   const prompt =
@@ -151,14 +176,17 @@ export async function generate(
             systemInstruction: { parts: [{ text: prompt }] },
             contents: [{ role: 'user', parts: [{ text: JSON.stringify(input) }] }],
             generationConfig: {
-              temperature: 0.4,
+              // Dòng 3 trở lên mặc định suy luận lâu, dễ quá 20 giây; dòng cũ không nhận tham số này.
+              ...(/^gemini-[3-9]/.test(env.GEMINI_MODEL)
+                ? { thinkingConfig: { thinkingLevel: 'low' } }
+                : {}),
               responseMimeType: 'application/json',
               responseJsonSchema: z.toJSONSchema(output, { target: 'draft-7' }),
             },
           }),
         },
       );
-      if (!res.ok) throw unavailable();
+      if (!res.ok) throw unavailable(await failureOf(res));
       body = (await res.json()) as {
         candidates?: { content?: { parts?: { text?: string }[] } }[];
         usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
@@ -166,7 +194,8 @@ export async function generate(
     } catch (e) {
       if (signal.aborted || (e instanceof Error && e.name === 'TimeoutError'))
         throw new AppError('ai-timeout', 'Tạo lịch quá thời gian. Vui lòng thử lại.');
-      throw unavailable();
+      if (e instanceof AppError) throw e;
+      throw unavailable({ geminiReason: 'network-error' });
     }
     let raw: unknown;
     try {
@@ -176,7 +205,9 @@ export async function generate(
     }
     if (!output.safeParse(raw).success && attempt === 0 && Date.now() - started < 8000) continue;
     const preview = normalizePlan(raw, input);
-    await verifyPlaces(preview, input, env.PLACES_API_KEY, send, onPlacesCall);
+    // Thiếu khoá Places thì vẫn trả lịch, mọi hoạt động chưa xác minh (ai-contract §7).
+    if (env.PLACES_API_KEY)
+      await verifyPlaces(preview, input, env.PLACES_API_KEY, send, onPlacesCall);
     return {
       preview,
       inputTokens: body.usageMetadata?.promptTokenCount,

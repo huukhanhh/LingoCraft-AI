@@ -62,7 +62,7 @@ Production **bắt buộc** đủ biến SMTP: thiếu thì API dừng khi khở
 | `SMTP_PASS` | App Password 16 ký tự |
 | `MAIL_FROM` | `TrekMate <gmail-cua-nhom@gmail.com>` |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Khoá và tên model Gemini API (dòng Flash) dùng để tạo lịch |
-| `PLACES_API_KEY` | Khoá Places API (New) của máy chủ. Thiếu cấu hình AI hoặc Places vẫn dùng được lịch thủ công |
+| `PLACES_API_KEY` | Khoá Places API (New) của máy chủ. Thiếu thì lịch AI vẫn chạy nhưng địa điểm chưa có vị trí trên bản đồ |
 | `AI_DAILY_LIMIT` | Tuỳ chọn, mặc định 5 lượt mỗi người mỗi ngày theo giờ Việt Nam |
 
 **Không** thêm `FIREBASE_AUTH_EMULATOR_HOST`, `FIRESTORE_EMULATOR_HOST`: production có hai biến này thì API từ chối khởi động (US-SETUP-02).

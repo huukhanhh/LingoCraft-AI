@@ -382,7 +382,7 @@ it('TC-SETUP-03-02: lỗi dịch vụ hoàn lượt, đầu ra sai trừ lượt
   const log = vi.fn();
   const send = vi
     .fn<typeof fetch>()
-    .mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockResolvedValueOnce(Response.json({ error: { status: 'UNAVAILABLE' } }, { status: 503 }))
     .mockImplementation(async () => reply({ days: [] }));
   const api = createApp({
     env: {
@@ -416,8 +416,42 @@ it('TC-SETUP-03-02: lỗi dịch vụ hoàn lượt, đầu ra sai trừ lượt
   expect(log).toHaveBeenCalledWith(
     'warn',
     'ai-plan',
-    expect.objectContaining({ status: 'failed', durationMs: expect.any(Number) }),
+    expect.objectContaining({
+      status: 'failed',
+      durationMs: expect.any(Number),
+      geminiHttpStatus: 503,
+      geminiReason: 'UNAVAILABLE',
+    }),
   );
+});
+it('TC-PLAN-01-17 (DEF-32): chưa có khoá Places vẫn tạo và áp dụng được lịch AI', async () => {
+  const owner = await active();
+  const send = vi.fn<typeof fetch>(async () => reply(valid));
+  const api = createApp({
+    env: { ...env, GEMINI_MODEL: 'test', GEMINI_API_KEY: 'test', PLACES_API_KEY: undefined },
+    deps: { ...createFirebaseDeps(env), fetch: send },
+  });
+  const { id } = (
+    await request(api)
+      .post(base + '/trips')
+      .set(owner.auth)
+      .send(trip)
+      .expect(201)
+  ).body;
+  const plans = base + '/trips/' + id + '/ai-plans';
+  const { requestId, preview } = (
+    await request(api).post(plans).set(owner.auth).send({ interests: [], pace: 'vua_phai' })
+  ).body;
+  expect(preview).toHaveLength(8);
+  await request(api)
+    .post(plans + '/' + requestId + '/apply')
+    .set(owner.auth)
+    .send({})
+    .expect((res) => expect(res.status).toBeLessThan(300));
+  const items = await db.collection('trips').doc(id).collection('items').get();
+  expect(items.size).toBe(8);
+  expect(items.docs.every((d) => d.get('verified') === false && !d.get('location'))).toBe(true);
+  expect(send).toHaveBeenCalledTimes(1);
 });
 it('TC-BUDGET-01…05: ngân sách nhóm, ghi chi một lần, quyền xem và hiệu lực quyết toán', async () => {
   const owner = await active(),

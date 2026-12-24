@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { generate, normalizePlan, type PlacesCall } from '../src/services/gemini.js';
+import type { AppError } from '../src/lib/app-error.js';
 import { loadEnv } from '../src/config/env.js';
 import { valid, reply, place } from './fixtures/ai/plan.js';
 const input = {
@@ -88,4 +89,54 @@ it('TC-PLAN-01-12 (DEF-28): Places quá 8 giây ghi là timeout, lịch vẫn tr
   spy.mockRestore();
   expect(preview.every((row) => !row.verified)).toBe(true);
   expect(calls.map((c) => c.status)).toEqual(Array(8).fill('timeout'));
+});
+it('TC-PLAN-01-13 (DEF-32): thiếu khoá Places vẫn có lịch chưa xác minh, không gọi Places', async () => {
+  const send = vi.fn<typeof fetch>(async () => reply(valid));
+  const { preview } = await generate(input, { ...env, PLACES_API_KEY: undefined }, send);
+  expect(preview).toHaveLength(8);
+  for (const row of preview) {
+    expect(row.verified).toBe(false);
+    expect(row).not.toHaveProperty('location');
+  }
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(String(send.mock.calls[0]?.[0])).not.toContain('places.googleapis.com');
+});
+it('TC-PLAN-01-14: thiếu biến Gemini thì báo ai-unavailable, không gọi dịch vụ nào', async () => {
+  const send = vi.fn<typeof fetch>();
+  for (const missing of [{ GEMINI_API_KEY: undefined }, { GEMINI_MODEL: undefined }])
+    await expect(generate(input, { ...env, ...missing }, send)).rejects.toMatchObject({
+      code: 'ai-unavailable',
+      cause: { geminiReason: 'missing-config' },
+    });
+  expect(send).not.toHaveBeenCalled();
+});
+it.each([
+  [
+    400,
+    { status: 'INVALID_ARGUMENT', details: [{ reason: 'API_KEY_INVALID' }] },
+    'API_KEY_INVALID',
+  ],
+  [404, { status: 'NOT_FOUND' }, 'NOT_FOUND'],
+  [429, { status: 'RESOURCE_EXHAUSTED', details: [{ '@type': 'quota' }] }, 'RESOURCE_EXHAUSTED'],
+  [500, { status: 'nội dung lạ' }, 'http-error'],
+])('TC-PLAN-01-15: Gemini trả %i thì giữ mã lỗi cho log', async (status, error, reason) => {
+  const body = { error: { message: 'bí mật', ...error } };
+  const failed = await generate(input, env, async () => Response.json(body, { status })).catch(
+    (e: Error) => e,
+  );
+  expect(failed).toMatchObject({
+    code: 'ai-unavailable',
+    cause: { geminiHttpStatus: status, geminiReason: reason },
+  });
+  expect(JSON.stringify((failed as Error).cause)).not.toContain('bí mật');
+  expect(JSON.stringify((failed as AppError).toBody())).not.toContain('gemini');
+});
+it('TC-PLAN-01-16: chỉ dòng Gemini 3 trở lên nhận mức suy luận thấp', async () => {
+  const config = async (model: string) => {
+    const send = vi.fn<typeof fetch>(async () => reply(valid));
+    await generate(input, { ...env, GEMINI_MODEL: model, PLACES_API_KEY: undefined }, send);
+    return JSON.parse(String(send.mock.calls[0]?.[1]?.body)).generationConfig;
+  };
+  expect((await config('gemini-3-test')).thinkingConfig).toEqual({ thinkingLevel: 'low' });
+  expect(await config('gemini-2-test')).not.toHaveProperty('thinkingConfig');
 });

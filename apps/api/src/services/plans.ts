@@ -11,7 +11,7 @@ import {
 import type { RouteContext } from '../routes/index.js';
 import { AppError } from '../lib/app-error.js';
 import { invalid, hash, requireData } from './trips.js';
-import { generate } from './gemini.js';
+import { generate, type GeminiFailure } from './gemini.js';
 
 interface StoredPlan {
   id: string;
@@ -179,7 +179,13 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
           }
           tx.update(ref, { status: 'failed', durationMs, errorCode });
         });
-        logger.log('warn', 'ai-plan', { ...fields, durationMs, status: 'failed', errorCode });
+        logger.log('warn', 'ai-plan', {
+          ...fields,
+          durationMs,
+          status: 'failed',
+          errorCode,
+          ...(e instanceof AppError ? (e.cause as GeminiFailure | undefined) : {}),
+        });
         throw e;
       }
     },
