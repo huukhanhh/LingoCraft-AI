@@ -32,20 +32,20 @@ Trích nguyên văn [bảng mục tiêu](../01-discovery/03-product-vision.md), 
 | O4 / NFR-06 | Chi phí ≤1.800.000 đồng, tối đa 5 lượt/ngày/người và dùng lại lịch | [Ca thử cache](../apps/api/test/emulator/mvp.emulator.test.ts) đạt ở mức thử. Còn thiếu hóa đơn và log hạn mức thật. Mốc cảnh báo 80% là 1.440.000 đồng. | Chưa đo |
 | O5 | 500 lượt và tỷ lệ chia sẻ hoặc mời ≥50% | Chưa có tháng đầu sau phát hành và số người dùng duy nhất. | Chưa đo |
 
-Các NFR-07…12 có bảng kiểm riêng trong báo cáo QA. NFR-12 chưa đạt theo [DEF-04](../06-release/defect-log.md). Không suy tổng chi phí từ số lượt AI.
+Các NFR-07…12 có bảng kiểm riêng trong báo cáo QA. NFR-12 đã đạt trên Emulator sau khi sửa [DEF-28](../06-release/defect-log.md). Không suy tổng chi phí từ số lượt AI.
 
 ## 2. Giá trị theo người dùng
 
 | Persona | Vấn đề và việc làm được | Bằng chứng cần bổ sung |
 |---|---|---|
 | [P1](../01-discovery/personas/persona-01-student.md) | Dễ sót việc và khó chia chi phí. [Video](./demo.mp4) cho thấy bảng việc và ví dụ chia 120.000 đồng. | UAT-06…10, số việc sót và thời gian đối soát trước và sau, phản hồi được phép trích. |
-| [P2](../01-discovery/personas/persona-02-working-pro.md) | Ít thời gian chọn điểm. [Lịch theo ngày](../06-release/screenshots/TRIP-04-desktop.png) cho phép xem và sửa gợi ý. | UAT-03…05, số phút thao tác cho nhiệm vụ tương đương và tỷ lệ giữ lại điểm đề xuất. |
+| [P2](../01-discovery/personas/persona-02-working-pro.md) | Ít thời gian chọn điểm. [Lịch theo ngày](../06-release/screenshots/TRIP-04-mobile.png) cho phép xem và sửa gợi ý. | UAT-03…05, số phút thao tác cho nhiệm vụ tương đương và tỷ lệ giữ lại điểm đề xuất. |
 
 Dùng cùng loại chuyến và số người khi so sánh. Phân biệt thời gian làm việc, chờ người khác và chờ phản hồi dịch vụ. Các con số ở [nghiên cứu ban đầu](../01-discovery/problem-validation.md) chưa đủ điều kiện dùng làm mốc trước khi áp dụng.
 
 ## 3. Giá trị cho nhóm và học phần
 
-Kế hoạch [Sprint 1 và 2](../05-development/README.md) lần lượt là 24 và 34 điểm. Điểm hoàn thành chờ Sprint Review. DEC-03 ưu tiên luồng cốt lõi, phần bản đồ và tài chính được bổ sung trong bản tích hợp. [Báo cáo](../06-release/test-report.md) ghi 167 bài tự động đạt, 40/140 AC có mã ca dẫn trực tiếp trong bảng cũ và 140 ca kiểm tay được lập kế hoạch. [Nhật ký](../06-release/defect-log.md) có 1 Critical, 1 High và 2 Medium. [Bộ kỹ năng §4](./ai-skills-kit.md) nêu các sai sót đã phát hiện trong quá trình làm với AI.
+Kế hoạch [Sprint 1 và 2](../05-development/README.md) lần lượt là 24 và 34 điểm. Điểm hoàn thành chờ Sprint Review. DEC-03 ưu tiên luồng cốt lõi, phần bản đồ và tài chính được bổ sung trong bản tích hợp. [Báo cáo](../06-release/test-report.md) ghi 187 bài tự động đạt; 68/140 AC có mã ca dẫn trực tiếp trong bảng ca kiểm thử và 140 ca kiểm tay được lập kế hoạch. [Nhật ký](../06-release/defect-log.md) có 1 Critical, 2 High, 15 Medium và 13 Low. [Bộ kỹ năng §4](./ai-skills-kit.md) nêu các sai sót đã phát hiện trong quá trình làm với AI.
 
 ## 4. Quyết định tiếp theo
 

@@ -4,7 +4,7 @@
 
 **Từ viết tắt trong file:** SDLC (vòng đời phát triển phần mềm), US (câu chuyện người dùng), AC (tiêu chí chấp nhận), PR (yêu cầu gộp), DEC (quyết định). Xem [thuật ngữ](../00-ai-harness/glossary.md).
 
-TrekMate giúp nhóm du lịch tự lên lịch, giao việc và quyết toán. Tính đến 24/12/2026, bản ứng viên c0e7be7 có [29 US và 140 AC](./phieu-nhom.xlsx) trong phạm vi rà soát, [167 bài kiểm thử tự động đạt](../06-release/test-report.md). Số liệu trên mô tả hồ sơ và kiểm thử kỹ thuật. UAT và ngày phát hành còn trống.
+TrekMate giúp nhóm du lịch tự lên lịch, giao việc và quyết toán. Tính đến 24/12/2026, bản trên `main` có [29 US và 140 AC](./phieu-nhom.xlsx) trong phạm vi rà soát, [187 bài kiểm thử tự động đạt](../06-release/test-report.md). Số liệu trên mô tả hồ sơ và kiểm thử kỹ thuật. UAT và ngày phát hành còn trống.
 
 ## 1. Sản phẩm
 
@@ -12,7 +12,7 @@ Bản đề xuất v1.0.0 chưa gắn thẻ. [Ghi chú](../06-release/release-no
 
 | Lịch theo ngày | Việc chung | Quyết toán |
 |---|---|---|
-| ![Lịch trình Huế](../06-release/screenshots/TRIP-04-desktop.png) | ![Tiến độ công việc](../06-release/screenshots/TRIP-09-desktop.png) | ![Bảng quyết toán](../06-release/screenshots/BUD-05-desktop.png) |
+| ![Lịch trình Huế](../06-release/screenshots/TRIP-04-mobile.png) | ![Tiến độ công việc](../06-release/screenshots/TRIP-09-desktop.png) | ![Bảng quyết toán](../06-release/screenshots/BUD-05-mobile.png) |
 
 ### Kịch bản trình diễn 3 phút
 
@@ -27,7 +27,7 @@ Dùng hai cửa sổ và chuyến Huế đã chuẩn bị. Đổi sang video n�
 
 ## 2. Đối chiếu 36 đầu ra trong sáu ảnh đề cương
 
-**27 Có · 7 Một phần · 2 Thiếu** trong bộ hồ sơ đang làm. “Có” nghĩa là có sản phẩm hoặc tài liệu để xem theo đầu ra tương ứng. “Một phần” còn cần kiểm chứng hoặc tổng kết. “Thiếu” áp dụng khi chưa có chính kết quả thực tế dù đã chuẩn bị biểu mẫu. Đây là tự rà soát, chưa phải điểm của giảng viên.
+**27 Có · 8 Một phần · 1 Thiếu** trong bộ hồ sơ đang làm. “Có” nghĩa là có sản phẩm hoặc tài liệu để xem theo đầu ra tương ứng. “Một phần” còn cần kiểm chứng hoặc tổng kết. “Thiếu” áp dụng khi chưa có chính kết quả thực tế dù đã chuẩn bị biểu mẫu. Đây là tự rà soát, chưa phải điểm của giảng viên.
 
 | # | Tuần | Đầu ra | Nguồn | Trạng thái | Ghi chú |
 |---:|---|---|---|---|---|
@@ -53,12 +53,12 @@ Dùng hai cửa sổ và chuyến Huế đã chuẩn bị. Đổi sang video n�
 | 20 | T4 | Core MVP features | [PR #13](https://github.com/huukhanhh/LingoCraft-AI/pull/13) | Có | Có mã chạy thử ba phân hệ |
 | 21 | T4 | Integrated frontend and backend | [Web](../apps/web/src/) · [API](../apps/api/src/) · [Luồng thử](../06-release/test-report.md) | Có | Kiểm tích hợp trên Cloud |
 | 22 | T4 | Test Cases and Test Data | [Ca kiểm thử](../05-development/test-cases.md) · [Dữ liệu AI](../apps/api/test/fixtures/ai/) | Có | Có dữ liệu thử |
-| 23 | T4 | Unit and Integration Test Results | [CI](https://github.com/huukhanhh/LingoCraft-AI/actions/runs/51515715932) · [Kết quả](../06-release/test-report.md) | Có | 167/167 |
+| 23 | T4 | Unit and Integration Test Results | [CI](https://github.com/huukhanhh/LingoCraft-AI/actions/runs/51615075938) · [Kết quả](../06-release/test-report.md) | Có | 187/187 |
 | 24 | T4 | Updated technical documentation | [Kỹ thuật](../05-development/README.md) · [Cấu hình](../05-development/deploy-vercel.md) | Có | Ghi cả chênh lệch cần phản hồi |
-| 25 | T5 | Test Execution Report | [Báo cáo](../06-release/test-report.md) | Một phần | Đã chạy Cloud. Thiếu QA trên Preview theo Release Skill |
-| 26 | T5 | Defect Log | [Nhật ký lỗi](../06-release/defect-log.md) | Có | 4 lỗi được truy vết |
+| 25 | T5 | Test Execution Report | [Báo cáo](../06-release/test-report.md) | Một phần | Đã chạy trên môi trường giả lập. Còn kiểm trên web thật |
+| 26 | T5 | Defect Log | [Nhật ký lỗi](../06-release/defect-log.md) | Có | 31 lỗi được truy vết |
 | 27 | T5 | UAT Results | [Kịch bản](../06-release/uat-plan.md) · [Biên bản](../06-release/uat-result.md) | Thiếu | Chưa có kết quả thực tế và quyết định PO |
-| 28 | T5 | Deployed MVP | [Checklist triển khai](../06-release/deploy-checklist.md) | Thiếu | Chưa xác minh URL và phiên bản triển khai |
+| 28 | T5 | Deployed MVP | [Checklist triển khai](../06-release/deploy-checklist.md) | Một phần | Bản thử đang chạy trên web thật, chưa phát hành v1.0.0 |
 | 29 | T5 | Release Notes | [Ghi chú](../06-release/release-notes.md) | Có | Bản đề xuất của ứng viên, chưa gắn thẻ |
 | 30 | T5 | Product Usage Guide | [Hướng dẫn](../06-release/user-guide.md) | Có | Có ảnh chạy thật trên môi trường thử |
 | 31 | T6 | Final Working Product | [Video](./demo.mp4) · [Sổ phát hành](../06-release/README.md) | Một phần | Đã chạy nội bộ. Chưa có bản cuối đã nghiệm thu |

@@ -14,9 +14,9 @@
 | PR | Từ #1 đến #13, 12 PR đã gộp vào main, [#7](https://github.com/huukhanhh/LingoCraft-AI/pull/7) đóng và được sử dụng lại trong [#13](https://github.com/huukhanhh/LingoCraft-AI/pull/13). |
 | Thời gian chờ | Với 12 PR đã gộp, tổng chênh lệch giữa `merged_at` và `created_at` là 267.805 giây. Trung bình xấp xỉ 6 giờ 11 phút 57 giây, trung vị 471,5 giây. Bao gồm thời gian chờ ngoài giờ. |
 | Review | Không thấy bản ghi GitHub Pull Request Review chính thức trên 12 PR đã gộp. Có hai bình luận trao đổi trong [#12](https://github.com/huukhanhh/LingoCraft-AI/pull/12). Số vòng trao đổi ngoài GitHub chưa biết. |
-| Chất lượng | [Nhật ký kỹ thuật](../06-release/defect-log.md) ghi hồi cứu 1 Critical, 1 High và 2 Medium. Chưa có UAT để so sánh lỗi giữa hai giai đoạn. |
+| Chất lượng | [Nhật ký kỹ thuật](../06-release/defect-log.md) ghi hồi cứu 1 Critical, 2 High, 15 Medium và 13 Low. Chưa có UAT để so sánh lỗi giữa hai giai đoạn. |
 | Thay đổi | [DEC-03](../00-ai-harness/decision-log.md) thu gọn phạm vi hai sprint. [Nhật ký AI](./ai-skills-kit.md) ghi rủi ro phiên bản thư viện, phân quyền, điểm khởi động và giới hạn lượt. |
-| Hồ sơ | [Bảng kiểm](./sdlc-index.md) còn 7 mục một phần và 2 mục thiếu. |
+| Hồ sơ | [Bảng kiểm](./sdlc-index.md) còn 8 mục một phần và 1 mục thiếu. |
 
 Cách đối chiếu số PR bằng GitHub CLI khi có quyền đọc repo, giới hạn ở mốc #13.
 

@@ -49,7 +49,7 @@ Có 11 dòng công việc trong nhật ký tại c0e7be7, gồm 4 dòng khám ph
 | Phiên bản TypeScript mới nhất không khớp phụ thuộc của bộ lint | [Build Setup](../00-ai-harness/build-setup.md) yêu cầu tra phiên bản | Kiểm tra thông tin gói và ghim phiên bản tương thích trong [package.json](../package.json). |
 | Có thể nhầm tài khoản bị khóa với phiên hết hạn | [Build Test](../00-ai-harness/build-test.md) đối chiếu AC02, thứ tự SDK | TC-SETUP-02-22 chạy Emulator và kiểm mã lỗi 403, [PR #4](https://github.com/huukhanhh/LingoCraft-AI/pull/4). |
 | Bản sửa làm mất import Express, test chỉ kiểm tên tệp vẫn xanh | Review đầu ra bằng bộ dựng Vercel | Giữ import, thêm TC-SETUP-01-13, [PR #12](https://github.com/huukhanhh/LingoCraft-AI/pull/12). |
-| Mở lại lịch sau khi áp dụng có thể bị tính thêm lượt | Kiểm thử luồng ở hạn mức một lượt | Giữ mốc cache khi mở lại, [PR #13](https://github.com/huukhanhh/LingoCraft-AI/pull/13) và [DEF-03](../06-release/defect-log.md). |
+| Mở lại lịch sau khi áp dụng có thể bị tính thêm lượt | Kiểm thử luồng ở hạn mức một lượt | Giữ mốc cache khi mở lại, [PR #13](https://github.com/huukhanhh/LingoCraft-AI/pull/13) và [DEF-31](../06-release/defect-log.md). |
 
 ## 5. Tái sử dụng cho dự án khác
 

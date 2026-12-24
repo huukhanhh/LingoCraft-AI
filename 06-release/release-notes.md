@@ -1,31 +1,64 @@
-> **Liên kết ngữ cảnh:** [Hướng dẫn](./user-guide.md) · [Kiểm thử](./test-report.md) · [Nhật ký lỗi](./defect-log.md) · [Phạm vi](../05-development/README.md) · [Triển khai](./deploy-checklist.md)
+> **Liên kết ngữ cảnh:** [Hướng dẫn sử dụng](./user-guide.md) | [Báo cáo kiểm thử](./test-report.md) | [Defect Log](./defect-log.md) | [Deploy Checklist](./deploy-checklist.md) | [Glossary](../00-ai-harness/glossary.md)
 
-# TrekMate · Ghi chú bản đề xuất v1.0.0
+# TrekMate v1.0.0 — bản nháp, chưa phát hành
 
-**Từ viết tắt trong file:** US (câu chuyện người dùng), DEF (lỗi), OTP (mã dùng một lần), AI (trí tuệ nhân tạo), MVP (sản phẩm khả dụng tối thiểu).
+**Từ viết tắt trong file:** US (User Story), DEF (Defect), PR (Pull Request), OTP (One-Time Password), QR (Quick Response), MVP (Minimum Viable Product), SMTP (giao thức gửi email). Nghĩa đầy đủ ở [glossary.md](../00-ai-harness/glossary.md).
 
-**Bản thử c0e7be7 ngày 24/12/2026, chưa công bố phát hành.** Một nhóm bạn có thể lên lịch, chia việc và theo dõi tiền chung trong cùng chuyến đi. Người tổ chức có thể xem trước gợi ý và chỉnh lại từng ngày. Khi kết thúc chuyến, các thành viên xem ai cần hoàn tiền cho ai.
+Nội dung theo các PR đã merge vào `main` tới 24/12/2026. Ngày phát hành: [TBD: PO chốt sau UAT].
 
-## Có gì trong bản thử
+## Điểm nổi bật
 
-| Nhóm | Việc có thể làm | Truy vết US |
-|---|---|---|
-| Tài khoản | Đăng ký, xác minh bằng mã sáu số, đăng nhập, khôi phục mật khẩu, lưu hồ sơ và sở thích | US-AUTH-01…07 |
-| Quản trị | Khóa, mở khóa kèm lý do và kiểm tra nhật ký | US-ADMIN-01…02 |
-| Chuyến đi | Xem trang giới thiệu, tạo và mở chuyến, theo dõi tổng quan | US-TRIP-01…04 |
-| Lịch trình | Nhập tay hoặc xem trước lịch AI, sửa hoạt động và tham khảo thứ tự điểm đến trong ngày | US-PLAN-01…03 |
-| Cộng tác | Mời bằng liên kết hoặc QR, xem thành viên, giao việc và cập nhật tiến độ trực tuyến | US-COLLAB-01…04 |
-| Ngân sách | Phân bổ hạn mức, ghi chi thực, tính phần phải hoàn và xem VietQR | US-BUDGET-01…05 |
-| Nền tảng | Kiểm tra phiên và quyền truy cập, báo lỗi chung, quản lý lượt tạo lịch | US-SETUP-01…03, US-SYSTEM-01 |
+Nhóm bạn có thể lên lịch trình, chia việc và theo dõi chi tiêu của một chuyến đi ở cùng một chỗ. Người tổ chức nhờ AI gợi ý lịch rồi chỉnh lại từng ngày. Cuối chuyến, cả nhóm biết ngay ai cần chuyển cho ai bao nhiêu, kèm mã VietQR.
 
-## Sửa lỗi và giới hạn
+## Tính năng mới
 
-- [PR #12](https://github.com/huukhanhh/LingoCraft-AI/pull/12) sửa lỗi khởi động trên Vercel (DEF-01, còn chờ kiểm trên URL triển khai) và dừng an toàn khi cấu hình sai (DEF-02).
-- [PR #13](https://github.com/huukhanhh/LingoCraft-AI/pull/13) sửa lỗi mất lượt khi mở lại cùng đề xuất đã áp dụng trong vòng 24 giờ (DEF-03).
-- DEF-04 còn mở. Nhóm vận hành mới thấy kết quả tổng của yêu cầu tạo lịch. Khi báo lỗi, ghi thời điểm, mã yêu cầu nếu có và bước gặp lỗi. Chưa thể xác định đầy đủ thời gian của từng lần tra địa điểm.
-- Chất lượng lịch phụ thuộc dịch vụ bên ngoài. Kiểm tra địa điểm và giờ mở cửa trước khi đi. Khoảng cách là ước tính đường thẳng, chưa hỗ trợ chỉ đường ngắn nhất theo giao thông. Có thể dùng danh sách và nhập tay khi thiếu dịch vụ.
-- VietQR hỗ trợ đối chiếu. Ứng dụng không tự chuyển tiền hay xác nhận đã thanh toán. Liên kết chỉ đọc và lọc địa điểm theo chi phí nằm sau MVP theo [PRD](../03-requirements/prd.md).
+**Tài khoản**
+- Đăng ký, xác minh email bằng mã 6 số, đăng nhập (US-AUTH-01, 02, 03)
+- Báo rõ khi hết phiên hoặc tài khoản bị khoá (US-AUTH-05)
+- Sửa hồ sơ, ảnh đại diện và sở thích du lịch (US-AUTH-06, 07)
+- Quản trị viên khoá, mở khoá tài khoản và xem nhật ký (US-ADMIN-01, 02)
 
-## Ghi chú cho nhóm phát triển
+**Chuyến đi và lịch trình**
+- Tạo chuyến, xem danh sách và tổng quan chuyến (US-TRIP-01, 02, 03)
+- Lịch trình do AI gợi ý, xem trước rồi mới áp dụng (US-PLAN-01)
+- Tự thêm, sửa, xoá, đổi thứ tự hoạt động; nhắc khi trùng giờ (US-PLAN-02)
+- Bản đồ theo ngày và đề xuất thứ tự đi ngắn hơn (US-PLAN-03)
+- Mời bạn bằng link hoặc mã QR, xem thành viên (US-COLLAB-01, 02)
+- Giao việc, đặt hạn, thấy thay đổi của nhau ngay (US-COLLAB-03, 04)
 
-So với phần tài khoản ban đầu, cần thêm cấu hình dịch vụ lịch, Places và Maps, kiểm tra Rules và index cho phần cộng tác và tài chính. Đối chiếu [cấu hình phát hành](./deploy-checklist.md) theo từng môi trường. Chưa xác nhận có dữ liệu cũ cần chuyển đổi. Kiểm tra [lược đồ dữ liệu](../04-architecture/db-schema.md) trước khi áp dụng trên dự án đã có dữ liệu.
+**Ngân sách**
+- Đặt hạn mức theo bốn hạng mục, cảnh báo khi sắp vượt (US-BUDGET-01, 02)
+- Ghi khoản chi, chia cho đúng người cùng chịu (US-BUDGET-03)
+- Quyết toán và tạo mã VietQR (US-BUDGET-04, 05)
+
+Trang giới thiệu (US-TRIP-04) và gửi email đặt lại mật khẩu (US-AUTH-04) cũng đã có trên web, nhưng thuộc nhóm "Sau MVP" nên chưa được đối chiếu đầy đủ.
+
+## Sửa lỗi
+
+31 lỗi tìm thấy trước phát hành đã sửa xong; danh sách ở [Defect Log](./defect-log.md). Đáng chú ý:
+
+- Web không còn trắng trang khi mất mạng (DEF-01)
+- Đang nhập mà mất mạng thì phần vừa sửa của chuyến đi, khoản chi không bị bỏ âm thầm (DEF-04, DEF-16)
+- Cảnh báo trùng giờ tính đúng ngày và cả khoảng thời gian chồng nhau (DEF-09, DEF-10)
+- Các form báo lỗi bằng tiếng Việt ngay dưới ô nhập (DEF-05, DEF-17, DEF-18)
+- Thanh ngân sách đổi màu theo mức chi (DEF-21)
+
+## Known Issues
+
+Không còn lỗi nào đang mở. Các giới hạn cần biết:
+
+- Bản web hiện chưa có khoá Gemini, Places và Maps. Tạo lịch AI báo dịch vụ chưa sẵn sàng, bản đồ không hiện. Cách vượt: tự thêm hoạt động và xem danh sách địa điểm.
+- Màn tài khoản bị khoá chưa ghi kênh liên hệ hỗ trợ.
+- VietQR chưa được quét thử bằng ứng dụng ngân hàng. Kiểm tra kỹ tên và số tiền trước khi chuyển.
+- Quãng đường trên bản đồ tính theo đường thẳng.
+
+## Chưa có trong bản này
+
+- Link chia sẻ chuyến chỉ để xem
+- Lọc địa điểm theo loại hoặc chi phí
+
+## Cho nhóm phát triển
+
+- API cần đủ 7 biến môi trường, thiếu thì dừng khởi động; danh sách ở [software-architecture.md](../04-architecture/software-architecture.md) §7. Tính năng AI và bản đồ cần thêm `GEMINI_API_KEY`, `GEMINI_MODEL`, `PLACES_API_KEY` (project API) và `VITE_MAPS_BROWSER_KEY` (project web).
+- `firestore.rules` không tự deploy. Mỗi lần file đổi trên `main` phải đăng lại lên Firebase.
+- Bản đầu tiên, không có dữ liệu cũ cần chuyển.

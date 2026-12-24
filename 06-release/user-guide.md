@@ -1,105 +1,191 @@
-> **Liên kết ngữ cảnh:** [Ghi chú bản thử](./release-notes.md) · [Video](../07-showcase/demo.mp4) · [Ảnh](./screenshots/) · [Kịch bản nghiệm thu](./uat-plan.md)
+> **Liên kết ngữ cảnh:** [Release Notes](./release-notes.md) | [Kịch bản UAT](./uat-plan.md) | [Module Guide](../00-ai-harness/release-guide.md) | [Ảnh màn hình](./screenshots/) | [Glossary](../00-ai-harness/glossary.md)
 
-# Dùng TrekMate cho chuyến đi nhóm
+# Hướng dẫn sử dụng TrekMate v1.0.0
 
-**Từ viết tắt trong file:** OTP (mã xác minh dùng một lần), AI (trí tuệ nhân tạo), QR (mã quét), UAT (nghiệm thu với người dùng).
+**Từ viết tắt trong file:** AI (Artificial Intelligence, trí tuệ nhân tạo), OTP (One-Time Password, mã dùng một lần gửi qua email), QR (mã vuông quét bằng điện thoại), FAQ (câu hỏi thường gặp), UAT (nghiệm thu với người dùng).
 
-TrekMate giúp cả nhóm xem lịch và phân công việc theo từng chuyến. Bạn có thể lập lịch thủ công hoặc nhờ AI gợi ý. Cuối chuyến, cả nhóm có thể kiểm tra phần chi phí mỗi người cần chịu.
+## TrekMate là gì
 
-Ảnh dưới đây lấy từ ứng dụng chạy trên Cloud với dữ liệu minh họa, không dùng tài khoản thực. [Video 47 giây](../07-showcase/demo.mp4) đi từ tổng quan đến quyết toán. Hướng dẫn dành cho mã c0e7be7.
+TrekMate là trang web giúp nhóm bạn tự lên kế hoạch chuyến đi trong một chỗ. Cả nhóm cùng xem lịch trình, chia việc chuẩn bị và ghi chi tiêu. Cuối chuyến, TrekMate tính ai cần chuyển cho ai bao nhiêu.
 
-## 1. Bắt đầu và cập nhật thông tin · UAT-01, 11–13
+Mở [trekmate-web-chi.vercel.app](https://trekmate-web-chi.vercel.app) trên điện thoại hoặc máy tính. Ảnh dưới đây dùng dữ liệu minh hoạ.
 
-1. Ở trang giới thiệu, chọn **Bắt đầu ngay**. Điền tên, email có thể nhận thư, mật khẩu và xác nhận mật khẩu.
-2. Chọn **Đăng ký và nhận mã**. Nhập sáu số trong email, chọn **Xác thực**. Mã có hiệu lực 10 phút.
-3. Sau khi vào được danh sách chuyến, bạn có thể **Đăng xuất** rồi **Đăng nhập** lại bằng email và mật khẩu.
-4. Vào **Sở thích**, chọn nội dung bạn thích rồi **Lưu sở thích**. Đây cũng là nơi vào **Sửa hồ sơ** để cập nhật thông tin và **Lưu hồ sơ**.
+## Bắt đầu
 
-<img src="./screenshots/AUTH-02-mobile.png" width="260" alt="Biểu mẫu đăng ký trống trên điện thoại">
+Bạn cần một tài khoản để tạo hoặc tham gia chuyến đi (UAT-01).
 
-## 2. Tạo chuyến · UAT-02
+1. Ở trang giới thiệu, bấm **Bắt đầu ngay**.
+2. Điền tên, email và mật khẩu từ 8 ký tự, rồi bấm **Đăng ký**.
+3. Mở email, lấy mã 6 số và nhập vào ô mã.
+4. Bấm **Xác thực**.
+5. Chọn sở thích du lịch rồi bấm **Lưu sở thích**, hoặc bấm **Bỏ qua**.
 
-1. Ở danh sách chuyến, chọn **＋ Tạo chuyến**.
-2. Điền tên, nơi đến, ngày đi, ngày về và số người. Ví dụ nhóm hai người đi Huế từ 15 đến 18 tháng 5.
-3. Chọn **Tạo chuyến**. Kiểm tra **Tổng quan** để xác nhận ngày và vai trò. Lần sau mở lại từ danh sách chuyến của bạn.
+Lần sau, mở trang đăng nhập, nhập email và mật khẩu rồi bấm **Đăng nhập**.
 
-Lưu ý nhóm tối đa 20 người. Khai số người dự kiến vẫn cần gửi lời mời cho từng thành viên.
+<img src="./screenshots/AUTH-02-mobile.png" width="260" alt="Màn đăng ký với ô tên, email, mật khẩu và nút Đăng ký"> <img src="./screenshots/AUTH-03-mobile.png" width="260" alt="Màn nhập mã xác minh gồm 6 ô số và nút Xác thực">
 
-![Biểu mẫu tạo chuyến Khám phá Huế](./screenshots/USER-02-desktop.png)
+Lưu ý: mã có hiệu lực 10 phút và nhập sai tối đa 5 lần. Muốn nhận mã khác, chờ 60 giây rồi bấm **Gửi lại mã**.
 
-[Xem tổng quan trên máy tính](./screenshots/TRIP-01-desktop.png) · [Trên điện thoại](./screenshots/TRIP-01-mobile.png)
+## Tạo chuyến đi
 
-## 3. Lên lịch và xem tuyến · UAT-03 đến 05
+Người tạo chuyến là người tổ chức của chuyến đó (UAT-02).
 
-1. Người tổ chức mở **Lịch trình**. Để tự ghi lịch, chọn **＋ Thêm hoạt động**, nhập giờ và nội dung rồi **Lưu hoạt động**.
-2. Để lấy đề xuất, chọn **✦ Tạo lịch bằng AI**, kiểm tra sở thích, ngân sách và nhịp độ rồi chọn **Tạo gợi ý**.
-3. Đọc từng ngày trong bản xem trước. Nếu muốn dùng, chọn **Áp dụng**. Chỉ xác nhận thay lịch cũ sau khi kiểm tra.
-4. Chọn ngày cần xem. Ví dụ chọn **Xem bản đồ ngày 1** rồi **Đề xuất tuyến** để tham khảo thứ tự ghé thăm.
-5. Khi bản đồ không tải, chọn **Danh sách**. Kiểm tra địa điểm chưa xác minh và thời gian di chuyển thực tế bằng dịch vụ bản đồ trước khi đi.
+1. Ở danh sách chuyến, bấm **＋ Tạo chuyến**.
+2. Điền tên chuyến, điểm đến, ngày đi, ngày về và số người.
+3. Bấm **Tạo chuyến**.
 
-Lưu ý hạn mức mặc định năm lượt tạo lịch mỗi ngày có thể thay đổi theo cấu hình. Khoảng cách hiển thị là ước tính theo đường thẳng. Chi phí ước tính của hoạt động được tách riêng với khoản đã chi.
+<img src="./screenshots/USER-02-mobile.png" width="260" alt="Form tạo chuyến với tên, điểm đến, ngày đi, ngày về, số người"> <img src="./screenshots/TRIP-01-mobile.png" width="260" alt="Màn tổng quan chuyến với các tab và tóm tắt lịch trình, công việc, ngân sách">
 
-![Danh sách hoạt động được sắp theo ngày](./screenshots/TRIP-04-desktop.png)
+Lưu ý: số người từ 1 đến 20. Số này để tính ngân sách; bạn vẫn cần gửi link mời cho từng người.
 
-[Nhập tay](./screenshots/TRIP-05-desktop.png) · [Yêu cầu AI](./screenshots/TRIP-02-desktop.png) · [Tuyến trong ngày](./screenshots/TRIP-06-desktop.png)
+## Lên lịch trình
 
-## 4. Mời bạn cùng đi · UAT-06
+### Nhờ AI gợi ý
 
-1. Người tổ chức mở **Thành viên** rồi chọn **Tạo link mời**.
-2. Chia sẻ riêng liên kết hoặc mã QR với người cần mời. Kiểm tra thời hạn trước khi gửi.
-3. Người nhận mở liên kết, đăng nhập nếu cần, kiểm tra tên chuyến và bấm **Tham gia**.
-4. Mở lại **Thành viên** để kiểm tra vai trò. Nếu liên kết hết hạn, nhờ người tổ chức tạo lại.
+Dùng khi bạn muốn có sẵn khung lịch để chỉnh lại (UAT-03). Chỉ người tổ chức làm được.
 
-<img src="./screenshots/USER-03-mobile.png" width="260" alt="Màn xác nhận tham gia chuyến Huế trên điện thoại">
+1. Mở tab **Lịch trình**, bấm **✦ Tạo lịch bằng AI**.
+2. Chọn sở thích, ngân sách và nhịp độ.
+3. Bấm **Tạo gợi ý** và chờ kết quả.
+4. Xem từng ngày. Bấm **Áp dụng** nếu muốn dùng, hoặc **Sửa yêu cầu** để thử lại.
 
-[Vị trí tạo lời mời](./screenshots/TRIP-07-desktop.png)
+<img src="./screenshots/TRIP-02-mobile.png" width="260" alt="Form yêu cầu lịch AI với sở thích, ngân sách và nhịp độ"> <img src="./screenshots/TRIP-03-mobile.png" width="260" alt="Bản xem trước lịch AI theo ngày với nút Áp dụng">
 
-## 5. Giao và nhận việc · UAT-07
+Lưu ý: mỗi người có 5 lượt mỗi ngày, cho chuyến dài tối đa 7 ngày. Lịch chưa được lưu cho tới khi bạn bấm **Áp dụng**. Kiểm tra lại giờ mở cửa và giá trước khi đi.
 
-1. Trong **Công việc**, chọn **＋ Tạo việc**. Nhập “Thuê xe máy”, chọn Bình và đặt hạn trước ngày đi hai ngày.
-2. Chọn **Lưu công việc**. Người nhận kiểm tra tên mình và hạn hoàn thành.
-3. Khi bắt đầu, đổi **Cần làm** thành **Đang làm**. Khi xong, chọn **Hoàn thành**. Nhờ bạn cùng chuyến kiểm tra tiến độ trên máy của họ.
+### Tự thêm hoạt động
 
-Lưu ý khi mất mạng, kiểm tra lại trạng thái sau khi kết nối trở lại. Nếu còn nội dung trong biểu mẫu, chỉ gửi lại sau khi xác nhận việc chưa được tạo.
+Dùng khi bạn đã biết mình muốn đi đâu (UAT-04). Chỉ người tổ chức làm được.
 
-<img src="./screenshots/TRIP-09-mobile.png" width="260" alt="Bảng việc trên điện thoại sau khi thành viên báo xong">
+1. Mở tab **Lịch trình**, chọn ngày.
+2. Bấm **＋ Thêm hoạt động**.
+3. Điền tên, địa điểm, giờ và chi phí ước tính.
+4. Bấm **Lưu hoạt động**.
 
-[Biểu mẫu giao việc](./screenshots/TRIP-10-desktop.png) · [Bảng công việc trên máy tính](./screenshots/TRIP-09-desktop.png)
+<img src="./screenshots/TRIP-04-mobile.png" width="260" alt="Lịch trình một ngày, các hoạt động xếp theo giờ">
 
-## 6. Theo dõi quỹ chung · UAT-08 và 09
+### Xem bản đồ và thứ tự đi
 
-1. Người tổ chức vào **Ngân sách** → **Đặt hạn mức**. Nhập tổng quỹ và chia bốn hạng mục sao cho đủ 100%, chọn **Lưu hạn mức**.
-2. Khi có chi phí thực, vào **Khoản chi** → **Thêm khoản chi**. Ghi mô tả, số tiền, ngày, hạng mục, người trả và người cùng chịu.
-3. Chọn **Lưu khoản chi** rồi quay lại **Ngân sách**. Với hạn mức 1.000.000 đồng và một khoản đi chợ 120.000 đồng, quỹ còn 880.000 đồng.
+Dùng để biết các điểm trong ngày nằm ở đâu và đi theo thứ tự nào cho gần (UAT-05).
 
-![Tổng hợp hạn mức và số đã chi theo hạng mục](./screenshots/BUD-02-desktop.png)
+1. Trong tab **Lịch trình**, bấm **Xem bản đồ ngày 1** (số đổi theo ngày bạn đang chọn).
+2. Người tổ chức bấm **Đề xuất tuyến** để xem thứ tự ngắn hơn.
+3. Bấm **Áp dụng** nếu đồng ý, rồi kiểm tra lại giờ các hoạt động.
 
-[Đặt hạn mức](./screenshots/BUD-01-desktop.png) · [Nhập chi phí](./screenshots/BUD-04-desktop.png)
+<img src="./screenshots/TRIP-06-mobile.png" width="260" alt="Màn bản đồ một ngày kèm danh sách địa điểm">
 
-## 7. Chốt khoản cần hoàn · UAT-09 và 10
+Lưu ý: cần ít nhất 3 địa điểm đã xác minh. Quãng đường tính theo đường thẳng, không phải đường đi thực tế.
 
-1. Mở **Ngân sách** → **Quyết toán** → **Tính quyết toán**. Kiểm tra số đã trả và phần phải chịu.
-2. Nếu An trả 120.000 đồng cho hai người, mỗi người chịu 60.000 đồng. Bình cần hoàn An 60.000 đồng.
-3. Khi muốn nhận bằng QR, người nhận mở **Thông tin nhận tiền của tôi**, điền đúng thông tin rồi chọn **Lưu thông tin nhận tiền**. Người chuyển và người tổ chức có thể xem trong chuyến.
-4. Người chuyển chọn **Xem VietQR**. Nếu khoản chi đã thay đổi, tính lại trước khi mở mã mới.
+## Mời bạn cùng đi
 
-**Kiểm tra tên, số tài khoản và số tiền ở ứng dụng ngân hàng.** TrekMate không tự chuyển tiền. Khi dùng bản thử, dừng trước giao dịch.
+Người tổ chức gửi một link hoặc mã QR cho cả nhóm (UAT-06).
 
-![Quyết toán cho hai người trong chuyến demo](./screenshots/BUD-05-desktop.png)
+1. Mở tab **Thành viên**, bấm **Tạo link mời**.
+2. Bấm **Sao chép** rồi gửi link, hoặc cho bạn quét mã QR.
+3. Người được mời mở link, đăng nhập, kiểm tra tên chuyến và bấm **Tham gia**.
 
-## Vai trò và trợ giúp
+<img src="./screenshots/TRIP-07-mobile.png" width="260" alt="Tab Thành viên với link mời, mã QR và danh sách thành viên"> <img src="./screenshots/USER-03-mobile.png" width="260" alt="Màn lời mời hiện tên chuyến và nút Tham gia">
 
-Người tổ chức quản lý lịch, lời mời, hạn mức và các việc trong chuyến. Thành viên xem lịch, tạo việc, cập nhật việc trong quyền của mình và ghi chi phí. Quyền quản trị hệ thống được cấp riêng. Trong **Quản trị**, quản trị viên chỉ **Khoá** hoặc **Mở khoá** đúng tài khoản sau khi kiểm tra lý do, xác nhận và xem lại **Nhật ký quản trị**.
+Lưu ý: link có hiệu lực 7 ngày, chuyến có tối đa 20 thành viên. Gửi nhầm người thì bấm **Thu hồi**.
 
-Các câu hỏi dưới đây dựa trên hành vi hiện có của ứng dụng. Chưa có phản hồi UAT.
+## Chia việc
 
-| Tình huống | Cách xử lý |
+Mọi thành viên đều tạo được việc, và thấy thay đổi của nhau ngay khi đang mở trang (UAT-07).
+
+1. Mở tab **Công việc**, bấm **＋ Tạo việc**.
+2. Điền tên việc, chọn người phụ trách và hạn.
+3. Bấm **Lưu công việc**.
+4. Khi làm, đổi trạng thái từ **Cần làm** sang **Đang làm**, xong thì chọn **Hoàn thành**.
+
+<img src="./screenshots/TRIP-09-mobile.png" width="260" alt="Danh sách công việc với người phụ trách, hạn và trạng thái">
+
+Lưu ý: việc có nhãn "Chưa lưu" là do mất mạng. Có mạng lại thì kiểm tra và lưu lại.
+
+## Theo dõi ngân sách
+
+### Đặt hạn mức
+
+Người tổ chức đặt tổng tiền cho cả chuyến (UAT-08).
+
+1. Mở tab **Ngân sách**, bấm **Đặt hạn mức**.
+2. Nhập tổng tiền. TrekMate chia sẵn 30%, 30%, 25%, 15% cho bốn hạng mục; bạn sửa được, miễn tổng đủ 100%.
+3. Bấm **Lưu hạn mức**.
+
+<img src="./screenshots/BUD-01-mobile.png" width="260" alt="Form đặt tổng hạn mức và tỷ lệ bốn hạng mục"> <img src="./screenshots/BUD-02-mobile.png" width="260" alt="Ngân sách theo hạng mục với số đã chi và số còn lại">
+
+Lưu ý: hạng mục chuyển vàng khi đã chi từ 80% và chuyển đỏ khi quá 90%.
+
+### Ghi khoản chi
+
+Ghi ngay khi ai đó trả tiền cho nhóm (UAT-09). Mọi thành viên đều làm được.
+
+1. Trong tab **Ngân sách**, mở **Khoản chi** rồi bấm **Thêm khoản chi**.
+2. Điền số tiền, nội dung, ngày và hạng mục.
+3. Chọn người trả và những người cùng chịu.
+4. Bấm **Lưu khoản chi**.
+
+<img src="./screenshots/BUD-04-mobile.png" width="260" alt="Form thêm khoản chi với người trả và người cùng chịu">
+
+## Quyết toán
+
+TrekMate cộng các khoản chi và tính ai chuyển cho ai (UAT-09, UAT-10).
+
+1. Trong tab **Ngân sách**, mở **Quyết toán** rồi bấm **Tính quyết toán**.
+2. Người nhận tiền mở **Thông tin nhận tiền của tôi**, điền ngân hàng và bấm **Lưu thông tin nhận tiền**.
+3. Người chuyển bấm **Xem VietQR** và quét bằng ứng dụng ngân hàng.
+4. Kiểm tra tên người nhận và số tiền trong ứng dụng ngân hàng trước khi chuyển.
+
+<img src="./screenshots/BUD-05-mobile.png" width="260" alt="Kết quả quyết toán với các khoản cần chuyển"> <img src="./screenshots/BUD-06-mobile.png" width="260" alt="Mã VietQR với tên người nhận và số tiền">
+
+Lưu ý: TrekMate không chuyển tiền và không biết bạn đã chuyển hay chưa. Sửa khoản chi thì phải tính lại.
+
+## Sửa hồ sơ
+
+Đổi tên, số điện thoại hoặc ảnh đại diện mà cả nhóm nhìn thấy (UAT-11).
+
+1. Bấm **Sở thích** ở đầu trang, rồi bấm **Sửa hồ sơ**.
+2. Sửa thông tin hoặc chọn ảnh mới.
+3. Bấm **Lưu hồ sơ**.
+
+Lưu ý: ảnh JPG, PNG hoặc WebP, tối đa 2 MB. Email không đổi được.
+
+## Vai trò trong chuyến
+
+| Việc | Người tổ chức | Thành viên |
+|---|---|---|
+| Xem lịch trình, công việc, ngân sách, thành viên | Có | Có |
+| Tạo, sửa lịch trình; áp dụng lịch AI | Có | Không |
+| Tạo, thu hồi link mời | Có | Không |
+| Đặt hạn mức | Có | Không |
+| Tạo công việc | Có | Có |
+| Sửa công việc | Mọi việc | Việc mình tạo hoặc được giao |
+| Ghi khoản chi | Có | Có |
+| Sửa, xoá khoản chi | Mọi khoản | Khoản mình ghi |
+
+Quản trị viên hệ thống thấy thêm mục **Quản trị** để khoá, mở khoá tài khoản. Vai trò này không cho phép xem chuyến đi của người khác.
+
+## Câu hỏi thường gặp
+
+Chưa có câu hỏi từ người dùng; nhóm sẽ bổ sung sau UAT.
+
+| Câu hỏi | Trả lời |
 |---|---|
-| Không nhận mã hoặc mã hết hạn | Kiểm tra email và thư rác. Đợi hết đếm ngược, chọn **Gửi lại mã** rồi dùng mã mới nhất. |
-| Quên mật khẩu | Chọn **Quên mật khẩu?** trên trang đăng nhập. Kiểm tra hộp thư đã đăng ký. Thông báo chung bảo vệ thông tin tài khoản. |
-| Phiên hết hạn hoặc tài khoản bị khóa | Đăng nhập lại khi phiên hết hạn. Nếu bị khóa, liên hệ người quản trị của nhóm. |
-| Không vào được chuyến | Kiểm tra tài khoản và lời mời với người tổ chức. Một liên kết đến màn chuyến chưa cấp quyền tham gia. |
-| Không tạo được gợi ý | Kiểm tra kết nối và số lượt còn lại. Dùng lịch thủ công trong lúc chờ. |
-| Dữ liệu quyết toán cũ | Mở lại khoản chi mới nhất, tính lại quyết toán và bỏ mã cũ. |
+| Tôi không nhận được mã? | Xem thư mục thư rác. Sau 60 giây, bấm **Gửi lại mã** và dùng mã mới nhất. |
+| Tôi quên mật khẩu? | Ở trang đăng nhập, bấm **Quên mật khẩu?** và làm theo email. |
+| Tôi hết lượt tạo lịch AI? | Lượt mới có từ 0 giờ hôm sau. Trong lúc chờ, tự thêm hoạt động. |
+| Có link chỉ để xem, không cần tham gia? | Chưa có trong bản này. |
 
-Khi cần hỗ trợ, gửi cho người phụ trách bản thử tên màn, thời điểm và bước gặp lỗi. Che email, liên kết mời, số tài khoản, OTP và mật khẩu trước khi gửi ảnh.
+## Khi gặp lỗi
+
+| Bạn thấy | Làm gì |
+|---|---|
+| "Dịch vụ AI chưa sẵn sàng. Bạn có thể tự thêm hoạt động." | Tự thêm hoạt động, thử AI lại sau. Lần này không tính lượt. |
+| "Tạo lịch quá thời gian. Vui lòng thử lại." | Thử lại. Lần này có tính lượt. |
+| "Bản đồ tạm thời không khả dụng." | Xem danh sách địa điểm ngay bên dưới. |
+| Lời mời đã hết hạn hoặc đã bị thu hồi | Xin người tổ chức link mới. |
+| "Chuyến đi đã đủ 20 thành viên." | Báo người tổ chức; chuyến không nhận thêm được. |
+| "Hãy tính lại quyết toán." | Khoản chi đã đổi. Mở **Quyết toán** và bấm **Tính quyết toán**. |
+| "Mất kết nối mạng. Dữ liệu đang nhập vẫn được giữ lại." | Đừng đóng trang. Có mạng lại thì bấm lưu lần nữa. |
+| Tài khoản đã bị khoá | [TBD: kênh hỗ trợ, chờ PO chọn] |
+
+Khi báo lỗi cho nhóm, ghi tên màn hình, giờ gặp lỗi và việc bạn đang làm. Che email, link mời, số tài khoản và mã OTP trong ảnh chụp.

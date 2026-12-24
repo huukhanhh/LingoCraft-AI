@@ -33,7 +33,7 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-SETUP-01-07 | US-SETUP-01-AC01 | C | Trang chủ hiện "API hoạt động" khi `/health` ok | `apps/web/test/routes.test.tsx` | ✅ |
 | TC-SETUP-01-08 | US-SETUP-01-AC01 | C | Trang chủ báo "Không kết nối được API" khi mất kết nối | `apps/web/test/routes.test.tsx` | ✅ |
 | TC-SETUP-01-09 | US-SETUP-01-AC02 | T + CI | `scripts/check-bundle-secrets.mjs apps/web/dist` không thấy tên hoặc giá trị secret server | CI bước cuối | ✅ máy 15/12/2026 |
-| TC-SETUP-01-10 | US-SETUP-01-AC01 | T | Trên URL Vercel: trang chủ và `/api/v1/health` thành công | — | ⏳ chờ tạo project Vercel |
+| TC-SETUP-01-10 | US-SETUP-01-AC01 | T | Trên URL Vercel: trang chủ và `/api/v1/health` thành công | — | ✅ 24/12/2026, bản 884bfd8 |
 | TC-SETUP-01-11, -12 | US-SETUP-01-AC03 | I | Thiếu `SMTP_HOST` hoặc service account sai JSON → dừng khởi động, log máy chủ chỉ nêu tên biến | `apps/api/test/entry.test.ts` | ✅ |
 | TC-SETUP-01-13, -14 | US-SETUP-01-AC01 | U, I | Chỉ `src/index.ts` là ứng viên entry và có import trực tiếp từ `express`. Đủ biến production → app export mặc định trả 200 tại `/api/v1/health` | `apps/api/test/entry.test.ts` | ✅ |
 | TC-SETUP-01-15 | US-SETUP-01-AC01 | I | Mọi thư viện của API nạp được khi tắt `require()` module ESM, giống runtime của Vercel | `apps/api/test/entry.test.ts` | ✅ |
@@ -169,35 +169,4 @@ Cuối Sprint 1 và Sprint 2 thêm một dòng tổng: số TC, pass/fail, số 
 
 ## 4. Lỗi phát hiện
 
-| ID | TC | Mô tả | Mức độ | Trạng thái |
-|---|---|---|---|---|
-| DEF-01 | TC-SYS-01-03 | Mất mạng rồi mở trang chưa tải thì trắng cả web | High | Đã sửa (PR #17), Tester kiểm lại đạt |
-| DEF-02 | TC-SYS-01-05 | Banner mất mạng khuất khi đã cuộn xuống | Medium | Đã sửa (PR #17), Tester kiểm lại đạt |
-| DEF-03 | TC-TRIP-03-07 | Ngân sách tải lỗi nhưng Quyết toán báo chưa có khoản chi | Medium | Đã sửa (PR #17), Tester kiểm lại đạt |
-| DEF-04 | TC-TRIP-02-07 | Mất phản hồi khi tạo chuyến, phần sửa sau đó bị mất | Medium | Đã sửa (PR #17), Tester kiểm lại đạt |
-| DEF-05 | TC-TRIP-02-05, -06 | Số người sai chỉ báo bằng bong bóng trình duyệt, lỗi cũ không tự xoá | Medium | Đã sửa (PR #17), Tester kiểm lại đạt |
-| DEF-06 | TC-TRIP-02-09 | API trả lỗi tạo chuyến bằng tiếng Anh | Low | Đã sửa (PR #17), Tester kiểm lại đạt |
-| DEF-07 | TC-AUTH-05-04 | Mở thẳng AUTH-05 báo nhầm đã bị khoá | Low | Đã sửa (PR #16) |
-| DEF-08 | TC-TRIP-03-05 | Chuyến chưa có hoạt động vẫn ghi số ngày lịch trình | Low | Đã sửa (PR #17), Tester kiểm lại đạt |
-| DEF-09 | TC-PLAN-02-11 | Cảnh báo trùng giờ so với ngày đang xem, không phải ngày sẽ lưu | Medium | Đã sửa (PR #18), Tester kiểm lại đạt |
-| DEF-10 | TC-PLAN-02-10 | Trùng giờ bỏ qua khoảng thời gian chồng nhau | Medium | Đã sửa (PR #18), Tester kiểm lại đạt |
-| DEF-11 | TC-COLLAB-03-08 | Chỉ một việc giữ được nhãn "Chưa lưu" | Medium | Đã sửa (PR #18), Tester kiểm lại đạt |
-| DEF-12 | TC-PLAN-01-10 | Yêu cầu AI thứ hai nhận nhầm kết quả của yêu cầu đang chạy | Medium | Đã sửa (PR #18), Tester kiểm lại đạt |
-| DEF-13 | TC-COLLAB-03-08 | Hạn công việc hiện dạng yyyy-mm-dd | Low | Đã sửa (PR #18), Tester kiểm lại đạt |
-| DEF-14 | TC-COLLAB-01-09 | Lời mời đã thu hồi không có đường về | Low | Đã sửa (PR #18), Tester kiểm lại đạt |
-| DEF-15 | TC-COLLAB-01-10 | Chữ "Hết hạn" trên link mời dễ đọc nhầm | Low | Đã sửa (PR #18), Tester kiểm lại đạt |
-| DEF-16 | TC-BUDGET-03-05, -06 | Mất phản hồi khi thêm khoản chi, số tiền sửa sau đó bị bỏ | Medium | Đã sửa (PR #19), Tester kiểm lại đạt |
-| DEF-17 | TC-BUDGET-01-05, 03-07, 05-05, TC-AUTH-06-06 | Form ngân sách, hồ sơ chỉ báo lỗi bằng bong bóng tiếng Anh | Medium | Đã sửa (PR #19), Tester kiểm lại đạt |
-| DEF-18 | TC-AUTH-06-06 | Số điện thoại sai hiện nguyên biểu thức kiểm tra | Medium | Đã sửa (PR #19), Tester kiểm lại đạt |
-| DEF-19 | TC-PLAN-03-07 | Khoá Google Maps bị từ chối mà không có thông báo | Medium | Đã sửa (PR #19), Tester kiểm lại đạt |
-| DEF-20 | TC-PLAN-03-05 | Áp dụng tuyến làm giờ bị ngược mà không nhắc | Medium | Đã sửa (PR #19), Tester kiểm lại đạt |
-| DEF-21 | TC-BUDGET-02-06 | Thanh tiến độ xanh cả khi vượt hạn mức | Low | Đã sửa (PR #19), Tester kiểm lại đạt |
-| DEF-22 | Chromium | Ảnh đại diện không vuông bị méo | Low | Đã sửa (PR #19), Tester kiểm lại đạt |
-| DEF-23 | TC-BUDGET-05-06, -07 | VietQR ghi số tiền không định dạng, thiếu link quay về | Low | Đã sửa (PR #19), Tester kiểm lại đạt |
-| DEF-24 | TC-BUDGET-03-08, TC-SYS-01-06 | Ngày chi dạng yyyy-mm-dd; tab không sáng ở màn con | Low | Đã sửa (PR #19), Tester kiểm lại đạt |
-| DEF-25 | TC-BUDGET-01-05 | Màn hạn mức thiếu số tiền mỗi người và nút Huỷ | Low | Đã sửa (PR #19), Tester kiểm lại đạt |
-| DEF-26 | TC-PLAN-03-06 | Tuyến đã ngắn nhất vẫn cho Áp dụng | Low | Đã sửa (PR #19), Tester kiểm lại đạt |
-| DEF-27 | TC-ADMIN-02-04, TC-ADMIN-01/02 | Nhật ký chỉ có mã tài khoản; tìm tên phân biệt hoa thường | Low | Đã sửa (PR #19), Tester kiểm lại đạt |
-| DEF-28 | TC-PLAN-01-11, -12 | Lần gọi Places lỗi hoặc quá giờ không có log riêng (NFR-12) | Medium | Đã sửa, chờ Tester kiểm lại |
-
-T5 chuyển bảng này thành Defect Log (module GĐ5 `release-qa`).
+Bảng lỗi đã chuyển sang [Defect Log](../06-release/defect-log.md). Lỗi mới ghi ở đó, bắt đầu từ DEF-32.

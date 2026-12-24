@@ -1,107 +1,132 @@
-> **Liên kết ngữ cảnh:** [Ca và dữ liệu kiểm thử](../05-development/test-cases.md) · [Ma trận AC](../07-showcase/phieu-nhom.xlsx) · [Lỗi](./defect-log.md) · [Kế hoạch UAT](./uat-plan.md) · [Tiêu chí phát hành](../00-ai-harness/release-skill.md)
+> **Liên kết ngữ cảnh:** [Defect Log](./defect-log.md) | [Test Cases](../05-development/test-cases.md) | [PRD §6](../03-requirements/prd.md) | [Kế hoạch UAT](./uat-plan.md) | [Module QA](../00-ai-harness/release-qa.md) | [Glossary](../00-ai-harness/glossary.md)
 
-# Báo cáo thực thi kiểm thử TrekMate · 24/12/2026
+# Báo cáo kiểm thử TrekMate v1.0.0
 
-**Từ viết tắt trong file:** AC (tiêu chí chấp nhận), TC (ca kiểm thử), US (câu chuyện người dùng), NFR (yêu cầu phi chức năng), DoD (điều kiện hoàn tất). Xem [thuật ngữ](../00-ai-harness/glossary.md).
+**Từ viết tắt trong file:** AC (Acceptance Criteria), TC (Test Case), US (User Story), NFR (Non-functional Requirement), DEF (Defect), UAT (User Acceptance Testing), CI (Continuous Integration), CSAT (Customer Satisfaction Score), OTP (One-Time Password), PO (Product Owner). Nghĩa đầy đủ ở [glossary.md](../00-ai-harness/glossary.md).
 
-**Chưa đủ điều kiện phát hành.** Ứng viên v1.0.0, chưa gắn thẻ. 167/167 bài tự động đạt trong lần chạy tuần tự, còn thiếu kiểm thử bản triển khai, nghiệm thu với người dùng và xác nhận hoàn tất của nhóm. DEF-04 còn mở.
+## TL;DR
+
+- **Chưa đủ điều kiện phát hành v1.0.0.** Chưa chạy UAT, và bản trên web còn thiếu khoá Gemini, Places, Maps nên chưa kiểm được lịch AI và bản đồ thật.
+- Bản kiểm: commit [021b43c](https://github.com/huukhanhh/LingoCraft-AI/commit/021b43c), ngày 24/12/2026.
+- Test tự động: 187/187 đạt, thêm 30/30 trên Firebase Emulator.
+- 136/137 AC trong phạm vi đạt trên môi trường giả lập. AC còn lại chờ PO chọn kênh hỗ trợ.
+- 31 lỗi đã ghi nhận, đều đã sửa và kiểm lại.
 
 ## 1. Phạm vi
 
-[Trạng thái phát triển](../05-development/README.md) ghi 9 US ở Sprint 1, 8 ở Sprint 2. Đã xem thêm các phần tích hợp tại [PR #13](https://github.com/huukhanhh/LingoCraft-AI/pull/13) gồm tài khoản, quản trị, bản đồ, cộng tác, ngân sách và trang giới thiệu. Ma trận liệt kê đủ 29 US kể cả 2 US dự kiến sau MVP. Chỉ SETUP-02, AUTH-01, AUTH-02, AUTH-03 đang ghi Done trọn vẹn. Các US còn lại cần đối chiếu DoD và PO chốt phạm vi. Chưa kiểm thư thật, dịch vụ trả phí, thanh toán thực, tải đồng thời trên Vercel hoặc đủ mọi biến thể của 140 AC.
+- **Kiểm:** 27 story, 137 AC trong [bảng story](../05-development/README.md).
+- **Không đối chiếu:** US-AUTH-04 (quên mật khẩu) và US-TRIP-04 (trang giới thiệu), 3 AC. Hai story này xếp "Sau MVP" nhưng màn hình đã có trên web.
+- **Còn In review:** US-SETUP-03, US-PLAN-01, 02, 03 chờ khoá Gemini, Places, Maps; US-BUDGET-05 chờ quét QR bằng ứng dụng ngân hàng; US-ADMIN-01 chờ thử email thật.
 
-## 2. Môi trường và cách chạy
+## 2. Môi trường
 
-- Vai trò kiểm tra kỹ thuật theo quy trình Tester. Cloud Linux, Node 22, Chromium giả lập chiều rộng 360, 390, 1280 px, hai phiên độc lập. Web `http://127.0.0.1:5173` trong phiên kiểm thử, Firebase Auth và Firestore Emulator. SMTP, Gemini API, Places và Maps dùng dữ liệu thử hoặc trạng thái thiếu khóa.
-- Mã ứng dụng [c0e7be7](https://github.com/huukhanhh/LingoCraft-AI/tree/c0e7be7) có cùng cây mã `5468099e` với f118282 đã kiểm trước khi gộp. [Dev Setup](../05-development/dev-setup.md) và [cấu hình CI](../.github/workflows/ci.yml) mô tả môi trường. Preview và Production chưa có URL xác minh.
-- Chạy `npm run test --workspaces --if-present -- --maxWorkers=1` rồi `npm run test:emulator -w @trekmate/api` với hai Emulator đã sẵn sàng. Lần song song có ca quá thời gian. Lần tuần tự giữ nguyên ngưỡng. Không cộng lần chạy lại vào tổng.
+| Môi trường | Dùng để kiểm | Ghi chú |
+|---|---|---|
+| CI trên GitHub | Test tự động, quét secret trong bundle | Cả Firebase Emulator |
+| Máy kiểm thử, 24/12/2026 | Đối chiếu AC, đo giao diện | Chromium, 360, 390 và 1280 px; Firebase Emulator; AI, Places, Maps, email là bản giả |
+| Web thật [trekmate-web-chi.vercel.app](https://trekmate-web-chi.vercel.app), API [trekmate-eight.vercel.app](https://trekmate-eight.vercel.app/api/v1/health) | Đăng ký nhận OTP, đăng nhập, mở danh sách chuyến, health | Commit 884bfd8, Chrome; chưa đi lại đủ AC |
+
+Vai trò người kiểm: Tester. Các đợt đối chiếu AC chạy trên commit 97f1e39, 2a89575 và 1aa8ec0; phần sửa sau đó được kiểm lại theo từng lỗi, không đi lại toàn bộ AC trên commit 021b43c.
 
 ## 3. Kết quả tự động
 
-| Gói | Số bài | Đạt | Lỗi |
+| Phần | Số test | Đạt | Lỗi |
 |---|---:|---:|---:|
-| [Shared](../packages/shared/test/) | 14 | 14 | 0 |
-| [API](../apps/api/test/) | 79 | 79 | 0 |
-| [Web](../apps/web/test/) | 45 | 45 | 0 |
-| [Firebase Emulator](../apps/api/test/emulator/) | 29 | 29 | 0 |
-| **Tổng** | **167** | **167** | **0** |
+| `packages/shared` | 16 | 16 | 0 |
+| `apps/api` | 82 | 82 | 0 |
+| `apps/web` | 89 | 89 | 0 |
+| **Tổng** | **187** | **187** | **0** |
+| Firebase Emulator | 30 | 30 | 0 |
 
-Nguồn [nhật ký §3](../05-development/test-cases.md) và [CI trên main](https://github.com/huukhanhh/LingoCraft-AI/actions/runs/51515715932). Hai tác vụ CI đều thành công. Số bài lấy từ lần chạy trên Cloud.
+CI: [lần chạy trên 021b43c](https://github.com/huukhanhh/LingoCraft-AI/actions/runs/51615075938).
 
-## 4. Độ phủ tiêu chí
+## 4. Phủ AC
 
-| US | Số AC | AC có mã TC dẫn trực tiếp trong hồ sơ cũ | AC có ca kiểm tay đề xuất | AC đạt trên Preview |
-|---|---:|---:|---:|---:|
-| US-SETUP-01 | 3 | 3 | 3 | — |
-| US-SETUP-02 | 4 | 4 | 4 | — |
-| US-SETUP-03 | 3 | 0 | 3 | — |
-| US-AUTH-01 | 4 | 4 | 4 | — |
-| US-AUTH-02 | 4 | 4 | 4 | — |
-| US-AUTH-03 | 5 | 5 | 5 | — |
-| US-AUTH-04 | 2 | 2 | 2 | — |
-| US-AUTH-05 | 3 | 0 | 3 | — |
-| US-AUTH-06 | 5 | 5 | 5 | — |
-| US-AUTH-07 | 3 | 0 | 3 | — |
-| US-ADMIN-01 | 6 | 6 | 6 | — |
-| US-ADMIN-02 | 3 | 1 | 3 | — |
-| US-SYSTEM-01 | 4 | 4 | 4 | — |
-| US-TRIP-01 | 4 | 0 | 4 | — |
-| US-TRIP-02 | 5 | 0 | 5 | — |
-| US-TRIP-03 | 4 | 0 | 4 | — |
-| US-TRIP-04 | 1 | 0 | 1 | — |
-| US-PLAN-01 | 8 | 0 | 8 | — |
-| US-PLAN-02 | 8 | 0 | 8 | — |
-| US-PLAN-03 | 9 | 0 | 9 | — |
-| US-COLLAB-01 | 8 | 0 | 8 | — |
-| US-COLLAB-02 | 2 | 0 | 2 | — |
-| US-COLLAB-03 | 6 | 1 | 6 | — |
-| US-COLLAB-04 | 6 | 0 | 6 | — |
-| US-BUDGET-01 | 6 | 0 | 6 | — |
-| US-BUDGET-02 | 6 | 0 | 6 | — |
-| US-BUDGET-03 | 7 | 0 | 7 | — |
-| US-BUDGET-04 | 5 | 0 | 5 | — |
-| US-BUDGET-05 | 6 | 1 | 6 | — |
-| **Tổng** | **140** | **40** | **140** | **—** |
+"Đạt" nghĩa là Tester đi thử trên môi trường giả lập hoặc có test tự động, và lỗi tìm ra đã sửa xong. 12 AC là yêu cầu phía máy chủ, không đi thử bằng trình duyệt mà kiểm qua API, test tự động hoặc đọc code; cột cuối ghi rõ AC nào. Chưa phải kết quả nghiệm thu của người dùng.
 
-Đếm AC duy nhất được nêu rõ trong cột truy vết, kể cả dải mã trong cùng US. Tỷ lệ tham chiếu trực tiếp 40/140 = 28,6%. Ca chỉ ghi US có thể bao phủ nhiều AC khác. [Ma trận AC](../07-showcase/phieu-nhom.xlsx) giữ nguyên từng điều kiện, thao tác và kỳ vọng theo [nguồn](../03-requirements/user-stories/). Mã TC-R là kế hoạch kiểm lại. Chưa tính tỷ lệ AC đạt trên Preview vì chưa có phiên chạy. Khi kiểm, chỉ tính AC có đủ bằng chứng cho toàn bộ điều kiện trong phạm vi chốt.
+| US | Số AC | AC đạt | Giới hạn của lần kiểm |
+|---|---:|---:|---|
+| US-SETUP-01 | 3 | 3 | AC02, AC03 kiểm qua test tự động |
+| US-SETUP-02 | 4 | 4 | AC01, AC03 kiểm qua API |
+| US-SETUP-03 | 3 | 3 | AI, Places giả; cả 3 AC kiểm qua API. Chưa kiểm mốc 0 giờ Việt Nam của hạn mức |
+| US-AUTH-01 | 4 | 4 | — |
+| US-AUTH-02 | 4 | 4 | AC04 kiểm qua API |
+| US-AUTH-03 | 5 | 5 | — |
+| US-AUTH-05 | 3 | 2 | AC01 thiếu kênh liên hệ hỗ trợ, chờ PO chọn |
+| US-AUTH-06 | 5 | 5 | AC04 kiểm qua API |
+| US-AUTH-07 | 3 | 3 | — |
+| US-ADMIN-01 | 6 | 6 | AC01, AC04 mới thấy nhánh gửi email lỗi, chưa thấy email gửi thành công |
+| US-ADMIN-02 | 3 | 3 | — |
+| US-SYSTEM-01 | 4 | 4 | — |
+| US-TRIP-01 | 4 | 4 | — |
+| US-TRIP-02 | 5 | 5 | — |
+| US-TRIP-03 | 4 | 4 | — |
+| US-PLAN-01 | 8 | 8 | AI, Places giả |
+| US-PLAN-02 | 8 | 8 | Places giả |
+| US-PLAN-03 | 9 | 9 | Maps, Places giả |
+| US-COLLAB-01 | 8 | 8 | AC08 kiểm qua API |
+| US-COLLAB-02 | 2 | 2 | — |
+| US-COLLAB-03 | 6 | 6 | — |
+| US-COLLAB-04 | 6 | 6 | AC03 kiểm qua API |
+| US-BUDGET-01 | 6 | 6 | — |
+| US-BUDGET-02 | 6 | 6 | — |
+| US-BUDGET-03 | 7 | 7 | AC04 kiểm qua API |
+| US-BUDGET-04 | 5 | 5 | — |
+| US-BUDGET-05 | 6 | 6 | AC01: QR giải mã bằng thư viện, chưa quét bằng app ngân hàng |
+| **Tổng** | **137** | **136 (99,3%)** | |
 
-## 5. Thử theo hành trình
+## 5. Kiểm theo luồng
 
-Bảng theo [năm luồng thiết kế](../02-design-system/prototype-screens.md). Đạt trong bảng chỉ áp dụng cho bước đã thử trên Cloud. Bộ ảnh ghép từ các lượt thử với dữ liệu demo, không khẳng định mọi bước đã chạy trên cả hai kích thước.
+Luồng lấy từ [prototype-screens.md](../02-design-system/prototype-screens.md).
 
-| Luồng | Các bước và kết quả quan sát | Bằng chứng | Còn kiểm |
+| Luồng | Kết quả trên môi trường giả lập | Lỗi đã gặp | Còn kiểm trên web thật |
 |---|---|---|---|
-| FLOW-01 | Mật khẩu lặp sai bị chặn. OTP sai bị từ chối. OTP đúng mở tài khoản. Đăng nhập lại và lưu sở thích được. | [Đăng ký](./screenshots/AUTH-02-mobile.png), TC-AUTH-02/03/07 | Hộp thư thật, DEF-02 |
-| FLOW-02 | Ngày đảo bị chặn. Tạo chuyến Huế, lưu Đi bộ lúc 09:00, xem trước và thay lịch được. Thiếu Maps vẫn có danh sách. Tuyến mẫu giữ 6,3 km. | [Lịch](./screenshots/TRIP-04-desktop.png), [tuyến](./screenshots/TRIP-06-desktop.png) | Dữ liệu thật, DEF-03 và DEF-04 |
-| FLOW-03 | Thành viên vào đúng chuyến. Người ngoài bị từ chối. Giao Thuê xe máy, bên kia chuyển xong, cửa sổ đầu đổi sau 1,15 giây. Biểu mẫu giữ Đặt vé khi mất mạng. | [Việc trên điện thoại](./screenshots/TRIP-09-mobile.png), TC-COLLAB | Kiểm trên hai thiết bị độc lập qua Internet |
-| FLOW-04 | Đặt 1.000.000 đồng, An chi 120.000 đồng cho hai người. Còn 880.000 đồng, Bình hoàn An 60.000 đồng. Ca riêng tạo QR thử và chặn dữ liệu cũ. | [Quyết toán](./screenshots/BUD-05-desktop.png), TC-BUDGET-01…05 | Kiểm thông tin hiển thị với dữ liệu thử được phép, dừng trước giao dịch |
-| FLOW-05 | Khóa tài khoản thử, kiểm lý do, nhật ký, cảnh báo lỗi thư rồi mở khóa và đăng nhập lại được. | [Kiểm thử quản trị](../apps/web/test/admin.test.tsx), TC-RULES-07/08 | Phân quyền và thông báo trên bản triển khai |
+| FLOW-01 Đăng ký, xác minh, đăng nhập | Đạt | DEF-07 | Đã chạy với hộp thư thật |
+| FLOW-02 Tạo chuyến, lịch trình, bản đồ | Đạt với AI và bản đồ giả | DEF-04, 05, 09, 10, 12, 19, 20, 26 | Lịch AI, xác minh địa điểm, bản đồ (cần khoá) |
+| FLOW-03 Mời bạn, chia việc | Đạt với hai phiên | DEF-11, 13, 14, 15 | Hai thiết bị khác mạng |
+| FLOW-04 Ngân sách, quyết toán | Đạt | DEF-03, 16, 17, 21, 23, 24, 25 | Quét VietQR, dừng trước khi chuyển tiền |
+| FLOW-05 Khoá tài khoản | Đạt | DEF-27 | Email báo khoá qua SMTP thật |
 
-Hồi quy riêng DEF-01 và DEF-02 bằng bộ dựng Express trên Cloud cho đúng điểm khởi động, health 200 và đăng ký sai 400. Chưa xác nhận URL Vercel. [Video minh họa](../07-showcase/demo.mp4) chỉ quay các màn sau khi đăng nhập.
+## 6. NFR
 
-## 6. Yêu cầu phi chức năng
-
-Ngưỡng và cách đo từ [PRD §6](../03-requirements/prd.md). Trạng thái xét trên môi trường nghiệm thu, trừ lỗi thấy rõ khi đọc mã.
-
-| Mã | Nhóm | Ngưỡng | Cách đo | Quan sát và giới hạn | Kết luận |
-|---|---|---|---|---|---|
-| NFR-01 | Hiệu năng | 95% yêu cầu tạo lịch trình AI (chuyến ≤ 5 ngày) trả kết quả hoặc lỗi trong < 30 giây. Quá 30 giây thì dừng và báo lỗi | log thời gian xử lý phía server theo `AiPlanRequest` | Có ca mô phỏng quá giờ. Cần thời gian của từng yêu cầu thật và số mẫu. | Chưa đo |
-| NFR-02 | Độ sẵn sàng | Uptime ≥ 99,5% trong thời gian nghiệm thu | dịch vụ giám sát uptime gọi trang chủ và API mỗi 5 phút | Health trả 200 khi chạy cục bộ. Cần chuỗi kiểm tra web và API trên bản triển khai. | Chưa đo |
-| NFR-03 | Độ tin cậy AI | 100% marker trên bản đồ có toạ độ lấy từ Google Places/Geocoding, không lấy toạ độ do AI tự sinh | kiểm thử với bộ 10 chuyến mẫu: đếm marker không có nguồn Places | T1–T8 dùng dữ liệu mẫu. Thiếu bộ 10 chuyến dùng Places thật. | Chưa đo |
-| NFR-04 | Độ chính xác dự toán | Chênh lệch giữa tổng chi phí ước tính và tổng thực chi ≤ 10% trên chuyến thử nghiệm | so sánh trên các chuyến thử có ghi đủ chi phí | Còn thiếu các cặp dự toán trước chuyến và thực chi sau chuyến. | Chưa đo |
-| NFR-05 | Hài lòng | CSAT ≥ 85% trong đợt thử nghiệm | khảo sát sau phiên dùng thử | Chưa có phiếu hợp lệ. Xem [UAT](../06-release/uat-result.md). | Chưa đo |
-| NFR-06 | Chi phí | Tổng chi API và hạ tầng ≤ 1.800.000 VNĐ. Mỗi người tối đa 5 lần tạo lịch AI mỗi ngày (A-14). Dùng lại kết quả khi đầu vào trùng | log lượt gọi AI/Maps theo ngày, cảnh báo khi đạt 80% ngân sách | Có test giới hạn và cache với hạn mức thử một lượt. Chưa có hóa đơn. | Chưa đo |
-| NFR-07 | Bảo mật | Khoá Gemini, Google Maps phía server và mọi secret chỉ nằm ở server Node/Express. Mọi API dữ liệu chuyến kiểm tra phiên và tư cách thành viên | rà mã client và bundle; test API với tài khoản không thuộc chuyến (AS-05) | Bộ dựng Cloud kiểm tra tên biến, không so giá trị khóa thật. 34 tuyến riêng trả 401, người ngoài chuyến nhận 403. Cần lặp trên Production. | Chưa đo |
-| NFR-08 | Bảo mật | Vai trò Admin và trạng thái khoá kiểm tra phía server. Tài khoản bị khoá bị từ chối ở mọi API ngay sau khi khoá | test API với phiên cũ của tài khoản vừa khoá | Emulator từ chối tài khoản bị khóa, kể cả đọc bằng claim cũ. Cần xác nhận môi trường đích. | Chưa đo |
-| NFR-09 | Đồng bộ | Thay đổi task hiển thị cho thành viên khác đang mở chuyến trong ≤ 5 giây | test hai trình duyệt | Ba mẫu nội bộ 0,69 / 1,52 / 1,15 giây đều trong ngưỡng. Chưa có số trên Preview. | Chưa đo |
-| NFR-10 | Tương thích | Mọi màn `P0` dùng được ở chiều rộng 360px và zoom 200% trên Chrome, Edge, Safari bản mới nhất | test UI-21 | Đã xem một số màn Chromium 360, 390 và 1280 px. Còn thiếu ma trận P0, Edge, Safari và zoom 200%. | Chưa đo |
-| NFR-11 | Truy cập | Tương phản chữ đạt WCAG AA. Mọi dialog dùng được bằng bàn phím. Biểu đồ có bảng số tương đương | test UI-22, công cụ kiểm tra tương phản | Chưa kiểm đủ tương phản, bàn phím và nội dung thay thế trên mọi màn. | Chưa đo |
-| NFR-12 | Quan sát | Ghi log mỗi lần gọi AI, Maps (thời gian, kết quả, lỗi) và mỗi thao tác Admin. Log không chứa mật khẩu, OTP, token | rà log mẫu | [DEF-04](../06-release/defect-log.md) thiếu log riêng của từng lần gọi Places. | Không đạt |
+| Mã | Ngưỡng | Giá trị đo | Cách đo | Đạt? |
+|---|---|---|---|---|
+| NFR-01 | 95% yêu cầu lịch AI trả kết quả hoặc lỗi trong 30 giây | [TBD: đo ở web thật sau khi có khoá Gemini]. Với AI giả bị treo, API báo quá giờ sau khoảng 20 giây | Log `ai-plan` | Chưa đo |
+| NFR-02 | Uptime ≥ 99,5% | [TBD: đo ở dịch vụ giám sát, chưa cài] | Gọi trang chủ và API mỗi 5 phút | Chưa đo |
+| NFR-03 | 100% marker có toạ độ từ Places | Với Places giả: địa điểm không khớp không có toạ độ, không lên bản đồ. [TBD: 10 chuyến mẫu với Places thật] | TC-PLAN-01 T1 | Chưa đo |
+| NFR-04 | Chênh lệch dự toán và thực chi ≤ 10% | [TBD: đo ở chuyến thử có ghi đủ chi phí] | So sánh theo chuyến | Chưa đo |
+| NFR-05 | CSAT ≥ 85% | [TBD: đo ở UAT] | [Phiếu cuối buổi](./uat-plan.md) | Chưa đo |
+| NFR-06 | ≤ 1.800.000 VNĐ; 5 lượt AI mỗi người mỗi ngày | Hạn mức lượt và dùng lại kết quả trong 24 giờ đạt trên Emulator. Chi phí [TBD: đo ở hoá đơn Google Cloud] | Test Emulator | Một phần |
+| NFR-07 | Secret chỉ ở server; API kiểm tra tư cách thành viên | CI không thấy secret trong bundle; người ngoài chuyến nhận 403. [TBD: lặp lại trên web thật] | CI, test Emulator | Đạt trên CI |
+| NFR-08 | Tài khoản bị khoá bị từ chối ngay ở mọi API | Token cũ nhận 403. [TBD: lặp lại trên web thật] | Test Emulator | Đạt trên Emulator |
+| NFR-09 | Đồng bộ công việc ≤ 5 giây | 44–101 ms trên Emulator. [TBD: đo ở Firebase thật] | Hai trình duyệt | Đạt trên Emulator |
+| NFR-10 | Dùng được ở 360 px, zoom 200%, trên Chrome, Edge, Safari | 21 màn không tràn ngang ở 360 px, 640 px (tương đương zoom 200% trên màn 1280 px) và 1280 px. [TBD: Edge, Safari] | Playwright, Chromium | Một phần |
+| NFR-11 | Tương phản WCAG AA; dialog dùng được bằng bàn phím | axe-core không báo vi phạm A, AA nào trên 21 màn. [TBD: đi dialog bằng bàn phím] | axe-core 4.14.1 | Một phần |
+| NFR-12 | Log mỗi lần gọi AI, Maps và thao tác Admin; không có dữ liệu nhạy cảm | Có log cho lịch AI, từng lần gọi Places, thao tác Admin; Tester đã rà log của API chạy thử với AI và Places giả; test xác nhận không có mật khẩu, OTP. [TBD: rà log thật] | Test, rà mã | Đạt trên Emulator |
 
 ## 7. Lỗi
 
-[Nhật ký lỗi](./defect-log.md) gồm 1 Critical đã sửa chờ kiểm lại trên URL, 1 High đã xác minh trong bộ dựng, 2 Medium gồm 1 đã xác minh và 1 đang mở, 0 Low. Chưa có đợt tìm lỗi của người dùng.
+| Mức độ | Đã ghi nhận | Đã sửa và kiểm lại | Còn mở |
+|---|---:|---:|---:|
+| Critical | 1 | 1 | 0 |
+| High | 2 | 2 | 0 |
+| Medium | 15 | 15 | 0 |
+| Low | 13 | 13 | 0 |
+| **Tổng** | **31** | **31** | **0** |
 
-## 8. Đề xuất
+Chi tiết: [Defect Log](./defect-log.md).
 
-Kiểm lại DEF-01 trên Preview đã tách dữ liệu, kiểm từng AC và NFR, xử lý DEF-04 hoặc công bố giới hạn được PO chấp nhận. Chạy UAT sau khi bản thử ổn định. Theo [checklist triển khai](./deploy-checklist.md), chỉ kết thúc phát hành khi kiểm xong quyền và khóa bí mật trên Production.
+## 8. Kết luận và đề xuất
+
+Đối chiếu [tiêu chí phát hành](../00-ai-harness/release-skill.md) §5: không còn lỗi Critical hay High, CI xanh. Còn thiếu:
+
+1. Tech Lead đặt khoá Gemini, Places, Maps trên Vercel; Tester kiểm lại US-SETUP-03, US-PLAN-01, 02, 03.
+2. Tester quét thử VietQR và nhận thử email khoá tài khoản.
+3. PO chọn kênh hỗ trợ cho màn tài khoản bị khoá.
+4. Nhóm chạy [UAT](./uat-plan.md), PO ghi quyết định vào [uat-result.md](./uat-result.md).
+5. Tester kiểm NFR-07 và NFR-08 trên web thật.
+
+## Báo lại cho giai đoạn trước
+
+- `05-development/deploy-vercel.md`: mất tiêu đề mục "1. Firebase"; §6 còn ghi cách cài monorepo "chưa chạy trên Vercel thật" trong khi web và API đã chạy.
+- `05-development/README.md`: ghi "chưa tính … deploy thật" trong khi US-SETUP-01 đã `Done` với URL thật.
