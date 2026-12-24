@@ -45,7 +45,7 @@ Dùng cùng loại chuyến và số người khi so sánh. Phân biệt thời 
 
 ## 3. Giá trị cho nhóm và học phần
 
-Kế hoạch [Sprint 1 và 2](../05-development/README.md) lần lượt là 24 và 34 điểm. Điểm hoàn thành chờ Sprint Review. DEC-03 ưu tiên luồng cốt lõi, phần bản đồ và tài chính được bổ sung trong bản tích hợp. [Báo cáo](../06-release/test-report.md) ghi 204 bài tự động đạt; 68/140 AC có mã ca dẫn trực tiếp trong bảng ca kiểm thử và 140 ca kiểm tay được lập kế hoạch. [Nhật ký](../06-release/defect-log.md) có 1 Critical, 4 High, 16 Medium và 14 Low. [Bộ kỹ năng §4](./ai-skills-kit.md) nêu các sai sót đã phát hiện trong quá trình làm với AI.
+Kế hoạch [Sprint 1 và 2](../05-development/README.md) lần lượt là 24 và 34 điểm. Điểm hoàn thành chờ Sprint Review. DEC-03 ưu tiên luồng cốt lõi, phần bản đồ và tài chính được bổ sung trong bản tích hợp. [Báo cáo](../06-release/test-report.md) ghi 209 bài tự động đạt; 68/140 AC có mã ca dẫn trực tiếp trong bảng ca kiểm thử và 140 ca kiểm tay được lập kế hoạch. [Nhật ký](../06-release/defect-log.md) có 1 Critical, 4 High, 16 Medium và 14 Low. [Bộ kỹ năng §4](./ai-skills-kit.md) nêu các sai sót đã phát hiện trong quá trình làm với AI.
 
 ## 4. Quyết định tiếp theo
 
