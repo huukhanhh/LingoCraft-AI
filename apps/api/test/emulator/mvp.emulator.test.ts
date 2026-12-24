@@ -377,6 +377,39 @@ it('TC-PLAN-01-10 (DEF-12): yêu cầu AI khác đầu vào khi đang chạy →
   expect((await generate('C').expect(429)).body.error.code).toBe('ai-limit-reached');
 });
 
+it('TC-SETUP-03-03: đổi model hoặc prompt thì không dùng lại lịch cũ trong 24 giờ', async () => {
+  const owner = await active();
+  const send = vi.fn<typeof fetch>(async () => reply(valid));
+  const app = (model: string) =>
+    createApp({
+      env: { ...env, GEMINI_MODEL: model, GEMINI_API_KEY: 'test', PLACES_API_KEY: undefined },
+      deps: { ...createFirebaseDeps(env), fetch: send },
+    });
+  const { id } = (
+    await request(app('a'))
+      .post(base + '/trips')
+      .set(owner.auth)
+      .send(trip)
+      .expect(201)
+  ).body;
+  const generate = async (model: string) =>
+    (
+      await request(app(model))
+        .post(base + '/trips/' + id + '/ai-plans')
+        .set(owner.auth)
+        .send({ interests: [], pace: 'thu_tha' })
+        .expect(200)
+    ).body.requestId as string;
+  const first = await generate('a');
+  expect(await generate('a')).toBe(first);
+  expect(send).toHaveBeenCalledTimes(1);
+  const second = await generate('b');
+  expect(second).not.toBe(first);
+  await db.collection('aiRequests').doc(second).update({ promptVersion: 'p0' });
+  expect(await generate('b')).not.toBe(second);
+  expect(send).toHaveBeenCalledTimes(3);
+});
+
 it('TC-SETUP-03-02: lỗi dịch vụ hoàn lượt, đầu ra sai trừ lượt, log không chứa ghi chú', async () => {
   const owner = await active();
   const log = vi.fn();

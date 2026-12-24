@@ -96,6 +96,9 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
           (old) =>
             old.inputHash === inputHash &&
             old.preview &&
+            // Đổi prompt hoặc model thì lịch cũ không còn đại diện cho kết quả sẽ nhận được.
+            old.promptVersion === promptVersion &&
+            old.model === model &&
             start - (old.cacheOriginAt ?? old.createdAt).toMillis() < 86400000,
         );
         const preview = matches.find((old) => old.status === 'succeeded');
