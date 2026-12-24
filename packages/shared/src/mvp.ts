@@ -141,12 +141,12 @@ export const profileSchema = z.object({
   phone: z
     .string()
     .trim()
-    .regex(/^[+0-9 ()-]{0,22}$/)
+    .regex(/^[+0-9 ()-]{0,22}$/, 'Số điện thoại chỉ gồm chữ số, dấu + và tối đa 22 ký tự.')
     .optional(),
   avatarUrl: z
     .string()
-    .max(80000)
-    .regex(/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/=]+$/)
+    .max(80000, 'Ảnh quá lớn.')
+    .regex(/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/=]+$/, 'Ảnh không hợp lệ.')
     .optional(),
 });
 export const reasonSchema = z.object({ reason: text(500).min(10, 'Cần ít nhất 10 ký tự.') });
@@ -155,6 +155,9 @@ export type Audit = {
   id: string;
   actorUid: string;
   targetUid: string;
+  /** "Tên (email)" lúc đọc nhật ký; thiếu khi tài khoản không còn. */
+  actor?: string;
+  target?: string;
   action: 'lock' | 'unlock';
   reason: string;
   result: 'ok' | 'email-failed';

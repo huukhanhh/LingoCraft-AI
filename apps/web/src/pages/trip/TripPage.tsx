@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { Link, NavLink, Outlet, useParams, useOutletContext, useNavigate } from 'react-router';
+import { Link, Outlet, useLocation, useParams, useOutletContext, useNavigate } from 'react-router';
 import { collection, doc, onSnapshot } from 'firebase/firestore';
 import { QRCodeSVG } from 'qrcode.react';
 import { dayCount, type TripView } from '@trekmate/shared';
@@ -16,12 +16,21 @@ export function TripPage() {
   const { tripId = '' } = useParams();
   return <WorkspacePage key={tripId} id={tripId} />;
 }
+const parents: Record<string, string> = {
+  ai: 'itinerary',
+  map: 'itinerary',
+  expenses: 'budget',
+  settlement: 'budget',
+};
 function WorkspacePage({ id }: { id: string }) {
   const { profile } = useSession();
   const [trip, set] = useState<TripView>();
   const [error, fail] = useState<ApiError>();
   const [message, announce] = useState('');
   const path = '/trips/' + encodeURIComponent(id);
+  // /app/trips/:tripId/<màn>: tab sáng ở cả các màn con
+  const screen = useLocation().pathname.split('/')[4] ?? '';
+  const tab = parents[screen] ?? screen;
   const version = useRef(0);
   const refresh = useCallback(async () => {
     const ticket = ++version.current;
@@ -134,10 +143,15 @@ function WorkspacePage({ id }: { id: string }) {
           ['tasks', 'Công việc'],
           ['members', 'Thành viên'],
           ['budget', 'Ngân sách'],
-        ].map(([to, label]) => (
-          <NavLink end to={to ?? ''} key={to}>
+        ].map(([to = '', label]) => (
+          <Link
+            to={to}
+            key={to}
+            className={tab === to ? 'active' : ''}
+            aria-current={tab === to ? 'page' : undefined}
+          >
             {label}
-          </NavLink>
+          </Link>
         ))}
       </nav>
       <Notice error={error} retry={refresh} />

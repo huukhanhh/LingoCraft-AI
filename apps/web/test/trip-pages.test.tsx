@@ -1,14 +1,20 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router';
 import { expect, it, vi } from 'vitest';
-import type { TripView } from '@trekmate/shared';
-import { QRPage, SettlementPage } from '../src/pages/trip/BudgetPage';
+import { BudgetPage, ExpensesPage, QRPage, SettlementPage } from '../src/pages/trip/BudgetPage';
+import { defaultRatios, type Expense, type Item, type TripView } from '@trekmate/shared';
+import { MapPage } from '../src/pages/trip/MapPage';
 import { ItineraryPage } from '../src/pages/trip/ItineraryPage';
 import { TasksPage } from '../src/pages/trip/TasksPage';
-import { MembersPage, OverviewPage } from '../src/pages/trip/TripPage';
+import { MembersPage, OverviewPage, TripPage } from '../src/pages/trip/TripPage';
 import { InvitePage } from '../src/pages/user/TripsPage';
 
 vi.mock('../src/lib/firestore', () => ({ db: {} }));
+vi.mock('firebase/firestore', () => ({
+  collection: vi.fn(),
+  doc: vi.fn(),
+  onSnapshot: () => () => {},
+}));
 vi.mock('../src/app/session', async (original) => ({
   ...(await original<typeof import('../src/app/session')>()),
   useSession: () => ({ profile: { uid: 'u1' }, reload: async () => {} }),
@@ -155,4 +161,217 @@ it('TC-COLLAB-01-10 (AC01, DEF-15): link mời ghi rõ còn hiệu lực đến 
     inviteLinks: [{ code: 'abc', expiresAt: new Date(2027, 11, 31, 14, 54).toISOString() }],
   });
   expect(screen.getByText('Hiệu lực đến 14:54, 31/12/2027')).toBeVisible();
+});
+
+const summary = { total: 0, spent: 0, ratios: defaultRatios, expenses: [] };
+const members = [{ uid: 'u1', role: 'organizer' as const, displayName: 'An' }];
+const type = (label: string | RegExp, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+const header = (send: { mock: { calls: Parameters<typeof fetch>[] } }, i: number) =>
+  new Headers(send.mock.calls[i]?.[1]?.headers).get('Idempotency-Key');
+
+it('TC-BUDGET-03-05 (AC01, AC07, DEF-16): mất phản hồi, sửa số tiền rồi lưu lại → lưu số mới, một khoản', async () => {
+  const send = vi
+    .spyOn(globalThis, 'fetch')
+    .mockClear()
+    .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    .mockResolvedValueOnce(Response.json({ id: 'e1' }, { status: 201 }))
+    .mockResolvedValueOnce(Response.json({ id: 'e1' }));
+  renderTrip(<ExpensesPage />, { members, budget: summary });
+  press('Thêm khoản chi');
+  type('Nội dung', 'Ăn tối');
+  type('Số tiền (₫)', '1200000');
+  press('Lưu khoản chi');
+  await screen.findByRole('alert');
+  type('Số tiền (₫)', '1300000');
+  press('Lưu khoản chi');
+  await waitFor(() => expect(screen.queryByLabelText('Nội dung')).toBeNull());
+  expect(header(send, 0)).toBe(header(send, 1));
+  expect(send).toHaveBeenCalledTimes(3);
+  expect(send.mock.calls[2]?.[0]).toBe('/api/v1/trips/t1/expenses/e1');
+  expect(send.mock.calls[2]?.[1]?.method).toBe('PATCH');
+  expect(JSON.parse(String(send.mock.calls[2]?.[1]?.body))).toMatchObject({ amount: 1300000 });
+});
+it('TC-BUDGET-03-06 (AC07, DEF-16): mất phản hồi rồi huỷ → tải lại, khoản thêm sau dùng khoá khác', async () => {
+  const send = vi
+    .spyOn(globalThis, 'fetch')
+    .mockClear()
+    .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    .mockResolvedValueOnce(Response.json({ id: 'e2' }, { status: 201 }));
+  const refresh = renderTrip(<ExpensesPage />, { members, budget: summary });
+  const save = (name: string) => {
+    press('Thêm khoản chi');
+    type('Nội dung', name);
+    type('Số tiền (₫)', '50000');
+    press('Lưu khoản chi');
+  };
+  save('Vé xe');
+  await screen.findByRole('alert');
+  press('Huỷ');
+  expect(refresh).toHaveBeenCalledOnce();
+  save('Nước');
+  await waitFor(() => expect(screen.queryByLabelText('Nội dung')).toBeNull());
+  expect(send).toHaveBeenCalledTimes(2);
+  expect(header(send, 0)).not.toBe(header(send, 1));
+});
+it('TC-BUDGET-03-07 (AC02, AC05, DEF-17): khoản chi sai → báo tiếng Việt tại trường, không gọi API', async () => {
+  const send = vi.spyOn(globalThis, 'fetch').mockClear();
+  renderTrip(<ExpensesPage />, { members, budget: summary });
+  press('Thêm khoản chi');
+  fireEvent.click(screen.getByLabelText('An'));
+  press('Lưu khoản chi');
+  expect(await screen.findByText('Không được bỏ trống.')).toBeVisible();
+  expect(screen.getByText('Số tiền phải lớn hơn 0.')).toBeVisible();
+  expect(screen.getByText('Chọn ít nhất một thành viên.')).toBeVisible();
+  type(/^Số tiền/, '1.5');
+  expect(screen.queryByText('Số tiền phải lớn hơn 0.')).toBeNull();
+  press('Lưu khoản chi');
+  expect(await screen.findByText('Số tiền phải là số nguyên.')).toBeVisible();
+  expect(send).not.toHaveBeenCalled();
+});
+it('TC-BUDGET-01-05 (AC04, DEF-17, DEF-25): hạn mức 0 báo tại trường; nhập số thì hiện mỗi người', async () => {
+  const send = vi.spyOn(globalThis, 'fetch').mockClear();
+  renderTrip(<BudgetPage setup />, { budget: summary });
+  press('Lưu hạn mức');
+  expect(await screen.findByText('Số tiền phải lớn hơn 0.')).toBeVisible();
+  type(/Tổng ngân sách/, '14000000');
+  expect(screen.getByText(/3\.500\.000 ₫\/người/)).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Huỷ' })).toBeVisible();
+  expect(send).not.toHaveBeenCalled();
+});
+it('TC-BUDGET-05-05 (DEF-17): thông tin nhận tiền sai → báo tại trường, không gọi API', async () => {
+  const send = vi.spyOn(globalThis, 'fetch').mockClear();
+  renderTrip(<SettlementPage />, { budget: summary });
+  type('Số tài khoản', '12a');
+  fireEvent.click(screen.getByText('Lưu thông tin nhận tiền'));
+  expect(await screen.findByText('Số tài khoản gồm 4–19 chữ số.')).toBeInTheDocument();
+  expect(screen.getByText('Chọn ngân hàng.')).toBeInTheDocument();
+  expect(screen.getByText('Tên chủ tài khoản cần ít nhất 2 ký tự.')).toBeInTheDocument();
+  expect(send).not.toHaveBeenCalled();
+});
+it('TC-BUDGET-02-06 (AC03…05, DEF-21): màu thanh tiến độ theo mức đã chi', () => {
+  const spend = (category: Expense['category'], amount: number): Expense => ({
+    id: category,
+    category,
+    amount,
+    description: 'Chi',
+    date: '2028-04-01',
+    payerId: 'u1',
+    sharerIds: ['u1'],
+    createdBy: 'u1',
+  });
+  renderTrip(<BudgetPage />, {
+    budget: {
+      ...summary,
+      total: 1000000,
+      expenses: [spend('transport', 100000), spend('lodging', 255000), spend('food', 300000)],
+    },
+  });
+  expect(screen.getByLabelText('Di chuyển')).toHaveClass('text-success');
+  expect(screen.getByLabelText('Lưu trú')).toHaveClass('text-warning');
+  expect(screen.getByLabelText('Ăn uống')).toHaveClass('text-error');
+});
+it('TC-BUDGET-03-08 (DEF-24): ngày chi dạng dd/mm/yyyy', () => {
+  renderTrip(<ExpensesPage />, {
+    members,
+    budget: {
+      ...summary,
+      expenses: [
+        {
+          id: 'e1',
+          category: 'food',
+          amount: 5000,
+          description: 'Nước',
+          date: '2028-04-02',
+          payerId: 'u1',
+          sharerIds: ['u1'],
+          createdBy: 'u1',
+        },
+      ],
+    },
+  });
+  expect(screen.getByText(/02\/04\/2028/)).toBeVisible();
+});
+it('TC-BUDGET-05-06 (AC03, DEF-23): quyết toán cũ vẫn có đường quay về', () => {
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ payee: null, amount: 0 }));
+  renderTrip(<QRPage />, { budget: summary });
+  expect(screen.getByText('Cần tính lại quyết toán.')).toBeVisible();
+  expect(screen.getByRole('link', { name: '← Quyết toán' })).toBeVisible();
+});
+it('TC-BUDGET-05-07 (AC01, AC04, DEF-23): số tiền có dấu chấm và ₫, nút sao chép chép số trơn', async () => {
+  const computedAt = '2028-04-03T00:00:00.000Z';
+  const payee = { bankBin: '970416', accountNo: '0000000000', accountName: 'DEMO TEST' };
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ payee, amount: 400000 }));
+  const writeText = vi.fn(async () => {});
+  vi.stubGlobal('navigator', { ...navigator, onLine: true, clipboard: { writeText } });
+  window.history.replaceState(null, '', '/?version=' + encodeURIComponent(computedAt));
+  renderTrip(<QRPage />, {
+    budget: {
+      ...summary,
+      settlement: { balances: [], transfers: [], status: 'valid', computedAt },
+    },
+  });
+  const amount = await screen.findByText(/400\.000 ₫/);
+  fireEvent.click(amount.parentElement!.querySelector('button')!);
+  await waitFor(() => expect(writeText).toHaveBeenCalledWith('400000'));
+  vi.unstubAllGlobals();
+  window.history.replaceState(null, '', '/');
+});
+it.each([
+  ['budget/setup', 'Ngân sách'],
+  ['expenses', 'Ngân sách'],
+  ['settlement/0/qr', 'Ngân sách'],
+  ['map', 'Lịch trình'],
+  ['', 'Tổng quan'],
+])('TC-SYS-01-06 (DEF-24): màn "%s" → tab %s sáng', async (screenPath, tab) => {
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(trip));
+  render(
+    <MemoryRouter initialEntries={['/app/trips/t1/' + screenPath]}>
+      <Routes>
+        <Route path="/app/trips/:tripId" element={<TripPage />}>
+          <Route path="*" element={null} />
+          <Route index element={null} />
+        </Route>
+      </Routes>
+    </MemoryRouter>,
+  );
+  expect(await screen.findByRole('link', { current: 'page' })).toHaveTextContent(tab);
+});
+const point = (id: string, lng: number, startTime: string): Item => ({
+  id,
+  placeId: id,
+  title: id,
+  source: 'manual',
+  day: 1,
+  order: lng,
+  startTime,
+  location: { lat: 16, lng },
+  verified: true,
+});
+it('TC-PLAN-03-05 (AC06, DEF-20): tuyến đề xuất làm giờ bị ngược → nhắc trước khi áp dụng', () => {
+  const [a, b, c] = [point('A', 1, '08:00'), point('B', 3, '09:30'), point('C', 2, '11:00')];
+  renderTrip(<MapPage />, {
+    items: [a, b, c].map((i, order) => ({ ...i, order })),
+  });
+  press('Đề xuất tuyến');
+  expect(screen.getByRole('button', { name: 'Áp dụng' })).toBeVisible();
+  expect(screen.getByText(/Giờ của các hoạt động không đổi/)).toBeVisible();
+});
+it('TC-PLAN-03-06 (AC05, DEF-26): tuyến đã ngắn nhất → nói rõ, không có Áp dụng', () => {
+  renderTrip(<MapPage />, {
+    items: [point('A', 1, '08:00'), point('B', 2, '09:30'), point('C', 3, '11:00')],
+  });
+  press('Đề xuất tuyến');
+  expect(screen.getByText('Thứ tự hiện tại đã hợp lý.')).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Áp dụng' })).toBeNull();
+});
+it('TC-PLAN-03-07 (AC03, DEF-19): Google từ chối khoá Maps → báo bản đồ không khả dụng, còn danh sách', async () => {
+  vi.stubEnv('VITE_MAPS_BROWSER_KEY', 'khoa-thu');
+  renderTrip(<MapPage />, { items: [point('Đại Nội', 1, '08:00')] });
+  expect(screen.queryByText(/Bản đồ tạm thời không khả dụng/)).toBeNull();
+  act(() => window.gm_authFailure?.());
+  expect(await screen.findByText(/Bản đồ tạm thời không khả dụng/)).toBeVisible();
+  expect(screen.getByText(/1\. Đại Nội/)).toBeInTheDocument();
+  vi.unstubAllEnvs();
 });

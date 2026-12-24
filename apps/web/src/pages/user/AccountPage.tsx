@@ -1,8 +1,17 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import type { AdminEntry, Audit } from '@trekmate/shared';
+import { profileSchema, type AdminEntry, type Audit } from '@trekmate/shared';
 import { useSession } from '../../app/session';
-import { Notice, Field, Loading, useAction, useLoad, values, write } from '../../components/ui';
+import {
+  check,
+  Notice,
+  Field,
+  Loading,
+  useAction,
+  useLoad,
+  values,
+  write,
+} from '../../components/ui';
 import { ApiError } from '../../lib/api-client';
 
 async function thumbnail(file: File) {
@@ -41,13 +50,21 @@ export function ProfilePage() {
       <Link to="/app/preferences">← Sở thích của bạn</Link>
       <h1>Hồ sơ cá nhân</h1>
       <form
+        noValidate
         className="card stack"
-        onChange={() => done(false)}
+        onChange={(e) => {
+          done(false);
+          action.clearField((e.target as unknown as HTMLInputElement).name);
+        }}
         onSubmit={(e) => {
           e.preventDefault();
           const { displayName, phone } = values(e.currentTarget);
           void action.run(async () => {
-            await write('/me/profile', { displayName, phone, avatarUrl }, 'PATCH');
+            await write(
+              '/me/profile',
+              check(profileSchema, { displayName, phone, avatarUrl }),
+              'PATCH',
+            );
             await reload();
             done(true);
           });
@@ -58,7 +75,7 @@ export function ProfilePage() {
             alt="Ảnh đại diện"
             width="96"
             height="96"
-            className="rounded-full"
+            className="size-24 rounded-full object-cover"
             src={avatarUrl ?? profile?.avatarUrl}
           />
         )}
@@ -132,7 +149,7 @@ function AuditLog() {
             {r.action === 'lock' ? 'Khoá' : 'Mở khoá'}
           </strong>
           <p>
-            Quản trị viên {r.actorUid} · Tài khoản {r.targetUid}
+            Quản trị viên {r.actor ?? r.actorUid} · Tài khoản {r.target ?? r.targetUid}
           </p>
           <p>{r.reason}</p>
           <small>{r.result === 'ok' ? 'Đã gửi thông báo' : 'Chưa gửi được email'}</small>

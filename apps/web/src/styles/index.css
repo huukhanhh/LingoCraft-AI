@@ -181,7 +181,16 @@
     @apply my-2;
   }
   progress {
-    @apply accent-brand h-2 w-full;
+    @apply bg-line text-brand h-2 w-full appearance-none overflow-hidden rounded-full;
+  }
+  progress::-webkit-progress-bar {
+    @apply bg-line;
+  }
+  progress::-webkit-progress-value {
+    @apply bg-current;
+  }
+  progress::-moz-progress-bar {
+    @apply bg-current;
   }
   .postcard {
     @apply rounded-panel bg-brand flex flex-col items-start gap-4 p-6 text-white tablet:p-10;

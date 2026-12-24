@@ -1,17 +1,24 @@
-import { useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { QRCodeSVG } from 'qrcode.react';
 import { Banks, QRPay } from 'vietnam-qr-pay';
 import {
   BUDGET_CATEGORIES,
   allocate,
+  budgetSchema,
+  expenseSchema,
+  payeeSchema,
   vietnamDate,
   type Expense,
+  type ExpenseInput,
   type Payee,
   type Summary,
 } from '@trekmate/shared';
 import { useSession } from '../../app/session';
+import { ApiError } from '../../lib/api-client';
 import {
+  check,
+  date,
   Field,
   Loading,
   Notice,
@@ -43,7 +50,12 @@ function Level({ title, total, spent }: { title: string; total: number; spent: n
       <small>
         {money(spent)} / {money(total)}
       </small>
-      <progress aria-label={title} value={Math.min(total, spent)} max={total || 1} />
+      <progress
+        className={alert}
+        aria-label={title}
+        value={Math.min(total, spent)}
+        max={total || 1}
+      />
     </div>
   );
 }
@@ -138,19 +150,21 @@ export function BudgetPage({ setup = false }: { setup?: boolean }) {
   );
 }
 function BudgetForm({ budget }: { budget: Summary }) {
-  const { path, refresh } = useTrip(),
+  const { trip, path, refresh } = useTrip(),
     action = useAction(),
     navigate = useNavigate();
+  const [total, setTotal] = useState(budget.total);
   const [ratios, set] = useState(budget.ratios);
   const sum = Object.values(ratios).reduce((n, v) => n + v, 0);
   return (
     <form
+      noValidate
       className="card stack narrow"
+      onChange={(e) => action.clearField((e.target as unknown as HTMLInputElement).name)}
       onSubmit={(e) => {
         e.preventDefault();
-        const total = Number(values(e.currentTarget).total);
         void action.run(async () => {
-          await write(path + '/budget', { total, ratios }, 'PUT');
+          await write(path + '/budget', check(budgetSchema, { total, ratios }), 'PUT');
           await refresh();
           navigate('../budget');
         });
@@ -165,11 +179,16 @@ function BudgetForm({ budget }: { budget: Summary }) {
         max={999999999999}
         required
         defaultValue={budget.total || ''}
+        onChange={(e) => setTotal(Number(e.target.value))}
+        error={action.error}
       />
+      {total > 0 && <p>≈ {money(Math.round(total / trip.travelerCount))}/người</p>}
       <div className="pair">
         {categories.map((k) => (
           <Field
             key={k}
+            name={'ratios.' + k}
+            error={action.error}
             label={labels[k] + ' (%)'}
             type="number"
             required
@@ -184,7 +203,12 @@ function BudgetForm({ budget }: { budget: Summary }) {
         Tổng {sum}% {sum !== 100 && '· Cần đủ 100%'}
       </span>
       <Notice error={action.error} />
-      <button disabled={sum !== 100 || action.busy}>Lưu hạn mức</button>
+      <div className="row">
+        <button disabled={sum !== 100 || action.busy}>Lưu hạn mức</button>
+        <Link className="btn secondary" to="../budget">
+          Huỷ
+        </Link>
+      </div>
     </form>
   );
 }
@@ -196,34 +220,58 @@ export function ExpensesPage() {
   const item = editing === 'new' ? undefined : editing;
   const [key, changeKey] = useState(() => crypto.randomUUID());
   const root = path + '/expenses';
+  // Nội dung các lần gửi không rõ server đã nhận hay chưa (mất phản hồi)
+  const unconfirmed = useRef<string[]>([]);
+  async function add(input: ExpenseInput) {
+    const body = JSON.stringify(input);
+    try {
+      const { id } = await write<{ id: string }>(root, input, 'POST', key);
+      // Cùng khoá thì server trả khoản chi của lần gửi trước, nên lưu tiếp phần vừa sửa
+      if (unconfirmed.current.some((sent) => sent !== body))
+        await write(root + '/' + id, input, 'PATCH');
+      unconfirmed.current = [];
+    } catch (error) {
+      // 4xx: server đã từ chối, chắc chắn chưa ghi. Còn lại thì chưa biết
+      if (!(error instanceof ApiError && error.status >= 400 && error.status < 500))
+        unconfirmed.current.push(body);
+      throw error;
+    }
+  }
+  function open(next?: Expense | 'new') {
+    if (next === 'new' && editing === 'new') return;
+    // Khoản chi có thể đã lưu dù mất phản hồi: tải lại, và lần thêm sau phải là khoản chi khác
+    if (unconfirmed.current.length) void refresh();
+    unconfirmed.current = [];
+    changeKey(crypto.randomUUID());
+    action.clear();
+    set(next);
+  }
   if (!trip.budget) return <BudgetUnavailable refresh={refresh} />;
   return (
     <>
       <div className="row justify-between">
         <h2>Đã chi {money(trip.budget.spent)}</h2>
-        <button onClick={() => set('new')}>Thêm khoản chi</button>
+        <button onClick={() => open('new')}>Thêm khoản chi</button>
         <Link to="../settlement">Quyết toán →</Link>
       </div>
       {editing && (
         <form
+          noValidate
           className="card narrow stack"
           key={item?.id ?? key}
+          onChange={(e) => action.clearField((e.target as unknown as HTMLInputElement).name)}
           onSubmit={(e) => {
             e.preventDefault();
             const data = new FormData(e.currentTarget);
             void action.run(async () => {
-              await write(
-                item ? root + '/' + item.id : root,
-                {
-                  ...Object.fromEntries(data),
-                  amount: Number(data.get('amount')),
-                  sharerIds: data.getAll('sharerIds'),
-                },
-                item ? 'PATCH' : 'POST',
-                key,
-              );
-              set(undefined);
-              changeKey(crypto.randomUUID());
+              const input = check(expenseSchema, {
+                ...Object.fromEntries(data),
+                amount: Number(data.get('amount')),
+                sharerIds: data.getAll('sharerIds'),
+              });
+              if (item) await write(root + '/' + item.id, input, 'PATCH');
+              else await add(input);
+              open();
               await refresh();
             });
           }}
@@ -234,6 +282,7 @@ export function ExpensesPage() {
             maxLength={120}
             required
             defaultValue={item?.description}
+            error={action.error}
           />
           <div className="pair">
             <Field
@@ -244,6 +293,7 @@ export function ExpensesPage() {
               min={1}
               max={999999999999}
               defaultValue={item?.amount}
+              error={action.error}
             />
             <Field
               label="Ngày chi"
@@ -251,6 +301,7 @@ export function ExpensesPage() {
               name="date"
               defaultValue={item?.date ?? vietnamDate()}
               required
+              error={action.error}
             />
           </div>
           <div className="pair">
@@ -292,11 +343,16 @@ export function ExpensesPage() {
             </div>
           </fieldset>
           {action.error?.details?.fields?.sharerIds && (
-            <p className="text-error">Chọn ít nhất một thành viên.</p>
+            <p className="text-error">{action.error.details.fields.sharerIds}</p>
           )}
           <div className="row">
             <button disabled={action.busy}>Lưu khoản chi</button>
-            <button className="secondary" type="button" onClick={() => set(undefined)}>
+            <button
+              className="secondary"
+              type="button"
+              disabled={action.busy}
+              onClick={() => open()}
+            >
               Huỷ
             </button>
           </div>
@@ -311,13 +367,13 @@ export function ExpensesPage() {
               {row.description} · {money(row.amount)}
             </h3>
             <p>
-              {labels[row.category]} · {row.date} ·{' '}
+              {labels[row.category]} · {date(row.date)} ·{' '}
               {trip.members.find((m) => m.uid === row.payerId)?.displayName} trả
             </p>
           </div>
           {(owner || profile?.uid === row.createdBy) && (
             <div className="row">
-              <button className="bare" onClick={() => set(row)}>
+              <button className="bare" disabled={action.busy} onClick={() => open(row)}>
                 Sửa
               </button>
               <button
@@ -326,7 +382,7 @@ export function ExpensesPage() {
                   action.run(async () => {
                     if (confirm('Xoá khoản chi?')) {
                       await write(root + '/' + row.id, undefined, 'DELETE');
-                      set(undefined);
+                      open();
                       await refresh();
                     }
                   })
@@ -345,6 +401,7 @@ export function SettlementPage() {
   const { trip, path, owner, refresh } = useTrip();
   const uid = useSession().profile?.uid;
   const action = useAction();
+  const form = useAction();
   const [saved, save] = useState(false);
   const result = trip.budget?.settlement;
   const bank = trip.budget?.payee;
@@ -402,13 +459,17 @@ export function SettlementPage() {
       <details className="card">
         <summary className="cursor-pointer font-semibold">Thông tin nhận tiền của tôi</summary>
         <form
+          noValidate
           className="stack mt-4"
-          onChange={() => save(false)}
+          onChange={(e) => {
+            save(false);
+            form.clearField((e.target as unknown as HTMLInputElement).name);
+          }}
           onSubmit={(e) => {
             e.preventDefault();
             const data = values(e.currentTarget);
-            void action.run(async () => {
-              await write(path + '/payees/me', data, 'PUT');
+            void form.run(async () => {
+              await write(path + '/payees/me', check(payeeSchema, data), 'PUT');
               save(true);
               await refresh();
             });
@@ -425,14 +486,17 @@ export function SettlementPage() {
                 </option>
               ))}
             </select>
+            {form.error?.details?.fields?.bankBin && (
+              <small className="text-error">{form.error.details.fields.bankBin}</small>
+            )}
           </label>
           <Field
             label="Số tài khoản"
             name="accountNo"
-            pattern="[0-9]{4,19}"
             inputMode="numeric"
             required
             defaultValue={bank?.accountNo}
+            error={form.error}
           />
           <Field
             label="Tên chủ tài khoản"
@@ -441,12 +505,25 @@ export function SettlementPage() {
             maxLength={60}
             required
             defaultValue={bank?.accountName}
+            error={form.error}
           />
-          <button disabled={action.busy}>Lưu thông tin nhận tiền</button>
+          <Notice error={form.error} />
+          <button disabled={form.busy}>Lưu thông tin nhận tiền</button>
           {saved && <p role="status">Đã lưu.</p>}
         </form>
       </details>
     </>
+  );
+}
+function QRFrame({ children }: { children: ReactNode }) {
+  return (
+    <div className="narrow card stack">
+      <h2>Thông tin chuyển khoản</h2>
+      {children}
+      <div>
+        <Link to="../settlement">← Quyết toán</Link>
+      </div>
+    </div>
   );
 }
 export function QRPage() {
@@ -461,11 +538,25 @@ export function QRPage() {
   if (!trip.budget) return <BudgetUnavailable refresh={refresh} />;
   const latest = trip.budget.settlement;
   if (!latest || latest.status !== 'valid' || latest.computedAt !== version)
-    return <p>Cần tính lại quyết toán.</p>;
-  if (error) return <Notice error={error} retry={retry} />;
+    return (
+      <QRFrame>
+        <p>Cần tính lại quyết toán.</p>
+      </QRFrame>
+    );
+  if (error)
+    return (
+      <QRFrame>
+        <Notice error={error} retry={retry} />
+      </QRFrame>
+    );
   if (!value) return <Loading />;
   const { amount, payee } = value;
-  if (!payee) return <p>Người nhận cần bổ sung thông tin ngân hàng.</p>;
+  if (!payee)
+    return (
+      <QRFrame>
+        <p>Người nhận cần bổ sung thông tin ngân hàng.</p>
+      </QRFrame>
+    );
   const purpose = 'TrekMate';
   const bank = Banks.find((b) => b.bin === payee.bankBin);
   let qr = '';
@@ -481,8 +572,7 @@ export function QRPage() {
     /* BUD-06: vẫn hiển thị thông tin dạng chữ */
   }
   return (
-    <div className="narrow card stack">
-      <h2>Thông tin chuyển khoản</h2>
+    <QRFrame>
       <p>Đối chiếu tên và số tài khoản trong ứng dụng ngân hàng trước khi xác nhận.</p>
       {qr && <QRCodeSVG value={qr} size={224} marginSize={4} className="mx-auto" title="VietQR" />}
       {Object.entries({
@@ -494,7 +584,7 @@ export function QRPage() {
       }).map(([title, text]) => (
         <div key={title} className="row justify-between">
           <span>{title}</span>
-          <strong>{text}</strong>
+          <strong>{title === 'Số tiền' ? money(amount) : text}</strong>
           <button
             className="secondary"
             onClick={() =>
@@ -509,7 +599,6 @@ export function QRPage() {
         </div>
       ))}
       <Notice error={action.error} />
-      <Link to="../settlement">← Quyết toán</Link>
-    </div>
+    </QRFrame>
   );
 }

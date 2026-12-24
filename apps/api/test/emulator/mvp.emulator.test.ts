@@ -574,6 +574,13 @@ it('TC-ADMIN-01/02: quyền, thu hồi phiên, lỗi email, nhật ký và mở 
   expect(rows).toEqual([
     { uid: user.uid, email: target, displayName: 'Thành viên', role: 'user', status: 'active' },
   ]);
+  // DEF-27: tìm tên không phân biệt hoa thường
+  for (const q of ['thành viên', 'THÀNH V', 'Thành Viên'])
+    expect(
+      (await request(app).get(path).query({ q }).set(header).expect(200)).body.map(
+        (u: { displayName: string }) => u.displayName,
+      ),
+    ).toContain('Thành viên');
   const lock = await request(app)
     .post(path + user.uid + '/lock')
     .set(header)
@@ -607,7 +614,14 @@ it('TC-ADMIN-01/02: quyền, thu hồi phiên, lỗi email, nhật ký và mở 
   ).body;
   expect(entries.filter((row: { targetUid: string }) => row.targetUid === user.uid)).toEqual(
     ['unlock', 'lock'].map((action) =>
-      expect.objectContaining({ action, reason, result: 'email-failed', actorUid: admin.uid }),
+      expect.objectContaining({
+        action,
+        reason,
+        result: 'email-failed',
+        actorUid: admin.uid,
+        actor: `Thành viên (${email})`,
+        target: `Thành viên (${target})`,
+      }),
     ),
   );
 });

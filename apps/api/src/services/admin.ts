@@ -7,6 +7,18 @@ import { deliver } from './mail/mailer.js';
 export function administration({ env, logger }: RouteContext) {
   const users = () => firestore(env).collection('users');
   const logs = () => firestore(env).collection('adminAuditLogs');
+  // Firestore phân biệt hoa thường nên thử các cách viết hoa thường gặp của tên (US-ADMIN-01-AC01)
+  const spellings = (q: string) => {
+    const upper = (s: string) => s.toLocaleUpperCase('vi');
+    const lower = q.toLocaleLowerCase('vi');
+    return new Set([
+      q,
+      lower,
+      upper(q),
+      lower.replace(/^\S/u, upper),
+      lower.replace(/(?<!\S)\S/gu, upper),
+    ]);
+  };
   return {
     async search(q: string) {
       const list = async (field: string, prefix: string) => {
@@ -22,12 +34,27 @@ export function administration({ env, logger }: RouteContext) {
         });
       };
       const rows = await list('email', q.toLowerCase());
-      if (q) rows.push(...(await list('displayName', q)));
+      if (q)
+        rows.push(
+          ...(await Promise.all([...spellings(q)].map((s) => list('displayName', s)))).flat(),
+        );
       return [...new Map(rows.map((u) => [u.uid, u])).values()];
     },
     async audit() {
-      return (await logs().orderBy('createdAt', 'desc').limit(100).get()).docs.map((d) => ({
+      const { docs } = await logs().orderBy('createdAt', 'desc').limit(100).get();
+      const uids = [...new Set(docs.flatMap((d) => [d.get('actorUid'), d.get('targetUid')]))];
+      const people = uids.length
+        ? await firestore(env).getAll(...uids.map((uid: string) => users().doc(uid)))
+        : [];
+      const names = new Map(
+        people
+          .filter((p) => p.exists)
+          .map((p) => [p.id, `${p.get('displayName')} (${p.get('email')})`]),
+      );
+      return docs.map((d) => ({
         ...d.data(),
+        actor: names.get(d.get('actorUid')),
+        target: names.get(d.get('targetUid')),
         createdAt: d.get('createdAt').toDate().toISOString(),
       }));
     },

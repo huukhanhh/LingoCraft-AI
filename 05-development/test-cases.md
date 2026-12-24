@@ -103,6 +103,15 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-COLLAB-01-09, -10 | US-COLLAB-01-AC01, AC05, DEF-14, DEF-15 | C | Lời mời đã thu hồi có đường về; link mời ghi "Hiệu lực đến" | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-COLLAB-03-07, -08 | US-COLLAB-03-AC03, AC06, DEF-11, DEF-13 | C | Mobile chọn từng trạng thái; nhiều việc cùng giữ nhãn "Chưa lưu"; hạn dạng dd/mm/yyyy | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-COLLAB-04-07 | US-COLLAB-04-AC02 | C | Tên công việc trống báo tại trường, không gọi API | `apps/web/test/trip-pages.test.tsx` | ✅ |
+| TC-BUDGET-01-05 | US-BUDGET-01-AC04, DEF-17, DEF-25 | C | Hạn mức 0 báo tại trường; nhập số thì hiện "≈ …/người"; có Huỷ | `apps/web/test/trip-pages.test.tsx` | ✅ |
+| TC-BUDGET-02-06 | US-BUDGET-02-AC03…05, DEF-21 | C | Thanh tiến độ xanh, vàng, đỏ theo mức đã chi | `apps/web/test/trip-pages.test.tsx` | ✅ |
+| TC-BUDGET-03-05, -06 | US-BUDGET-03-AC01, AC07, DEF-16 | C | Mất phản hồi: sửa số rồi lưu lại → lưu số mới, một khoản; huỷ rồi thêm khoản khác → khoá khác | `apps/web/test/trip-pages.test.tsx` | ✅ |
+| TC-BUDGET-03-07, -08 | US-BUDGET-03-AC02, AC05, DEF-17, DEF-24 | C | Khoản chi sai báo tại trường, không gọi API; ngày chi dd/mm/yyyy | `apps/web/test/trip-pages.test.tsx` | ✅ |
+| TC-BUDGET-05-05…07 | US-BUDGET-05-AC01, AC03, AC04, DEF-17, DEF-23 | C | Thông tin nhận tiền sai báo tại trường; VietQR ghi "400.000 ₫", sao chép 400000; luôn có link về Quyết toán | `apps/web/test/trip-pages.test.tsx` | ✅ |
+| TC-SYS-01-06 | DEF-24 | C | Tab chuyến đi sáng ở mọi màn con | `apps/web/test/trip-pages.test.tsx` | ✅ |
+| TC-PLAN-03-05…07 | US-PLAN-03-AC03, AC05, AC06, DEF-19, DEF-20, DEF-26 | C | Nhắc khi giờ bị ngược; tuyến đã ngắn nhất không có Áp dụng; Google từ chối khoá Maps thì báo và còn danh sách | `apps/web/test/trip-pages.test.tsx` | ✅ |
+| TC-AUTH-06-06 | US-AUTH-06-AC02, DEF-17, DEF-18 | C | Tên trống, số điện thoại sai báo tiếng Việt tại trường | `apps/web/test/admin.test.tsx` | ✅ |
+| TC-ADMIN-02-04 | US-ADMIN-02, DEF-27 | C | Nhật ký ghi tên và email | `apps/web/test/admin.test.tsx` | ✅ |
 | TC-AUTH-03-28, -29 | AUTH-03 (prototype 6 ô) | C | Ô mã 6 ô: gõ từng số tự sang ô kế, Backspace về ô trước, dán cả mã chia đều; thiếu một ô → báo nhập đủ, không gọi API | `apps/web/test/verify-email-page.test.tsx` | ✅ |
 | TC-RULES-01…06 | db-schema §5, DEC-09 | E | Rules: `users` chính chủ; `trips` và 7 collection con chỉ thành viên active; client không ghi; 5 collection chỉ API; collection con lạ bị chặn | `apps/api/test/emulator/rules.emulator.test.ts` | ✅ |
 | TC-API-VAL-01…03 | api-spec §2 `validate` | I | Sai → 400 `validation-failed` kèm `fields`; bỏ trường lạ (`organizerId`); kiểm quyền chạy trước validate | `apps/api/test/guards.test.ts` | ✅ |
@@ -150,6 +159,7 @@ Các nhóm dưới đây trỏ tới bài kiểm thử cụ thể. Một bài t�
 | 24/12/2026 | Giao diện AUTH-01…05 (DEC-13) | `npm run lint`, `typecheck`, `test`, `build` và chụp màn hình Chromium 360, 390, 820, 1280 px | Lint, typecheck, build xanh. Test: shared 14/14, api 80/80, web 48/48. Không tràn ngang ở cả 4 cỡ màn hình |
 | 24/12/2026 | Sửa DEF-01…08 | `npm run lint`, `typecheck`, `test`, `build` | Lint, typecheck, build xanh. Test: shared 15/15, api 80/80, web 62/62 (157/157) |
 | 24/12/2026 | Sửa DEF-09…15 | như trên + `npm run test:emulator` | Lint, typecheck, build xanh. Test: shared 16/16, api 80/80, web 70/70 (166/166); Emulator 30/30 |
+| 24/12/2026 | Sửa DEF-16…27 | như trên | Lint, typecheck, build xanh. Test: shared 16/16, api 80/80, web 89/89 (185/185); Emulator 30/30 |
 
 SMTP, Gemini, Places và Maps dùng dữ liệu hoặc dịch vụ mô phỏng. Đã kiểm tra cả trường hợp thiếu khoá Maps. Chưa gửi thư thật, đo chất lượng lịch AI thật, xác minh QR bằng ngân hàng, deploy hay UAT.
 
@@ -167,12 +177,24 @@ Cuối Sprint 1 và Sprint 2 thêm một dòng tổng: số TC, pass/fail, số 
 | DEF-06 | TC-TRIP-02-09 | API trả lỗi tạo chuyến bằng tiếng Anh | Low | Đã sửa (PR #17), Tester kiểm lại đạt |
 | DEF-07 | TC-AUTH-05-04 | Mở thẳng AUTH-05 báo nhầm đã bị khoá | Low | Đã sửa (PR #16) |
 | DEF-08 | TC-TRIP-03-05 | Chuyến chưa có hoạt động vẫn ghi số ngày lịch trình | Low | Đã sửa (PR #17), Tester kiểm lại đạt |
-| DEF-09 | TC-PLAN-02-11 | Cảnh báo trùng giờ so với ngày đang xem, không phải ngày sẽ lưu | Medium | Đã sửa, chờ Tester kiểm lại |
-| DEF-10 | TC-PLAN-02-10 | Trùng giờ bỏ qua khoảng thời gian chồng nhau | Medium | Đã sửa, chờ Tester kiểm lại |
-| DEF-11 | TC-COLLAB-03-08 | Chỉ một việc giữ được nhãn "Chưa lưu" | Medium | Đã sửa, chờ Tester kiểm lại |
-| DEF-12 | TC-PLAN-01-10 | Yêu cầu AI thứ hai nhận nhầm kết quả của yêu cầu đang chạy | Medium | Đã sửa, chờ Tester kiểm lại |
-| DEF-13 | TC-COLLAB-03-08 | Hạn công việc hiện dạng yyyy-mm-dd | Low | Đã sửa, chờ Tester kiểm lại |
-| DEF-14 | TC-COLLAB-01-09 | Lời mời đã thu hồi không có đường về | Low | Đã sửa, chờ Tester kiểm lại |
-| DEF-15 | TC-COLLAB-01-10 | Chữ "Hết hạn" trên link mời dễ đọc nhầm | Low | Đã sửa, chờ Tester kiểm lại |
+| DEF-09 | TC-PLAN-02-11 | Cảnh báo trùng giờ so với ngày đang xem, không phải ngày sẽ lưu | Medium | Đã sửa (PR #18), Tester kiểm lại đạt |
+| DEF-10 | TC-PLAN-02-10 | Trùng giờ bỏ qua khoảng thời gian chồng nhau | Medium | Đã sửa (PR #18), Tester kiểm lại đạt |
+| DEF-11 | TC-COLLAB-03-08 | Chỉ một việc giữ được nhãn "Chưa lưu" | Medium | Đã sửa (PR #18), Tester kiểm lại đạt |
+| DEF-12 | TC-PLAN-01-10 | Yêu cầu AI thứ hai nhận nhầm kết quả của yêu cầu đang chạy | Medium | Đã sửa (PR #18), Tester kiểm lại đạt |
+| DEF-13 | TC-COLLAB-03-08 | Hạn công việc hiện dạng yyyy-mm-dd | Low | Đã sửa (PR #18), Tester kiểm lại đạt |
+| DEF-14 | TC-COLLAB-01-09 | Lời mời đã thu hồi không có đường về | Low | Đã sửa (PR #18), Tester kiểm lại đạt |
+| DEF-15 | TC-COLLAB-01-10 | Chữ "Hết hạn" trên link mời dễ đọc nhầm | Low | Đã sửa (PR #18), Tester kiểm lại đạt |
+| DEF-16 | TC-BUDGET-03-05, -06 | Mất phản hồi khi thêm khoản chi, số tiền sửa sau đó bị bỏ | Medium | Đã sửa, chờ Tester kiểm lại |
+| DEF-17 | TC-BUDGET-01-05, 03-07, 05-05, TC-AUTH-06-06 | Form ngân sách, hồ sơ chỉ báo lỗi bằng bong bóng tiếng Anh | Medium | Đã sửa, chờ Tester kiểm lại |
+| DEF-18 | TC-AUTH-06-06 | Số điện thoại sai hiện nguyên biểu thức kiểm tra | Medium | Đã sửa, chờ Tester kiểm lại |
+| DEF-19 | TC-PLAN-03-07 | Khoá Google Maps bị từ chối mà không có thông báo | Medium | Đã sửa, chờ Tester kiểm lại |
+| DEF-20 | TC-PLAN-03-05 | Áp dụng tuyến làm giờ bị ngược mà không nhắc | Medium | Đã sửa, chờ Tester kiểm lại |
+| DEF-21 | TC-BUDGET-02-06 | Thanh tiến độ xanh cả khi vượt hạn mức | Low | Đã sửa, chờ Tester kiểm lại |
+| DEF-22 | Chromium | Ảnh đại diện không vuông bị méo | Low | Đã sửa, chờ Tester kiểm lại |
+| DEF-23 | TC-BUDGET-05-06, -07 | VietQR ghi số tiền không định dạng, thiếu link quay về | Low | Đã sửa, chờ Tester kiểm lại |
+| DEF-24 | TC-BUDGET-03-08, TC-SYS-01-06 | Ngày chi dạng yyyy-mm-dd; tab không sáng ở màn con | Low | Đã sửa, chờ Tester kiểm lại |
+| DEF-25 | TC-BUDGET-01-05 | Màn hạn mức thiếu số tiền mỗi người và nút Huỷ | Low | Đã sửa, chờ Tester kiểm lại |
+| DEF-26 | TC-PLAN-03-06 | Tuyến đã ngắn nhất vẫn cho Áp dụng | Low | Đã sửa, chờ Tester kiểm lại |
+| DEF-27 | TC-ADMIN-02-04, TC-ADMIN-01/02 | Nhật ký chỉ có mã tài khoản; tìm tên phân biệt hoa thường | Low | Đã sửa, chờ Tester kiểm lại |
 
 T5 chuyển bảng này thành Defect Log (module GĐ5 `release-qa`).

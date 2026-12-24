@@ -1,28 +1,46 @@
 import { z } from 'zod';
 import { BUDGET_CATEGORIES, type BudgetCategory } from './domain.js';
 import { idSchema } from './mvp.js';
-const amount = z.int().positive().max(999999999999);
+const amount = z
+  .int('Số tiền phải là số nguyên.')
+  .positive('Số tiền phải lớn hơn 0.')
+  .max(999999999999, 'Số tiền quá lớn.');
+const ratio = z
+  .int('Tỷ lệ phải là số nguyên.')
+  .min(0, 'Tỷ lệ từ 0 đến 100%.')
+  .max(100, 'Tỷ lệ từ 0 đến 100%.');
 export const defaultRatios = { transport: 30, lodging: 30, food: 25, reserve: 15 };
 export const budgetSchema = z.object({
   total: amount,
-  ratios: z.record(z.enum(BUDGET_CATEGORIES), z.int().min(0).max(100)).default(defaultRatios),
+  ratios: z.record(z.enum(BUDGET_CATEGORIES), ratio).default(defaultRatios),
 });
 export const expenseSchema = z.object({
-  description: z.string().trim().min(1).max(120),
-  date: z.iso.date(),
+  description: z
+    .string('Không được bỏ trống.')
+    .trim()
+    .min(1, 'Không được bỏ trống.')
+    .max(120, 'Nội dung quá dài.'),
+  date: z.iso.date('Chọn ngày chi hợp lệ.'),
   category: z.enum(BUDGET_CATEGORIES),
   payerId: idSchema,
   sharerIds: z
     .array(idSchema)
-    .min(1)
-    .max(20)
-    .refine((ids) => ids.length === new Set(ids).size),
+    .min(1, 'Chọn ít nhất một thành viên.')
+    .max(20, 'Tối đa 20 người.')
+    .refine((ids) => ids.length === new Set(ids).size, 'Có thành viên bị chọn hai lần.'),
   amount,
 });
 export const payeeSchema = z.object({
-  bankBin: z.string().regex(/^\d{6}$/),
-  accountNo: z.string().regex(/^\d{4,19}$/),
-  accountName: z.string().trim().min(2).max(60),
+  bankBin: z.string().regex(/^\d{6}$/, 'Chọn ngân hàng.'),
+  accountNo: z
+    .string()
+    .trim()
+    .regex(/^\d{4,19}$/, 'Số tài khoản gồm 4–19 chữ số.'),
+  accountName: z
+    .string()
+    .trim()
+    .min(2, 'Tên chủ tài khoản cần ít nhất 2 ký tự.')
+    .max(60, 'Tên chủ tài khoản tối đa 60 ký tự.'),
 });
 export type Payee = z.infer<typeof payeeSchema>;
 export type ExpenseInput = z.infer<typeof expenseSchema>;

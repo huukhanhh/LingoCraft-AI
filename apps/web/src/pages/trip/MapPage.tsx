@@ -5,6 +5,13 @@ import { useTrip } from './TripPage';
 import { Notice, useAction, write } from '../../components/ui';
 import { located, suggest } from '../../lib/route';
 let loaded: Promise<void> | undefined;
+const rejected = 'maps-key-rejected';
+// US-PLAN-03-AC03: script vẫn tải được khi khoá bị từ chối, Google chỉ báo qua hàm này
+window.gm_authFailure = () => {
+  loaded = Promise.reject();
+  loaded.catch(() => {});
+  window.dispatchEvent(new Event(rejected));
+};
 function maps() {
   const key = import.meta.env.VITE_MAPS_BROWSER_KEY;
   if (!key) return Promise.reject();
@@ -43,6 +50,11 @@ function Plot({
       m.setOpacity(!selected || points[n]?.id === selected ? 1 : 0.55),
     );
   }, [selected, points]);
+  useEffect(() => {
+    const stop = () => fail(true);
+    window.addEventListener(rejected, stop);
+    return () => window.removeEventListener(rejected, stop);
+  }, []);
   useEffect(() => {
     let active = true;
     const markers: google.maps.Marker[] = [];
@@ -110,7 +122,11 @@ export function MapPage() {
     [trip.items, day],
   );
   const proposal = useMemo(() => (preview ? suggest(rows) : undefined), [rows, preview]);
-  const visible = proposal?.rows ?? rows;
+  // Rút ngắn dưới 0,05 km thì hai số hiện ra giống nhau, không đáng đổi thứ tự
+  const better = proposal && proposal.before - proposal.after >= 0.05 ? proposal : undefined;
+  const visible = better?.rows ?? rows;
+  const times = better?.rows.flatMap((i) => i.startTime ?? []) ?? [];
+  const reversed = times.some((time, i) => time < (times[i - 1] ?? ''));
   return (
     <>
       <div className="row justify-between">
@@ -167,19 +183,20 @@ export function MapPage() {
       <div className="row">
         {owner && !preview && <button onClick={() => set(true)}>Đề xuất tuyến</button>}
         {preview && !proposal && <p>Cần ít nhất 3 điểm đã xác minh.</p>}
-        {proposal && (
+        {proposal && !better && <p role="status">Thứ tự hiện tại đã hợp lý.</p>}
+        {better && (
           <strong>
-            {proposal.before.toFixed(1)} km → {proposal.after.toFixed(1)} km
+            {better.before.toFixed(1)} km → {better.after.toFixed(1)} km
           </strong>
         )}
-        {proposal && owner && (
+        {better && owner && (
           <button
             disabled={action.busy}
             onClick={() =>
               action.run(async () => {
                 await write(
                   path + '/days/' + day + '/order',
-                  { itemIds: proposal.rows.map((i) => i.id) },
+                  { itemIds: better.rows.map((i) => i.id) },
                   'PUT',
                 );
                 await refresh();
@@ -192,10 +209,16 @@ export function MapPage() {
         )}
         {preview && (
           <button className="secondary" onClick={() => set(false)}>
-            Huỷ
+            {better ? 'Huỷ' : 'Đóng'}
           </button>
         )}
       </div>
+      {reversed && (
+        <p role="status" className="text-warning">
+          Giờ của các hoạt động không đổi nên sẽ không còn theo thứ tự. Hãy kiểm tra lại giờ sau khi
+          áp dụng.
+        </p>
+      )}
       <Notice error={action.error} />
       <div className={list ? 'flex flex-col gap-2' : 'hidden sm:flex sm:flex-col gap-2'}>
         {visible.map((i) => (
