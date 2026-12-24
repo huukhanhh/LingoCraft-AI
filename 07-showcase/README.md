@@ -14,7 +14,7 @@ Mở [bảng đối chiếu 36 mục](./sdlc-index.md) để xem từng minh ch�
 
 | Đầu ra | Mở tài liệu | Phạm vi hiện có |
 |---|---|---|
-| Final Working Product | [Video](./demo.mp4) · [Hướng dẫn](../06-release/user-guide.md) | Chạy thử trên Cloud, chưa có URL Production được xác nhận. |
+| Final Working Product | [Video](./demo.mp4) · [Hướng dẫn](../06-release/user-guide.md) | [Web chạy thử](https://trekmate-web-chi.vercel.app) đang hoạt động, chưa phát hành v1.0.0. Video quay trên môi trường thử với Firebase Emulator. |
 | Complete SDLC Artifact Repository | [Hồ sơ SDLC](./sdlc-index.md) | Có chỉ mục, nguồn, PR và chuỗi truy vết. Còn chờ bằng chứng thực. |
 | AI Skills Kit | [Bộ kỹ năng](./ai-skills-kit.md) | 7 skill, 24 module, ví dụ và cách tái sử dụng. |
 | Product Value Assessment | [Đánh giá giá trị](./value-evaluation.md) | Đã đối chiếu mục tiêu và kỹ thuật. Chưa đo tác động thực tế. |

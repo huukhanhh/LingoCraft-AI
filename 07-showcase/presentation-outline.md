@@ -25,7 +25,7 @@
 3. **1:15–2:05**. Giao “Thuê xe máy” cho Bình. Từ cửa sổ thứ hai đánh dấu hoàn thành. Quan sát ở cửa sổ đầu.
 4. **2:05–3:00**. Đặt quỹ 1 triệu, ghi An trả 120 nghìn chia đôi. Chỉ số tiền còn 880 nghìn và khoản Bình hoàn An 60 nghìn. Dừng ở màn quyết toán.
 
-Bản ghi [demo.mp4](./demo.mp4) dài 46,8 giây, không âm thanh, quay các màn đã có dữ liệu trên Cloud. Nếu không thể chạy trực tiếp, phát video rồi dùng slide 4–6 giải thích thao tác. Không gọi đây là bản Production. Chỉ chuyển sang trình diễn Production khi đã xác minh URL, tạo tài khoản demo và kiểm lại toàn bộ thao tác.
+Bản ghi [demo.mp4](./demo.mp4) dài 46,8 giây, không âm thanh, quay các màn đã có dữ liệu trên môi trường thử với Firebase Emulator. Nếu không thể chạy trực tiếp, phát video rồi dùng slide 4–6 giải thích thao tác. Không gọi đây là bản Production. Chỉ chuyển sang trình diễn Production khi đã xác minh URL, tạo tài khoản demo và kiểm lại toàn bộ thao tác.
 
 ## 3. Câu hỏi dự kiến
 
