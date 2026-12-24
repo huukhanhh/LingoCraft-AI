@@ -18,6 +18,13 @@ describe('US-SETUP-01 — GET /api/v1/health', () => {
     expect(res2.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
   });
 
+  it('TC-SETUP-01-16: API không cho lưu cache, cả khi trả lỗi', async () => {
+    for (const path of ['/api/v1/health', '/api/v1/me', '/api/v1/khong-co']) {
+      const res = await request(testApp()).get(path);
+      expect(res.headers['cache-control'], path).toBe('no-store');
+    }
+  });
+
   it('TC-SETUP-01-03: CORS chỉ cho WEB_ORIGIN', async () => {
     const res = await request(testApp())
       .get('/api/v1/health')

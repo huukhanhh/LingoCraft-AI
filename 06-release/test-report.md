@@ -125,8 +125,3 @@ Chi tiết: [Defect Log](./defect-log.md).
 3. PO chọn kênh hỗ trợ cho màn tài khoản bị khoá.
 4. Nhóm chạy [UAT](./uat-plan.md), PO ghi quyết định vào [uat-result.md](./uat-result.md).
 5. Tester kiểm NFR-07 và NFR-08 trên web thật.
-
-## Báo lại cho giai đoạn trước
-
-- `05-development/deploy-vercel.md`: mất tiêu đề mục "1. Firebase"; §6 còn ghi cách cài monorepo "chưa chạy trên Vercel thật" trong khi web và API đã chạy.
-- `05-development/README.md`: ghi "chưa tính … deploy thật" trong khi US-SETUP-01 đã `Done` với URL thật.

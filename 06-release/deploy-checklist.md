@@ -24,10 +24,10 @@
 | ☐ | Firebase `trekmate-prod`: bật đăng nhập email và mật khẩu | Đăng ký, đăng nhập đã chạy |
 | ☐ | Đăng `firestore.rules`; đăng `firestore.indexes.json` và chờ index sẵn sàng | Rules của commit f118282 đã đăng, file không đổi từ đó. Index: [TBD: xem trên Firebase Console] |
 | ☐ | API đủ biến bắt buộc: `WEB_ORIGIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_SERVICE_ACCOUNT`, `SMTP_*`, `MAIL_FROM` | Đủ, API khởi động được |
-| ☐ | API có `GEMINI_API_KEY`, `GEMINI_MODEL`, `PLACES_API_KEY` riêng cho Production, có giới hạn chi tiêu và cảnh báo 80% | **Thiếu** |
+| ☐ | API có `GEMINI_API_KEY`, `GEMINI_MODEL`, `PLACES_API_KEY` riêng cho Production, có giới hạn chi tiêu và cảnh báo 80% | Có hai biến Gemini, chưa chạy được lần nào; **thiếu** `PLACES_API_KEY` |
 | ☐ | Web có `VITE_MAPS_BROWSER_KEY`, chỉ cho phép domain Production | **Thiếu** |
 | ☐ | Không có biến Emulator trên hai project | [TBD: xem trên Vercel] |
-| ☐ | Tài khoản Admin đầu tiên có claim `role: admin`, đặt bằng script | **Thiếu script**, xem mục cuối |
+| ☐ | Tài khoản Admin đầu tiên có claim `role: admin`, đặt bằng script | Có script, cách chạy ở [deploy-vercel.md](../05-development/deploy-vercel.md) §5 |
 
 ## Deploy
 
@@ -70,7 +70,3 @@ Email `@example.test` không nhận được thư, nên bước OTP trên web th
 ## Chụp lại ảnh hướng dẫn
 
 Chạy [`scripts/screenshots.mjs`](../scripts/screenshots.mjs) khi giao diện đổi; cách chạy ghi ở đầu file. Script tự tạo dữ liệu minh hoạ trên Firebase Emulator, không dùng tài khoản thật.
-
-## Việc cần bổ sung
-
-Repo chưa có script đặt quyền Admin. Firebase Console không đặt được custom claim, nên cần viết script này trước khi kiểm US-ADMIN-01 trên web thật.

@@ -24,7 +24,7 @@ Vercel chỉ cho **chủ** repo thuộc tài khoản GitHub cá nhân import rep
 | Chủ repo import (khuyến nghị lâu dài) | Chủ repo `huukhanhh` đăng nhập Vercel bằng GitHub và làm bước 3–4 | Mỗi lần merge `main` là Vercel tự deploy |
 | Thành viên deploy từ fork (đang dùng) | Trên GitHub bấm **Fork** về tài khoản mình, import **bản fork** vào Vercel | Sau **mỗi lần merge** vào repo gốc, mở bản fork bấm **Sync fork → Update branch**, nếu không Vercel vẫn chạy code cũ |
 
-
+## 1. Firebase
 
 1. Vào <https://console.firebase.google.com> → **Add project**, đặt tên `trekmate-prod` (không cần Google Analytics).
 2. **Build → Authentication → Get started → Sign-in method → Email/Password → Enable** (chỉ bật dòng đầu, không bật Email link).
@@ -108,6 +108,16 @@ Dùng một email thật mà mình mở được hộp thư (không dùng `@exam
 
 Ghi kết quả (ngày, người chạy, đạt hay không, ảnh chụp nếu lỗi) vào `05-development/test-cases.md` §3 và lỗi chưa sửa vào §4. Ghi URL web, api vào `06-release/README.md` mục "Bản phát hành" và đóng DEV-R1 trong `05-development/README.md`.
 
+### Đặt Admin đầu tiên
+
+Giao diện không cấp được quyền Admin. Người giữ service account làm ở gốc repo, sau khi tài khoản đó đã đăng ký và xác minh email:
+
+```bash
+FIREBASE_SERVICE_ACCOUNT="$(cat <đường dẫn file JSON>)" node scripts/set-admin.mjs <email>
+```
+
+Lệnh trên chỉ hiện project và tài khoản sẽ đổi. Đúng rồi thì chạy lại, thêm `--confirm` ở cuối. Sau đó đăng xuất và đăng nhập lại, đầu trang sẽ có mục **Quản trị**.
+
 ## 6. Lỗi hay gặp khi deploy
 
 | Triệu chứng | Nguyên nhân | Cách sửa |
@@ -121,4 +131,4 @@ Ghi kết quả (ngày, người chạy, đạt hay không, ảnh chụp nếu l
 | Đăng nhập đúng mà báo sai | Chưa bật Email/Password trong Firebase Authentication | Bước 1.2 |
 | Bấm Đăng ký không có gì xảy ra, Console trình duyệt báo `auth/invalid-api-key` | Dán thiếu hoặc sai `apiKey` | Chép lại `firebaseConfig` ở bước 1.6 |
 
-[DOC: vercel.com/docs/monorepos, vercel.com/docs/frameworks/backend/express, 12/2026]. Phần cài monorepo trên Vercel (lệnh `installCommand`) đã chạy thử sạch ở máy (cài từ gốc, build web xanh) nhưng **chưa chạy trên Vercel thật**: lần deploy đầu là lần kiểm DEV-R1.
+[DOC: vercel.com/docs/monorepos, vercel.com/docs/frameworks/backend/express, 12/2026]. Phần cài monorepo trên Vercel (lệnh `installCommand`) đã chạy trên Vercel thật từ 24/12/2026.

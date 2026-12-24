@@ -33,6 +33,11 @@ export function createApp({
   app.use(express.json({ limit: '100kb' }));
 
   const api = express.Router();
+  // Dữ liệu theo từng người và thay đổi liên tục: trình duyệt, proxy không được giữ lại, kể cả lỗi 410.
+  api.use((_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
   registerRoutes(api, { env, guards: createGuards(deps), deps, logger });
 
   app.use(API_BASE_PATH, api);
