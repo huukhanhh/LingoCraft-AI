@@ -184,6 +184,7 @@ Trừ lượt bằng transaction trên `aiUsage/{uid_yyyymmdd}` **trước** khi
 
 - Cache theo người tạo, chuyến và đầu vào chuẩn hoá trong 24 giờ (US-SETUP-03-AC03). Tái sử dụng bản xem trước thành công. Nếu đã áp dụng, yêu cầu mới tạo bản xem trước từ kết quả cũ, giữ mốc hết hạn ban đầu và vẫn hỏi trước khi thay lịch. Gửi lại cùng `Idempotency-Key` trả về yêu cầu gốc. Khi một yêu cầu đang chạy: đầu vào giống nhau thì dùng chung, khác thì trả 409 `ai-in-progress` và không trừ lượt [PROP].
 - Log mỗi lần gọi (NFR-12): `requestId`, `uid`, `tripId`, `model`, `promptVersion`, `durationMs`, số token vào/ra nếu API trả, số hoạt động, tỷ lệ verified, `errorCode`. Không log prompt và kết quả đầy đủ.
+- Log mỗi lần gọi Places (`places-search`): `requestId`, `tripId`, `durationMs`, `status` (`matched`, `not-found`, `failed`, `timeout`), `httpStatus`. Không log tên địa điểm.
 - Số liệu demo GĐ5: p95 thời gian (NFR-01), tỷ lệ verified (NFR-03), số lượt / ngày và chi phí ước tính (NFR-06).
 
 ## 9. Bộ kiểm thử hợp đồng

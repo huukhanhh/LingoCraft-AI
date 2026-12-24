@@ -150,6 +150,12 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
           reservation.input,
           env,
           ctx.deps.fetch ?? fetch,
+          (call) =>
+            logger.log(
+              call.status === 'failed' || call.status === 'timeout' ? 'warn' : 'info',
+              'places-search',
+              { requestId: ref.id, tripId: trip.id, ...call },
+            ),
         );
         const durationMs = Date.now() - start;
         await ref.update({ status: 'succeeded', preview, durationMs });

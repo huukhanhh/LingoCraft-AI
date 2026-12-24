@@ -56,20 +56,39 @@ export function normalizePlan(raw: unknown, input: PlanInput): Activity[] {
 }
 
 const places = z.object({
-  places: z.array(
-    z.object({
-      id: z.string().min(1),
-      location: z.object({
-        latitude: z.number().min(-90).max(90),
-        longitude: z.number().min(-180).max(180),
+  // Places bỏ hẳn trường này khi không tìm thấy địa điểm nào.
+  places: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        location: z.object({
+          latitude: z.number().min(-90).max(90),
+          longitude: z.number().min(-180).max(180),
+        }),
       }),
-    }),
-  ),
+    )
+    .default([]),
 });
-async function verifyPlaces(rows: Activity[], input: PlanInput, key: string, send: typeof fetch) {
+/** Kết quả một lần gọi Places (NFR-12). Không kèm tên địa điểm hay nội dung yêu cầu. */
+export type PlacesCall = {
+  durationMs: number;
+  status: 'matched' | 'not-found' | 'failed' | 'timeout';
+  httpStatus?: number;
+};
+
+async function verifyPlaces(
+  rows: Activity[],
+  input: PlanInput,
+  key: string,
+  send: typeof fetch,
+  onCall: (call: PlacesCall) => void,
+) {
   const signal = AbortSignal.timeout(8000);
   await Promise.all(
     rows.map(async (row) => {
+      const started = Date.now();
+      let status: PlacesCall['status'] = 'failed';
+      let httpStatus: number | undefined;
       try {
         const res = await send('https://places.googleapis.com/v1/places:searchText', {
           method: 'POST',
@@ -86,22 +105,32 @@ async function verifyPlaces(rows: Activity[], input: PlanInput, key: string, sen
             maxResultCount: 1,
           }),
         });
+        httpStatus = res.status;
         if (!res.ok) return;
         const match = places.parse(await res.json()).places[0];
+        status = match ? 'matched' : 'not-found';
         if (match) {
           row.verified = true;
           row.placeId = match.id;
           row.location = { lat: match.location.latitude, lng: match.location.longitude };
         }
       } catch {
-        /* BR-11: không có kết quả xác minh thì không hiển thị toạ độ. */
+        // BR-11: không có kết quả xác minh thì không hiển thị toạ độ.
+        if (signal.aborted) status = 'timeout';
+      } finally {
+        onCall({ durationMs: Date.now() - started, status, httpStatus });
       }
     }),
   );
 }
 const unavailable = () =>
   new AppError('ai-unavailable', 'Dịch vụ AI chưa sẵn sàng. Bạn có thể tự thêm hoạt động.');
-export async function generate(input: PlanInput, env: Env, send: typeof fetch) {
+export async function generate(
+  input: PlanInput,
+  env: Env,
+  send: typeof fetch,
+  onPlacesCall: (call: PlacesCall) => void = () => {},
+) {
   if (!env.GEMINI_MODEL || !env.GEMINI_API_KEY || !env.PLACES_API_KEY) throw unavailable();
   const started = Date.now();
   const signal = AbortSignal.timeout(20000);
@@ -147,7 +176,7 @@ export async function generate(input: PlanInput, env: Env, send: typeof fetch) {
     }
     if (!output.safeParse(raw).success && attempt === 0 && Date.now() - started < 8000) continue;
     const preview = normalizePlan(raw, input);
-    await verifyPlaces(preview, input, env.PLACES_API_KEY, send);
+    await verifyPlaces(preview, input, env.PLACES_API_KEY, send, onPlacesCall);
     return {
       preview,
       inputTokens: body.usageMetadata?.promptTokenCount,

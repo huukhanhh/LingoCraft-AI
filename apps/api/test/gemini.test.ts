@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { generate, normalizePlan } from '../src/services/gemini.js';
+import { generate, normalizePlan, type PlacesCall } from '../src/services/gemini.js';
 import { loadEnv } from '../src/config/env.js';
 import { valid, reply, place } from './fixtures/ai/plan.js';
 const input = {
@@ -52,4 +52,40 @@ it('TC-PLAN-01 V4–6: bỏ giờ và giá sai, chỉ giữ lần đầu mỗi n
   expect(rows).toHaveLength(1);
   expect(rows[0]).not.toHaveProperty('estimatedCost');
   expect(rows[0]).not.toHaveProperty('startTime');
+});
+it('TC-PLAN-01-11 (DEF-28): báo riêng từng lần gọi Places, không kèm khoá hay tên địa điểm', async () => {
+  const calls: PlacesCall[] = [];
+  const send = vi
+    .fn<typeof fetch>()
+    .mockImplementation(async () => place())
+    .mockResolvedValueOnce(reply(valid))
+    .mockResolvedValueOnce(Response.json({}))
+    .mockResolvedValueOnce(new Response(null, { status: 403 }))
+    .mockRejectedValueOnce(new Error('mất mạng'));
+  await generate(input, env, send, (call) => calls.push(call));
+  expect(calls).toHaveLength(8);
+  const count = (status: string) => calls.filter((c) => c.status === status).length;
+  expect([count('matched'), count('not-found'), count('failed')]).toEqual([5, 1, 2]);
+  expect(calls).toContainEqual({
+    status: 'failed',
+    httpStatus: 403,
+    durationMs: expect.any(Number),
+  });
+  for (const call of calls)
+    expect(['durationMs', 'httpStatus', 'status']).toEqual(Object.keys(call).sort());
+});
+it('TC-PLAN-01-12 (DEF-28): Places quá 8 giây ghi là timeout, lịch vẫn trả về', async () => {
+  const calls: PlacesCall[] = [];
+  const expired = AbortSignal.abort();
+  const spy = vi
+    .spyOn(AbortSignal, 'timeout')
+    .mockImplementation((ms) => (ms === 8000 ? expired : new AbortController().signal));
+  const send = vi
+    .fn<typeof fetch>()
+    .mockRejectedValue(new Error('aborted'))
+    .mockResolvedValueOnce(reply(valid));
+  const { preview } = await generate(input, env, send, (call) => calls.push(call));
+  spy.mockRestore();
+  expect(preview.every((row) => !row.verified)).toBe(true);
+  expect(calls.map((c) => c.status)).toEqual(Array(8).fill('timeout'));
 });
