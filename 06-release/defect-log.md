@@ -6,7 +6,7 @@
 
 ## TL;DR
 
-- 33 lỗi: 1 Critical, 4 High, 15 Medium, 13 Low. **Không còn lỗi nào `Open`.** DEF-33 đã sửa trong code, chờ kiểm lại với Gemini thật. Lỗi mới mở từ DEF-34.
+- 34 lỗi: 1 Critical, 4 High, 16 Medium, 13 Low. **Không còn lỗi nào `Open`.** DEF-34 đã sửa trong code, chờ kiểm lại với Gemini thật. Lỗi mới mở từ DEF-35.
 - DEF-01…27 do Tester tìm khi đối chiếu AC. DEF-28 tìm thấy khi rà mã, DEF-29…31 đã sửa trước đợt đối chiếu; cả bốn ghi lần đầu ở [PR #14](https://github.com/huukhanhh/LingoCraft-AI/pull/14).
 - Chưa có lỗi từ người dùng vì chưa chạy UAT.
 
@@ -50,7 +50,8 @@ Mã TC tra ở [test-cases.md](../05-development/test-cases.md) §2.
 | DEF-30 | Thiếu biến môi trường nhưng API vẫn khởi động | US-SETUP-01-AC03 | High | Verified | [#12](https://github.com/huukhanhh/LingoCraft-AI/pull/12) | TC-SETUP-01-11, -12 | Developer (review PR) |
 | DEF-31 | Mở lại lịch AI đã áp dụng bị tính thêm lượt | US-SETUP-03-AC03 | Medium | Verified | [#13](https://github.com/huukhanhh/LingoCraft-AI/pull/13) | TC-PLAN-01 T6 | Developer |
 | DEF-32 | Chưa có khoá Places thì không tạo được lịch AI | US-PLAN-01 | High | Verified | [#23](https://github.com/huukhanhh/LingoCraft-AI/pull/23) | TC-PLAN-01-13, -17 | Tester |
-| DEF-33 | Gemini thật trả lời quá 20 giây, không tạo được lịch 3 ngày | US-PLAN-01, NFR-01 | High | Fixed | [#25](https://github.com/huukhanhh/LingoCraft-AI/pull/25) | TC-PLAN-01-18, -19, -20 | Tester |
+| DEF-33 | Gemini thật trả lời quá 20 giây, không tạo được lịch 3 ngày | US-PLAN-01, NFR-01 | High | Verified | [#25](https://github.com/huukhanhh/LingoCraft-AI/pull/25) | TC-PLAN-01-18, -19, -20 | Tester |
+| DEF-34 | Lịch AI có ngày chỉ 1–2 hoạt động, lặp địa điểm, sai tên | US-PLAN-01-AC01 | Medium | Fixed | [#26](https://github.com/huukhanhh/LingoCraft-AI/pull/26) | TC-PLAN-01-21, -22, -23 | Tester |
 
 ## 2. Tái hiện, mong đợi
 
@@ -129,6 +130,13 @@ Mọi lỗi tái hiện bằng tài khoản `@example.test` hoặc dữ liệu g
 
 1. Tạo lịch AI cho chuyến Đà Nẵng 3 ngày, 2 người, nhịp vừa phải.
 2. Thực tế: một lần Google trả 503 sau 2,9 giây, hai lần quá giờ ở 21 giây; không lần nào ra lịch. Mong đợi (NFR-01): có kết quả trong 30 giây. Chưa rõ do model chậm hay Google đang quá tải.
+3. Kiểm lại trên commit 91b3c97 với Flash-Lite: 3, 5, 7 ngày mất 3,3, 4,6 và 10,9 giây. Flash dòng 3.8 với giới hạn 27 giây chưa thử lại.
+
+**DEF-34.** Web thật, commit 91b3c97, model Flash-Lite, chưa có khoá Places, 24/12/2026.
+
+1. Tạo lịch AI cho chuyến Đà Nẵng 3, 5 và 7 ngày, 2 người, nhịp vừa phải.
+2. Thực tế: có ngày chỉ 1 hoặc 2 hoạt động; chuyến 7 ngày có Bảo tàng Điêu khắc Chăm ở ngày 1 và "Bảo tàng, Đường 2 Tháng 9" ở ngày 6; Chùa Linh Ứng bị viết sai. Mong đợi (ai-contract §6): 3–5 hoạt động mỗi ngày, không trùng nơi.
+3. Phần sửa bắt được ngày thiếu và tên khác dấu. Một nơi có hai tên khác hẳn nhau, tên và địa chỉ sai chỉ giảm nhờ prompt; kiểm chắc được khi có khoá Places.
 
 ## 3. Quy tắc cập nhật
 

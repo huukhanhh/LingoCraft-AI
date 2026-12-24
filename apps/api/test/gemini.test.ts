@@ -8,7 +8,7 @@ const input = {
   destination: 'Huế',
   travelerCount: 3,
   interests: [],
-  pace: 'vua_phai' as const,
+  pace: 'thu_tha' as const,
 };
 const env = loadEnv({
   WEB_ORIGIN: 'http://localhost',
@@ -185,4 +185,56 @@ it('TC-PLAN-01-20 (DEF-33): không gọi lại khi còn dưới 12 giây, log qu
     code: 'ai-timeout',
     cause: { geminiReason: 'timeout', geminiCalls: 1 },
   });
+});
+const dayOf = (day: number, names: string[]) => ({
+  day,
+  activities: names.map((placeName, i) => ({
+    title: 'Tham quan',
+    placeName,
+    startTime: `0${7 + i}:00`,
+    estimatedCostPerPerson: 0,
+  })),
+});
+const oneDay = { ...input, days: 1, pace: 'vua_phai' as const };
+const noPlaces = { ...env, PLACES_API_KEY: undefined };
+const short = { days: [dayOf(1, ['Chợ Hàn', 'Cầu Rồng'])] };
+const full = { days: [dayOf(1, ['Chợ Hàn', 'Cầu Rồng', 'Biển Mỹ Khê'])] };
+it('TC-PLAN-01-21 (DEF-34): yêu cầu số hoạt động tối thiểu, ngày thiếu thì xin lại một lần', async () => {
+  const send = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(reply(short))
+    .mockResolvedValueOnce(reply(full));
+  expect(await generate(oneDay, noPlaces, send)).toMatchObject({
+    preview: { length: 3 },
+    geminiCalls: 2,
+    retryReason: 'too-few-activities',
+    shortDays: 0,
+  });
+  const { generationConfig } = JSON.parse(String(send.mock.calls[0]?.[1]?.body));
+  const day = generationConfig.responseJsonSchema.properties.days.items;
+  expect(day.properties.activities.minItems).toBe(3);
+});
+it.each([
+  ['vẫn thiếu', async () => reply(short)],
+  ['Gemini trả 503', async () => new Response(null, { status: 503 })],
+  ['sai schema', async () => reply('{')],
+  [
+    'quá giờ',
+    async () => {
+      throw Object.assign(new Error(), { name: 'TimeoutError' });
+    },
+  ],
+])('TC-PLAN-01-22 (DEF-34): lần xin lại %s thì trả lịch của lần đầu', async (_, second) => {
+  const send = vi.fn<typeof fetch>(second).mockResolvedValueOnce(reply(short));
+  expect(await generate(oneDay, noPlaces, send)).toMatchObject({
+    preview: { length: 2 },
+    geminiCalls: 2,
+    shortDays: 1,
+  });
+  expect(send).toHaveBeenCalledTimes(2);
+});
+it('TC-PLAN-01-23 (DEF-34): nhận ra cùng một nơi khi khác dấu, chữ hoa hoặc phần địa chỉ', () => {
+  const names = ['Chùa Linh Ứng, Sơn Trà', 'chùa Linh Úng, Đà Nẵng', 'Chợ Hàn', 'Chợ Cồn'];
+  const rows = normalizePlan({ days: [dayOf(1, names)] }, oneDay);
+  expect(rows.map((row) => row.placeName)).toEqual([names[0], 'Chợ Hàn', 'Chợ Cồn']);
 });

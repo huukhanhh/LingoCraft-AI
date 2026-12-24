@@ -40,7 +40,7 @@ Các dòng **MVP** ghi nhận phần tích hợp trên nhánh `feat/trekmate-mvp
 |---|---|---|---|---|---|
 | US-SETUP-01 Khởi tạo dự án, deploy | 3 | Tech Lead | Done | [#3](https://github.com/huukhanhh/LingoCraft-AI/pull/3) | Đã deploy: [web](https://trekmate-web-chi.vercel.app), [API](https://trekmate-eight.vercel.app/api/v1/health) |
 | US-SETUP-02 Xác thực phiên, vai trò | 3 | Tech Lead | Done | [#4](https://github.com/huukhanhh/LingoCraft-AI/pull/4) | Middleware + bộ guard, 4 AC có test giả và test Emulator, test Security Rules |
-| US-SETUP-03 Log, giới hạn lượt, secret | 2 | Developer | In review | MVP | Chờ kiểm với Gemini thật: log, hạn mức 5 lượt mỗi ngày [PROP], cache 24 giờ cả khi đã áp dụng |
+| US-SETUP-03 Log, giới hạn lượt, secret | 2 | Developer | In review | MVP | Đã kiểm với Gemini thật: log, hạn mức 5 lượt mỗi ngày [PROP], dùng lại kết quả trong 24 giờ. Chờ khoá Places |
 | US-AUTH-02 Đăng ký | 3 | Thành viên 1 | Done | [#8](https://github.com/huukhanhh/LingoCraft-AI/pull/8) | Dùng A-2; mật khẩu 8–128 ký tự [PROP]; ô nhập mã và Gửi lại mã làm ở US-AUTH-03 |
 | US-AUTH-03 Xác minh OTP | 5 | Thành viên 1 | Done | [#9](https://github.com/huukhanhh/LingoCraft-AI/pull/9) | Dùng A-2; SMTP thật chờ nhóm cấu hình (DEC-10), test dùng mailer giả; kèm khung USER-01 rỗng |
 | US-AUTH-01 Đăng nhập | 2 | Thành viên 1 | Done | [#10](https://github.com/huukhanhh/LingoCraft-AI/pull/10) | GET /me; chặn `/app/*` theo trạng thái; kèm khung AUTH-05 (bị khoá) cho AC04, US-AUTH-05 làm đủ |
@@ -55,7 +55,7 @@ Các dòng **MVP** ghi nhận phần tích hợp trên nhánh `feat/trekmate-mvp
 | US-TRIP-01 Danh sách chuyến | 2 | Developer | Done | MVP | Danh sách theo thành viên và ngày về, giờ Việt Nam |
 | US-TRIP-02 Tạo chuyến | 3 | Developer | Done | MVP | Kiểm tra ngày và số người, tránh tạo trùng |
 | US-TRIP-03 Tổng quan chuyến | 3 | Developer | Done | MVP | Thành viên, lịch, công việc và ngân sách |
-| US-PLAN-01 Lịch trình AI + xem trước | 8 | Developer | In review | MVP | Chờ khoá Gemini và Places: Gemini, kiểm tra địa điểm qua Places, xem trước và xác nhận thay thế |
+| US-PLAN-01 Lịch trình AI + xem trước | 8 | Developer | In review | MVP | Đã tạo và áp dụng lịch với Gemini thật. Chờ khoá Places để kiểm xác minh địa điểm |
 | US-PLAN-02 Timeline, chỉnh tay | 5 | Developer | In review | MVP | Phần xác minh địa điểm chờ khoá Places: thêm, sửa, xoá, đổi thứ tự bằng nút, cảnh báo trùng giờ |
 | US-COLLAB-01 Mời link/QR, tham gia | 5 | Developer | Done | MVP | Link và QR, thời hạn 7 ngày, thu hồi và tham gia |
 | US-COLLAB-03 Checklist realtime | 5 | Developer | Done | MVP | Đồng bộ Firestore và đọc lại qua API khi cần |

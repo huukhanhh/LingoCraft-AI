@@ -6,17 +6,18 @@
 
 ## TL;DR
 
-- **Chưa đủ điều kiện phát hành v1.0.0.** Chưa chạy UAT, và bản trên web còn thiếu khoá Gemini, Places, Maps nên chưa kiểm được lịch AI và bản đồ thật.
-- Bản kiểm: commit [021b43c](https://github.com/huukhanhh/LingoCraft-AI/commit/021b43c), ngày 24/12/2026.
-- Test tự động: 187/187 đạt, thêm 30/30 trên Firebase Emulator.
+- **Chưa đủ điều kiện phát hành v1.0.0.** Chưa chạy UAT, và bản trên web còn thiếu khoá Places, Maps nên chưa kiểm được xác minh địa điểm và bản đồ thật.
+- Lịch AI đã chạy với Gemini thật: 3, 5, 7 ngày mất 3,3–10,9 giây.
+- Bản kiểm: commit [91b3c97](https://github.com/huukhanhh/LingoCraft-AI/commit/91b3c97), ngày 24/12/2026.
+- Test tự động: 198/198 đạt, thêm 33/33 trên Firebase Emulator.
 - 136/137 AC trong phạm vi đạt trên môi trường giả lập. AC còn lại chờ PO chọn kênh hỗ trợ.
-- 31 lỗi đã ghi nhận, đều đã sửa và kiểm lại.
+- 34 lỗi đã ghi nhận, 33 đã kiểm lại; DEF-34 đã sửa, chờ kiểm lại trên web.
 
 ## 1. Phạm vi
 
 - **Kiểm:** 27 story, 137 AC trong [bảng story](../05-development/README.md).
 - **Không đối chiếu:** US-AUTH-04 (quên mật khẩu) và US-TRIP-04 (trang giới thiệu), 3 AC. Hai story này xếp "Sau MVP" nhưng màn hình đã có trên web.
-- **Còn In review:** US-SETUP-03, US-PLAN-01, 02, 03 chờ khoá Gemini, Places, Maps; US-BUDGET-05 chờ quét QR bằng ứng dụng ngân hàng; US-ADMIN-01 chờ thử email thật.
+- **Còn In review:** US-SETUP-03, US-PLAN-01, 02, 03 chờ khoá Places, Maps; US-BUDGET-05 chờ quét QR bằng ứng dụng ngân hàng; US-ADMIN-01 chờ thử email thật.
 
 ## 2. Môi trường
 
@@ -24,21 +25,21 @@
 |---|---|---|
 | CI trên GitHub | Test tự động, quét secret trong bundle | Cả Firebase Emulator |
 | Máy kiểm thử, 24/12/2026 | Đối chiếu AC, đo giao diện | Chromium, 360, 390 và 1280 px; Firebase Emulator; AI, Places, Maps, email là bản giả |
-| Web thật [trekmate-web-chi.vercel.app](https://trekmate-web-chi.vercel.app), API [trekmate-eight.vercel.app](https://trekmate-eight.vercel.app/api/v1/health) | Health, bundle, form hồ sơ khi đã đăng nhập (commit 884bfd8) | Chrome. Đăng ký nhận OTP và đăng nhập đã chạy với hộp thư thật ở bản trước PR #16, chưa thử lại trên bản hiện tại |
+| Web thật [trekmate-web-chi.vercel.app](https://trekmate-web-chi.vercel.app), API [trekmate-eight.vercel.app](https://trekmate-eight.vercel.app/api/v1/health) | Health, bundle, form hồ sơ khi đã đăng nhập (commit 884bfd8); lịch AI với Gemini thật (commit 91b3c97) | Chrome. Đăng ký nhận OTP và đăng nhập đã chạy với hộp thư thật ở bản trước PR #16, chưa thử lại trên bản hiện tại |
 
-Vai trò người kiểm: Tester. Các đợt đối chiếu AC chạy trên commit 97f1e39, 2a89575 và 1aa8ec0; phần sửa sau đó được kiểm lại theo từng lỗi, không đi lại toàn bộ AC trên commit 021b43c. Đợt kiểm bổ sung trên commit 0113515 đi thử bằng trình duyệt US-AUTH-03-AC03…05, US-BUDGET-01-AC02, US-BUDGET-05-AC05, US-COLLAB-01-AC05 và AC06.
+Vai trò người kiểm: Tester. Các đợt đối chiếu AC chạy trên commit 97f1e39, 2a89575 và 1aa8ec0; phần sửa sau đó được kiểm lại theo từng lỗi, không đi lại toàn bộ AC trên commit 91b3c97. Đợt kiểm bổ sung trên commit 0113515 đi thử bằng trình duyệt US-AUTH-03-AC03…05, US-BUDGET-01-AC02, US-BUDGET-05-AC05, US-COLLAB-01-AC05 và AC06.
 
 ## 3. Kết quả tự động
 
 | Phần | Số test | Đạt | Lỗi |
 |---|---:|---:|---:|
 | `packages/shared` | 16 | 16 | 0 |
-| `apps/api` | 82 | 82 | 0 |
+| `apps/api` | 93 | 93 | 0 |
 | `apps/web` | 89 | 89 | 0 |
-| **Tổng** | **187** | **187** | **0** |
-| Firebase Emulator | 30 | 30 | 0 |
+| **Tổng** | **198** | **198** | **0** |
+| Firebase Emulator | 33 | 33 | 0 |
 
-CI: [lần chạy trên 021b43c](https://github.com/huukhanhh/LingoCraft-AI/actions/runs/51615075938).
+CI: [lần chạy trên 91b3c97](https://github.com/huukhanhh/LingoCraft-AI/actions/runs/51627378504).
 
 ## 4. Phủ AC
 
@@ -61,7 +62,7 @@ CI: [lần chạy trên 021b43c](https://github.com/huukhanhh/LingoCraft-AI/acti
 | US-TRIP-01 | 4 | 4 | — |
 | US-TRIP-02 | 5 | 5 | — |
 | US-TRIP-03 | 4 | 4 | — |
-| US-PLAN-01 | 8 | 8 | AI, Places giả |
+| US-PLAN-01 | 8 | 8 | Places giả. Gemini thật: tạo, áp dụng, dùng lại kết quả và chặn lượt thứ 6 đều đạt |
 | US-PLAN-02 | 8 | 8 | Places giả |
 | US-PLAN-03 | 9 | 9 | Maps, Places giả |
 | US-COLLAB-01 | 8 | 8 | AC08 kiểm bằng đọc code |
@@ -82,7 +83,7 @@ Luồng lấy từ [prototype-screens.md](../02-design-system/prototype-screens.
 | Luồng | Kết quả trên môi trường giả lập | Lỗi đã gặp | Còn kiểm trên web thật |
 |---|---|---|---|
 | FLOW-01 Đăng ký, xác minh, đăng nhập | Đạt | DEF-07 | Đi lại với hộp thư thật; lần chạy được gần nhất là bản trước PR #16 |
-| FLOW-02 Tạo chuyến, lịch trình, bản đồ | Đạt với AI và bản đồ giả | DEF-04, 05, 09, 10, 12, 19, 20, 26 | Lịch AI, xác minh địa điểm, bản đồ (cần khoá) |
+| FLOW-02 Tạo chuyến, lịch trình, bản đồ | Đạt với AI và bản đồ giả | DEF-04, 05, 09, 10, 12, 19, 20, 26 | Lịch AI đã chạy; còn xác minh địa điểm và bản đồ (cần khoá) |
 | FLOW-03 Mời bạn, chia việc | Đạt với hai phiên | DEF-11, 13, 14, 15 | Hai thiết bị khác mạng |
 | FLOW-04 Ngân sách, quyết toán | Đạt | DEF-03, 16, 17, 21, 23, 24, 25 | Quét VietQR, dừng trước khi chuyển tiền |
 | FLOW-05 Khoá tài khoản | Đạt | DEF-27 | Email báo khoá qua SMTP thật |
@@ -91,7 +92,7 @@ Luồng lấy từ [prototype-screens.md](../02-design-system/prototype-screens.
 
 | Mã | Ngưỡng | Giá trị đo | Cách đo | Đạt? |
 |---|---|---|---|---|
-| NFR-01 | 95% yêu cầu lịch AI trả kết quả hoặc lỗi trong 30 giây | [TBD: đo ở web thật sau khi có khoá Gemini]. Với AI giả bị treo, API báo quá giờ sau khoảng 20 giây | Log `ai-plan` | Chưa đo |
+| NFR-01 | 95% yêu cầu lịch AI trả kết quả hoặc lỗi trong 30 giây | Web thật, 24/12/2026: 6/6 yêu cầu trả lời trong 30 giây. Flash-Lite 3 lịch trong 3,3, 4,6 và 10,9 giây; Flash dòng 3.8 cả 3 lần báo lỗi sau 2,9–21 giây. [TBD: thêm mẫu để kết luận 95%] | Log `ai-plan` | Đạt trên 6 mẫu |
 | NFR-02 | Uptime ≥ 99,5% | [TBD: đo ở dịch vụ giám sát, chưa cài] | Gọi trang chủ và API mỗi 5 phút | Chưa đo |
 | NFR-03 | 100% marker có toạ độ từ Places | Với Places giả: địa điểm không khớp không có toạ độ, không lên bản đồ. [TBD: 10 chuyến mẫu với Places thật] | TC-PLAN-01 T1 | Chưa đo |
 | NFR-04 | Chênh lệch dự toán và thực chi ≤ 10% | [TBD: đo ở chuyến thử có ghi đủ chi phí] | So sánh theo chuyến | Chưa đo |
@@ -109,10 +110,10 @@ Luồng lấy từ [prototype-screens.md](../02-design-system/prototype-screens.
 | Mức độ | Đã ghi nhận | Đã sửa và kiểm lại | Còn mở |
 |---|---:|---:|---:|
 | Critical | 1 | 1 | 0 |
-| High | 2 | 2 | 0 |
-| Medium | 15 | 15 | 0 |
+| High | 4 | 4 | 0 |
+| Medium | 16 | 15 | 1 |
 | Low | 13 | 13 | 0 |
-| **Tổng** | **31** | **31** | **0** |
+| **Tổng** | **34** | **33** | **1** |
 
 Chi tiết: [Defect Log](./defect-log.md).
 
@@ -120,7 +121,7 @@ Chi tiết: [Defect Log](./defect-log.md).
 
 Đối chiếu [tiêu chí phát hành](../00-ai-harness/release-skill.md) §5: không còn lỗi Critical hay High, CI xanh. Còn thiếu:
 
-1. Tech Lead đặt khoá Gemini, Places, Maps trên Vercel; Tester kiểm lại US-SETUP-03, US-PLAN-01, 02, 03.
+1. Tester kiểm lại DEF-34 trên web. Tech Lead đặt khoá Places, Maps trên Vercel; Tester kiểm lại US-SETUP-03, US-PLAN-01, 02, 03.
 2. Tester quét thử VietQR và nhận thử email khoá tài khoản.
 3. PO chọn kênh hỗ trợ cho màn tài khoản bị khoá.
 4. Nhóm chạy [UAT](./uat-plan.md), PO ghi quyết định vào [uat-result.md](./uat-result.md).

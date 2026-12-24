@@ -27,7 +27,7 @@ interface StoredPlan {
   preview?: Activity[];
   errorCode?: ErrorCode;
 }
-const promptVersion = 'p1';
+const promptVersion = 'p2';
 function response(data: StoredPlan): PlanResponse {
   if (data.status === 'failed')
     throw new AppError(data.errorCode ?? 'ai-invalid-output', 'Không thể tạo lịch trình lần này.');
@@ -146,7 +146,7 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
       if (reservation.cached) return reservation.cached;
       const fields = { uid, tripId: trip.id, requestId: ref.id, model, promptVersion };
       try {
-        const { preview, geminiCalls, inputTokens, outputTokens } = await generate(
+        const { preview, ...stats } = await generate(
           reservation.input,
           env,
           ctx.deps.fetch ?? fetch,
@@ -165,9 +165,7 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
           status: 'succeeded',
           activities: preview.length,
           verifiedRatio: preview.filter((p) => p.verified).length / preview.length,
-          geminiCalls,
-          inputTokens,
-          outputTokens,
+          ...stats,
         });
         return { status: 'succeeded', requestId: ref.id, preview };
       } catch (e) {

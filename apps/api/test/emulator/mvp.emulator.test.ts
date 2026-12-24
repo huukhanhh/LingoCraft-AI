@@ -263,7 +263,7 @@ it('TC-ITEM, TC-PLAN-01 T5/T6/T8: lưu thứ tự, cache, giới hạn, áp dụ
     request(api)
       .post(path + '/ai-plans')
       .set(auth)
-      .send({ interests: [], pace: 'vua_phai', note });
+      .send({ interests: [], pace: 'thu_tha', note });
   await generate(member.auth).expect(403);
   const { requestId } = (await generate(owner.auth).expect(200)).body;
   expect((await generate(owner.auth).expect(200)).body.requestId).toBe(requestId);
@@ -363,7 +363,7 @@ it('TC-PLAN-01-10 (DEF-12): yêu cầu AI khác đầu vào khi đang chạy →
     request(api)
       .post(base + '/trips/' + id + '/ai-plans')
       .set(owner.auth)
-      .send({ interests: [], pace: 'vua_phai', note });
+      .send({ interests: [], pace: 'thu_tha', note });
   const first = generate('A').then((res) => res);
   await calling;
   expect((await generate('B').expect(409)).body.error.code).toBe('ai-in-progress');
@@ -412,8 +412,8 @@ it('TC-SETUP-03-02: lỗi dịch vụ hoàn lượt, đầu ra sai trừ lượt
   await call().expect(503);
   await call().expect(502);
   await call().expect(429);
-  // Lần đầu gọi lại một lần vì 503 (TC-PLAN-01-18), lần sau một lượt gọi
-  expect(send).toHaveBeenCalledTimes(3);
+  // Lần đầu gọi lại một lần vì 503 (TC-PLAN-01-18), lần sau gọi lại một lần vì thiếu ngày
+  expect(send).toHaveBeenCalledTimes(4);
   expect(JSON.stringify(log.mock.calls)).not.toContain(note);
   expect(log).toHaveBeenCalledWith(
     'warn',
@@ -442,7 +442,7 @@ it('TC-PLAN-01-17 (DEF-32): chưa có khoá Places vẫn tạo và áp dụng đ
   ).body;
   const plans = base + '/trips/' + id + '/ai-plans';
   const { requestId, preview } = (
-    await request(api).post(plans).set(owner.auth).send({ interests: [], pace: 'vua_phai' })
+    await request(api).post(plans).set(owner.auth).send({ interests: [], pace: 'thu_tha' })
   ).body;
   expect(preview).toHaveLength(8);
   await request(api)

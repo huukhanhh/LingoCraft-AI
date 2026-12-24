@@ -10,12 +10,12 @@ skill: 00-ai-harness/release-skill.md
 
 **Từ viết tắt trong file:** T5 (tuần 5 đề cương), QA (Quality Assurance), UAT (User Acceptance Testing), MVP (Minimum Viable Product), PO (Product Owner). Nghĩa đầy đủ ở [glossary.md](../00-ai-harness/glossary.md).
 
-**Chưa phát hành v1.0.0.** Còn thiếu UAT và khoá Gemini, Places, Maps trên web. Chi tiết ở [test-report.md](./test-report.md) §8.
+**Chưa phát hành v1.0.0.** Còn thiếu UAT và khoá Places, Maps trên web. Chi tiết ở [test-report.md](./test-report.md) §8.
 
 | # | Đầu ra đề cương | File | Module | Trạng thái |
 |---|---|---|---|---|
-| 1 | Báo cáo kiểm thử | [test-report.md](./test-report.md) | `release-qa` | Có số liệu trên môi trường giả lập; còn kiểm trên web thật |
-| 2 | Defect Log | [defect-log.md](./defect-log.md) | `release-qa` | 31 lỗi, đều đã kiểm lại |
+| 1 | Báo cáo kiểm thử | [test-report.md](./test-report.md) | `release-qa` | Có số liệu trên môi trường giả lập và lịch AI thật; còn kiểm Places, Maps trên web |
+| 2 | Defect Log | [defect-log.md](./defect-log.md) | `release-qa` | 34 lỗi, 33 đã kiểm lại |
 | 3 | UAT | [uat-plan.md](./uat-plan.md), [uat-result.md](./uat-result.md), [phiếu](../07-showcase/phieu-nhom.xlsx) | `release-uat` | Có kế hoạch; chưa chạy |
 | 4 | MVP đã deploy | [deploy-checklist.md](./deploy-checklist.md) | `release-deploy` | Bản thử đang chạy; chưa phát hành v1.0.0 |
 | 5 | Release Notes | [release-notes.md](./release-notes.md) | `release-deploy` | Bản nháp |
@@ -26,5 +26,5 @@ skill: 00-ai-harness/release-skill.md
 | Môi trường | URL | Commit | Ngày |
 |---|---|---|---|
 | Preview | Chưa dựng | | |
-| Production (bản thử) | [Web](https://trekmate-web-chi.vercel.app), [API](https://trekmate-eight.vercel.app/api/v1/health) | 884bfd8 | 24/12/2026 |
+| Production (bản thử) | [Web](https://trekmate-web-chi.vercel.app), [API](https://trekmate-eight.vercel.app/api/v1/health) | 91b3c97 | 24/12/2026 |
 | Production v1.0.0 | | | |
