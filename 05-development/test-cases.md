@@ -184,17 +184,17 @@ Cuối Sprint 1 và Sprint 2 thêm một dòng tổng: số TC, pass/fail, số 
 | DEF-13 | TC-COLLAB-03-08 | Hạn công việc hiện dạng yyyy-mm-dd | Low | Đã sửa (PR #18), Tester kiểm lại đạt |
 | DEF-14 | TC-COLLAB-01-09 | Lời mời đã thu hồi không có đường về | Low | Đã sửa (PR #18), Tester kiểm lại đạt |
 | DEF-15 | TC-COLLAB-01-10 | Chữ "Hết hạn" trên link mời dễ đọc nhầm | Low | Đã sửa (PR #18), Tester kiểm lại đạt |
-| DEF-16 | TC-BUDGET-03-05, -06 | Mất phản hồi khi thêm khoản chi, số tiền sửa sau đó bị bỏ | Medium | Đã sửa, chờ Tester kiểm lại |
-| DEF-17 | TC-BUDGET-01-05, 03-07, 05-05, TC-AUTH-06-06 | Form ngân sách, hồ sơ chỉ báo lỗi bằng bong bóng tiếng Anh | Medium | Đã sửa, chờ Tester kiểm lại |
-| DEF-18 | TC-AUTH-06-06 | Số điện thoại sai hiện nguyên biểu thức kiểm tra | Medium | Đã sửa, chờ Tester kiểm lại |
-| DEF-19 | TC-PLAN-03-07 | Khoá Google Maps bị từ chối mà không có thông báo | Medium | Đã sửa, chờ Tester kiểm lại |
-| DEF-20 | TC-PLAN-03-05 | Áp dụng tuyến làm giờ bị ngược mà không nhắc | Medium | Đã sửa, chờ Tester kiểm lại |
-| DEF-21 | TC-BUDGET-02-06 | Thanh tiến độ xanh cả khi vượt hạn mức | Low | Đã sửa, chờ Tester kiểm lại |
-| DEF-22 | Chromium | Ảnh đại diện không vuông bị méo | Low | Đã sửa, chờ Tester kiểm lại |
-| DEF-23 | TC-BUDGET-05-06, -07 | VietQR ghi số tiền không định dạng, thiếu link quay về | Low | Đã sửa, chờ Tester kiểm lại |
-| DEF-24 | TC-BUDGET-03-08, TC-SYS-01-06 | Ngày chi dạng yyyy-mm-dd; tab không sáng ở màn con | Low | Đã sửa, chờ Tester kiểm lại |
-| DEF-25 | TC-BUDGET-01-05 | Màn hạn mức thiếu số tiền mỗi người và nút Huỷ | Low | Đã sửa, chờ Tester kiểm lại |
-| DEF-26 | TC-PLAN-03-06 | Tuyến đã ngắn nhất vẫn cho Áp dụng | Low | Đã sửa, chờ Tester kiểm lại |
-| DEF-27 | TC-ADMIN-02-04, TC-ADMIN-01/02 | Nhật ký chỉ có mã tài khoản; tìm tên phân biệt hoa thường | Low | Đã sửa, chờ Tester kiểm lại |
+| DEF-16 | TC-BUDGET-03-05, -06 | Mất phản hồi khi thêm khoản chi, số tiền sửa sau đó bị bỏ | Medium | Đã sửa (PR #19), Tester kiểm lại đạt |
+| DEF-17 | TC-BUDGET-01-05, 03-07, 05-05, TC-AUTH-06-06 | Form ngân sách, hồ sơ chỉ báo lỗi bằng bong bóng tiếng Anh | Medium | Đã sửa (PR #19), Tester kiểm lại đạt |
+| DEF-18 | TC-AUTH-06-06 | Số điện thoại sai hiện nguyên biểu thức kiểm tra | Medium | Đã sửa (PR #19), Tester kiểm lại đạt |
+| DEF-19 | TC-PLAN-03-07 | Khoá Google Maps bị từ chối mà không có thông báo | Medium | Đã sửa (PR #19), Tester kiểm lại đạt |
+| DEF-20 | TC-PLAN-03-05 | Áp dụng tuyến làm giờ bị ngược mà không nhắc | Medium | Đã sửa (PR #19), Tester kiểm lại đạt |
+| DEF-21 | TC-BUDGET-02-06 | Thanh tiến độ xanh cả khi vượt hạn mức | Low | Đã sửa (PR #19), Tester kiểm lại đạt |
+| DEF-22 | Chromium | Ảnh đại diện không vuông bị méo | Low | Đã sửa (PR #19), Tester kiểm lại đạt |
+| DEF-23 | TC-BUDGET-05-06, -07 | VietQR ghi số tiền không định dạng, thiếu link quay về | Low | Đã sửa (PR #19), Tester kiểm lại đạt |
+| DEF-24 | TC-BUDGET-03-08, TC-SYS-01-06 | Ngày chi dạng yyyy-mm-dd; tab không sáng ở màn con | Low | Đã sửa (PR #19), Tester kiểm lại đạt |
+| DEF-25 | TC-BUDGET-01-05 | Màn hạn mức thiếu số tiền mỗi người và nút Huỷ | Low | Đã sửa (PR #19), Tester kiểm lại đạt |
+| DEF-26 | TC-PLAN-03-06 | Tuyến đã ngắn nhất vẫn cho Áp dụng | Low | Đã sửa (PR #19), Tester kiểm lại đạt |
+| DEF-27 | TC-ADMIN-02-04, TC-ADMIN-01/02 | Nhật ký chỉ có mã tài khoản; tìm tên phân biệt hoa thường | Low | Đã sửa (PR #19), Tester kiểm lại đạt |
 
 T5 chuyển bảng này thành Defect Log (module GĐ5 `release-qa`).

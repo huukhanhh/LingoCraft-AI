@@ -32,42 +32,46 @@ Trạng thái: `Todo` → `In progress` → `In review` → `Done`. Người nh�
 
 Các dòng **MVP** ghi nhận phần tích hợp trên nhánh `feat/trekmate-mvp-integration`, tái sử dụng [PR #7](https://github.com/huukhanhh/LingoCraft-AI/pull/7) trên nền `main` đã có [PR #12](https://github.com/huukhanhh/LingoCraft-AI/pull/12). Xem [test case và kết quả](./test-cases.md#3-kết-quả-theo-sprint). Trạng thái ở đây chưa tính nghiệm thu của PO, UAT hay deploy thật.
 
+Đối chiếu AC ngày 24/12/2026 trên `main` b7f0df1: Tester kiểm bằng trình duyệt với API chạy trên Firebase Emulator, AI, địa điểm và bản đồ giả lập; 27 lỗi tìm ra (DEF-01…27) đã sửa và kiểm lại đạt. `Done` nghĩa là đạt trên Emulator. Story cần khoá Gemini, Places hoặc Maps thật giữ `In review` cho tới khi Tech Lead đặt khoá trên Vercel và Tester kiểm lại.
+
 ### Sprint 1 — T3 Develop I (24 điểm)
 
 | Story | Điểm | Người nhận | Trạng thái | PR | Ghi chú |
 |---|---|---|---|---|---|
-| US-SETUP-01 Khởi tạo dự án, deploy | 3 | Tech Lead | Done (trừ deploy) | [#3](https://github.com/huukhanhh/LingoCraft-AI/pull/3) | AC01 phần deploy chờ Tech Lead tạo 2 project Vercel |
+| US-SETUP-01 Khởi tạo dự án, deploy | 3 | Tech Lead | Done | [#3](https://github.com/huukhanhh/LingoCraft-AI/pull/3) | Đã deploy: [web](https://trekmate-web-chi.vercel.app), [API](https://trekmate-eight.vercel.app/api/v1/health) |
 | US-SETUP-02 Xác thực phiên, vai trò | 3 | Tech Lead | Done | [#4](https://github.com/huukhanhh/LingoCraft-AI/pull/4) | Middleware + bộ guard, 4 AC có test giả và test Emulator, test Security Rules |
-| US-SETUP-03 Log, giới hạn lượt, secret | 2 | Developer | In review | MVP | Log, hạn mức 5 lượt mỗi ngày [PROP], cache 24 giờ cả khi đã áp dụng |
+| US-SETUP-03 Log, giới hạn lượt, secret | 2 | Developer | In review | MVP | Chờ kiểm với Gemini thật: log, hạn mức 5 lượt mỗi ngày [PROP], cache 24 giờ cả khi đã áp dụng |
 | US-AUTH-02 Đăng ký | 3 | Thành viên 1 | Done | [#8](https://github.com/huukhanhh/LingoCraft-AI/pull/8) | Dùng A-2; mật khẩu 8–128 ký tự [PROP]; ô nhập mã và Gửi lại mã làm ở US-AUTH-03 |
 | US-AUTH-03 Xác minh OTP | 5 | Thành viên 1 | Done | [#9](https://github.com/huukhanhh/LingoCraft-AI/pull/9) | Dùng A-2; SMTP thật chờ nhóm cấu hình (DEC-10), test dùng mailer giả; kèm khung USER-01 rỗng |
 | US-AUTH-01 Đăng nhập | 2 | Thành viên 1 | Done | [#10](https://github.com/huukhanhh/LingoCraft-AI/pull/10) | GET /me; chặn `/app/*` theo trạng thái; kèm khung AUTH-05 (bị khoá) cho AC04, US-AUTH-05 làm đủ |
-| US-AUTH-05 Trạng thái khoá / hết phiên | 2 | Developer | In review | MVP | Phân biệt bị khoá và hết phiên, ghi nhớ trang cần trở lại |
-| US-AUTH-07 Sở thích du lịch | 2 | Developer | In review | MVP | Lưu hoặc bỏ qua sở thích, điền sẵn khi tạo lịch |
-| US-SYSTEM-01 Trang lỗi chung | 2 | Developer | In review | MVP | 403, 404, mất mạng, lỗi dịch vụ và thử lại |
+| US-AUTH-05 Trạng thái khoá / hết phiên | 2 | Developer | Done | MVP | Phân biệt bị khoá và hết phiên, ghi nhớ trang cần trở lại; kênh liên hệ hỗ trợ cụ thể (AC01) chờ PO chọn |
+| US-AUTH-07 Sở thích du lịch | 2 | Developer | Done | MVP | Lưu hoặc bỏ qua sở thích, điền sẵn khi tạo lịch |
+| US-SYSTEM-01 Trang lỗi chung | 2 | Developer | Done | MVP | 403, 404, mất mạng, lỗi dịch vụ và thử lại |
 
 ### Sprint 2 — T4 Develop II (34 điểm)
 
 | Story | Điểm | Người nhận | Trạng thái | PR | Ghi chú |
 |---|---|---|---|---|---|
-| US-TRIP-01 Danh sách chuyến | 2 | Developer | In review | MVP | Danh sách theo thành viên và ngày về, giờ Việt Nam |
-| US-TRIP-02 Tạo chuyến | 3 | Developer | In review | MVP | Kiểm tra ngày và số người, tránh tạo trùng |
-| US-TRIP-03 Tổng quan chuyến | 3 | Developer | In review | MVP | Thành viên, lịch, công việc và ngân sách |
-| US-PLAN-01 Lịch trình AI + xem trước | 8 | Developer | In review | MVP | Gemini, kiểm tra địa điểm qua Places, xem trước và xác nhận thay thế |
-| US-PLAN-02 Timeline, chỉnh tay | 5 | Developer | In review | MVP | Thêm, sửa, xoá, đổi thứ tự bằng nút, cảnh báo trùng giờ |
-| US-COLLAB-01 Mời link/QR, tham gia | 5 | Developer | In review | MVP | Link và QR, thời hạn 7 ngày, thu hồi và tham gia |
-| US-COLLAB-03 Checklist realtime | 5 | Developer | In review | MVP | Đồng bộ Firestore và đọc lại qua API khi cần |
-| US-COLLAB-04 Tạo, giao task | 3 | Developer | In review | MVP | Giao việc, hạn và trạng thái theo quyền |
+| US-TRIP-01 Danh sách chuyến | 2 | Developer | Done | MVP | Danh sách theo thành viên và ngày về, giờ Việt Nam |
+| US-TRIP-02 Tạo chuyến | 3 | Developer | Done | MVP | Kiểm tra ngày và số người, tránh tạo trùng |
+| US-TRIP-03 Tổng quan chuyến | 3 | Developer | Done | MVP | Thành viên, lịch, công việc và ngân sách |
+| US-PLAN-01 Lịch trình AI + xem trước | 8 | Developer | In review | MVP | Chờ khoá Gemini và Places: Gemini, kiểm tra địa điểm qua Places, xem trước và xác nhận thay thế |
+| US-PLAN-02 Timeline, chỉnh tay | 5 | Developer | In review | MVP | Phần xác minh địa điểm chờ khoá Places: thêm, sửa, xoá, đổi thứ tự bằng nút, cảnh báo trùng giờ |
+| US-COLLAB-01 Mời link/QR, tham gia | 5 | Developer | Done | MVP | Link và QR, thời hạn 7 ngày, thu hồi và tham gia |
+| US-COLLAB-03 Checklist realtime | 5 | Developer | Done | MVP | Đồng bộ Firestore và đọc lại qua API khi cần |
+| US-COLLAB-04 Tạo, giao task | 3 | Developer | Done | MVP | Giao việc, hạn và trạng thái theo quyền |
 
 ### Các chức năng bổ sung trong bản tích hợp MVP
 
-| Story theo [backlog](../03-requirements/product-backlog.md) | Phần đã triển khai | Cần xác minh khi phát hành |
-|---|---|---|
-| US-AUTH-06, US-COLLAB-02 | Sửa hồ sơ và ảnh, danh sách thành viên và lời mời | Kiểm tra trên Firebase thật |
-| US-PLAN-03 | Bản đồ, danh sách và đề xuất thứ tự tuyến theo khoảng cách đường chim bay | Kiểm tra ghim, quota và khoá Maps theo domain |
-| US-BUDGET-01…05 | Hạn mức, cảnh báo, khoản chi, quyết toán, thông tin nhận tiền và VietQR | Đọc QR bằng ứng dụng ngân hàng với dữ liệu thử, không chuyển khoản |
-| US-ADMIN-01/02 | Tìm tài khoản, khoá, mở khoá, email và nhật ký chỉ đọc | Thử nhận thông báo qua SMTP |
-| US-AUTH-04, US-TRIP-04 (sau MVP) | Yêu cầu thư đặt lại mật khẩu qua Firebase và trang giới thiệu | Kiểm tra đường dẫn đặt lại mật khẩu trên domain thật |
+| Story theo [backlog](../03-requirements/product-backlog.md) | Trạng thái | Phần đã triển khai | Cần xác minh khi phát hành |
+|---|---|---|---|
+| US-AUTH-06, US-COLLAB-02 | Done | Sửa hồ sơ và ảnh, danh sách thành viên và lời mời | Kiểm tra trên Firebase thật |
+| US-PLAN-03 | In review, chờ khoá Maps và Places | Bản đồ, danh sách và đề xuất thứ tự tuyến theo khoảng cách đường chim bay | Kiểm tra ghim, quota và khoá Maps theo domain |
+| US-BUDGET-01…04 | Done | Hạn mức, cảnh báo, khoản chi, quyết toán | Kiểm tra trên Firebase thật |
+| US-BUDGET-05 | In review, chờ quét QR thật | Thông tin nhận tiền và VietQR | Đọc QR bằng ứng dụng ngân hàng với dữ liệu thử, không chuyển khoản |
+| US-ADMIN-01 | In review, chờ thử email thật | Tìm tài khoản, khoá, mở khoá, email | Thử nhận thông báo qua SMTP |
+| US-ADMIN-02 | Done | Nhật ký chỉ đọc | Kiểm tra trên Firebase thật |
+| US-AUTH-04, US-TRIP-04 (sau MVP) | In review | Yêu cầu thư đặt lại mật khẩu qua Firebase và trang giới thiệu | Kiểm tra đường dẫn đặt lại mật khẩu trên domain thật |
 
 ## 3. Velocity
 
@@ -80,6 +84,6 @@ Các dòng **MVP** ghi nhận phần tích hợp trên nhánh `feat/trekmate-mvp
 
 | ID | File | Vấn đề | Đề xuất |
 |---|---|---|---|
-| DEV-R1 | `04-architecture/software-architecture.md` §6 | Chưa ghi cách Vercel cài monorepo cho project api (cần `@trekmate/shared` đã build) | Đã kiểm bằng `vercel build` ở máy (23/12): cài từ gốc repo, bundle có `@trekmate/shared`. Lỗi tìm ra: Vercel chọn `src/app.ts` làm entry → đổi tên thành `create-app.ts`. Chờ deploy thật xanh rồi đóng |
+| DEV-R1 | `04-architecture/software-architecture.md` §6 | Chưa ghi cách Vercel cài monorepo cho project api (cần `@trekmate/shared` đã build) | Đã kiểm bằng `vercel build` ở máy (23/12): cài từ gốc repo, bundle có `@trekmate/shared`. Lỗi tìm ra: Vercel chọn `src/app.ts` làm entry → đổi tên thành `create-app.ts`. Deploy thật đã chạy ngày 24/12 (PR #15), đóng |
 | DEV-R2 | `04-architecture/api-spec.md` §2 | Chưa nói chuyến **không tồn tại** trả gì ở `tripAccess` | Đã xử lý: PO chốt DEC-12 (trả `not-trip-member` như người ngoài), cập nhật §2 |
 | DEV-R3 | `02-design-system/prototype/index.html` AUTH-01…05 | Chữ nút đã đổi thành "Đăng ký"; bố cục trong prototype chưa có ảnh | Cập nhật prototype theo DEC-13 khi chạy lại GĐ2 |
