@@ -2,6 +2,15 @@
 
 > Kho lưu trữ tri thức tập trung (Single Source of Truth - SSOT) cho dự án **TrekMate — Ứng dụng Web Lên Kế Hoạch Du Lịch Thông Minh**. Toàn bộ tài liệu được chuẩn hóa bằng Markdown & Mermaid, liên kết chéo ngữ cảnh chặt chẽ nhằm cung cấp bối cảnh chuẩn xác cho AI Agent (chống Hallucination, kiểm soát Scope Creep).
 
+## Hồ sơ thực hành
+
+- [Bảng kiểm 36 đầu ra](./07-showcase/sdlc-index.md) · [Phiếu thu thập dữ liệu nhóm](./07-showcase/phieu-nhom.xlsx)
+- Tuần 1 · [Cơ hội](./01-discovery/opportunity-backlog.md) · [Kiểm chứng vấn đề](./01-discovery/problem-validation.md)
+- Tuần 5 · [Báo cáo, lỗi và nghiệm thu](./06-release/README.md) · [Hướng dẫn sử dụng](./06-release/user-guide.md)
+- Tuần 6 · [Hồ sơ trình bày](./07-showcase/README.md) · [Slide](./07-showcase/TrekMate.pptx) · [Video chạy thử](./07-showcase/demo.mp4)
+
+Phạm vi và kiến trúc dưới đây là mục tiêu của dự án. Xem [đối chiếu với bản thử c0e7be7](./07-showcase/value-evaluation.md) để biết giới hạn thực tế về tuyến đường và các mục chưa đo.
+
 ---
 
 ## 🗺️ Sơ đồ liên kết tri thức (Knowledge Graph)
@@ -138,8 +147,8 @@ graph TD
 │   ├── README.md                             # Trạng thái story Sprint 1–2, velocity
 │   ├── dev-setup.md                          # Cài đặt, lệnh, biến môi trường, deploy
 │   └── test-cases.md                         # Test case theo AC, test data, kết quả
-├── 06-release/                               # Verify & Release T5 (chưa bắt đầu)
+├── 06-release/                               # Verify & Release T5 (đã kiểm thử trên Cloud, chờ UAT)
 │   └── README.md                             # 6 đầu ra T5 ↔ file ↔ module, URL bản phát hành
-└── 07-showcase/                              # Validate & Showcase T6 (chưa bắt đầu)
+└── 07-showcase/                              # Validate & Showcase T6 (đã có hồ sơ và slide dự thảo)
     └── README.md                             # 6 đầu ra T6 ↔ file ↔ module
 ```

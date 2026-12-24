@@ -22,6 +22,10 @@ flowchart LR
 | PRD | Product Requirements Document | Tài liệu yêu cầu sản phẩm |
 | OKR, KR | Objectives and Key Results, Key Result | Mục tiêu và kết quả then chốt (O1–O5) |
 | KPI | Key Performance Indicator | Chỉ số đo kết quả |
+| AC | Acceptance Criteria | Tiêu chí để kiểm tra một câu chuyện người dùng |
+| UAT-Pn | UAT participant | Mã ẩn danh của một người trong vòng nghiệm thu, tách khỏi mã persona |
+| TC-Rnnn | Release test case | Ca kiểm tay đề xuất cho một AC ở bản ứng viên |
+| p95 | 95th percentile | Phân vị thứ 95 của các giá trị đo trong mẫu |
 | CSAT | Customer Satisfaction Score | Mức hài lòng người dùng |
 | MoSCoW | Must, Should, Could, Won't | 4 mức ưu tiên tính năng |
 | P0 / P1 / P2 | Priority 0/1/2 | Mức ưu tiên màn hình ở GĐ2 (P0 cần cho MVP) |
