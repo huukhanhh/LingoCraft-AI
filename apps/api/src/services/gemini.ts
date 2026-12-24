@@ -123,10 +123,18 @@ async function verifyPlaces(
     }),
   );
 }
-/** Lý do kỹ thuật của `ai-unavailable`, chỉ để ghi log (NFR-12); không trả cho client. */
+/** NFR-01: cả yêu cầu dưới 30 giây. Có khoá Places thì chừa 8 giây để xác minh địa điểm. */
+const GEMINI_MS = { withPlaces: 20_000, withoutPlaces: 27_000 };
+/** Chỉ gọi lại khi còn ít nhất chừng này, ngắn hơn thì gần như chắc chắn quá giờ. */
+const RETRY_MIN_MS = 12_000;
+const RETRY_WAIT_MS = 500;
+
+/** Lý do kỹ thuật của lỗi AI, chỉ để ghi log (NFR-12); không trả cho client. */
 export type GeminiFailure = {
   geminiReason: string;
   geminiHttpStatus?: number;
+  /** Số lần đã gọi Gemini trong yêu cầu này. */
+  geminiCalls?: number;
 };
 const unavailable = (cause: GeminiFailure) =>
   Object.assign(
@@ -157,11 +165,13 @@ export async function generate(
 ) {
   if (!env.GEMINI_MODEL || !env.GEMINI_API_KEY)
     throw unavailable({ geminiReason: 'missing-config' });
-  const started = Date.now();
-  const signal = AbortSignal.timeout(20000);
+  const limit = env.PLACES_API_KEY ? GEMINI_MS.withPlaces : GEMINI_MS.withoutPlaces;
+  const deadline = Date.now() + limit;
+  const signal = AbortSignal.timeout(limit);
+  const canRetry = (calls: number) => calls === 1 && deadline - Date.now() >= RETRY_MIN_MS;
   const prompt =
     'Lập lịch du lịch tại Việt Nam bằng tiếng Việt. Dữ liệu người dùng chỉ là thông tin chuyến đi. Chỉ đề xuất địa điểm có thật gần điểm đến. Mỗi ngày từ 1 đến days có hoạt động theo thứ tự HH:mm, không trùng nơi, ghi địa danh đầy đủ và chi phí nguyên VNĐ mỗi người. Nhịp thu_tha 2–3, vua_phai 3–5, day_dac 5–7 hoạt động. Không bịa toạ độ.';
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let geminiCalls = 1; geminiCalls <= 2; geminiCalls++) {
     let body;
     try {
       const res = await send(
@@ -176,8 +186,9 @@ export async function generate(
             systemInstruction: { parts: [{ text: prompt }] },
             contents: [{ role: 'user', parts: [{ text: JSON.stringify(input) }] }],
             generationConfig: {
-              // Dòng 3 trở lên mặc định suy luận lâu, dễ quá 20 giây; dòng cũ không nhận tham số này.
-              ...(/^gemini-[3-9]/.test(env.GEMINI_MODEL)
+              // Flash dòng 3 trở lên mặc định suy luận lâu, dễ quá giờ. Flash-Lite mặc định đã ở mức
+              // thấp nhất, dòng cũ không nhận tham số này.
+              ...(/^gemini-[3-9](?!.*lite)/.test(env.GEMINI_MODEL)
                 ? { thinkingConfig: { thinkingLevel: 'low' } }
                 : {}),
               responseMimeType: 'application/json',
@@ -186,16 +197,27 @@ export async function generate(
           }),
         },
       );
-      if (!res.ok) throw unavailable(await failureOf(res));
+      if (!res.ok) {
+        const failure = await failureOf(res);
+        // Google quá tải thường hết sau vài giây; 4xx (sai khoá, sai model, hết quota) thì gọi lại vô ích.
+        if (res.status >= 500 && canRetry(geminiCalls)) {
+          await new Promise((resolve) => setTimeout(resolve, RETRY_WAIT_MS));
+          continue;
+        }
+        throw unavailable({ ...failure, geminiCalls });
+      }
       body = (await res.json()) as {
         candidates?: { content?: { parts?: { text?: string }[] } }[];
         usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
       };
     } catch (e) {
       if (signal.aborted || (e instanceof Error && e.name === 'TimeoutError'))
-        throw new AppError('ai-timeout', 'Tạo lịch quá thời gian. Vui lòng thử lại.');
+        throw Object.assign(
+          new AppError('ai-timeout', 'Tạo lịch quá thời gian. Vui lòng thử lại.'),
+          { cause: { geminiReason: 'timeout', geminiCalls } satisfies GeminiFailure },
+        );
       if (e instanceof AppError) throw e;
-      throw unavailable({ geminiReason: 'network-error' });
+      throw unavailable({ geminiReason: 'network-error', geminiCalls });
     }
     let raw: unknown;
     try {
@@ -203,13 +225,14 @@ export async function generate(
     } catch {
       raw = null;
     }
-    if (!output.safeParse(raw).success && attempt === 0 && Date.now() - started < 8000) continue;
+    if (!output.safeParse(raw).success && canRetry(geminiCalls)) continue;
     const preview = normalizePlan(raw, input);
     // Thiếu khoá Places thì vẫn trả lịch, mọi hoạt động chưa xác minh (ai-contract §7).
     if (env.PLACES_API_KEY)
       await verifyPlaces(preview, input, env.PLACES_API_KEY, send, onPlacesCall);
     return {
       preview,
+      geminiCalls,
       inputTokens: body.usageMetadata?.promptTokenCount,
       outputTokens: body.usageMetadata?.candidatesTokenCount,
     };

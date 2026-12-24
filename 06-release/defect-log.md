@@ -6,7 +6,7 @@
 
 ## TL;DR
 
-- 32 lỗi: 1 Critical, 3 High, 15 Medium, 13 Low. **Không còn lỗi nào `Open`.** DEF-32 đã sửa, chờ kiểm lại trên web thật. Lỗi mới mở từ DEF-33.
+- 33 lỗi: 1 Critical, 4 High, 15 Medium, 13 Low. **Không còn lỗi nào `Open`.** DEF-33 đã sửa trong code, chờ kiểm lại với Gemini thật. Lỗi mới mở từ DEF-34.
 - DEF-01…27 do Tester tìm khi đối chiếu AC. DEF-28 tìm thấy khi rà mã, DEF-29…31 đã sửa trước đợt đối chiếu; cả bốn ghi lần đầu ở [PR #14](https://github.com/huukhanhh/LingoCraft-AI/pull/14).
 - Chưa có lỗi từ người dùng vì chưa chạy UAT.
 
@@ -49,7 +49,8 @@ Mã TC tra ở [test-cases.md](../05-development/test-cases.md) §2.
 | DEF-29 | API trả lỗi 500 trên Vercel, không dùng được | US-SETUP-01-AC01 | Critical | Verified | [#12](https://github.com/huukhanhh/LingoCraft-AI/pull/12), [#15](https://github.com/huukhanhh/LingoCraft-AI/pull/15) | TC-SETUP-01-13, -14, -15, -10 | Developer |
 | DEF-30 | Thiếu biến môi trường nhưng API vẫn khởi động | US-SETUP-01-AC03 | High | Verified | [#12](https://github.com/huukhanhh/LingoCraft-AI/pull/12) | TC-SETUP-01-11, -12 | Developer (review PR) |
 | DEF-31 | Mở lại lịch AI đã áp dụng bị tính thêm lượt | US-SETUP-03-AC03 | Medium | Verified | [#13](https://github.com/huukhanhh/LingoCraft-AI/pull/13) | TC-PLAN-01 T6 | Developer |
-| DEF-32 | Chưa có khoá Places thì không tạo được lịch AI | US-PLAN-01 | High | Fixed | [#23](https://github.com/huukhanhh/LingoCraft-AI/pull/23) | TC-PLAN-01-13, -17 | Tester |
+| DEF-32 | Chưa có khoá Places thì không tạo được lịch AI | US-PLAN-01 | High | Verified | [#23](https://github.com/huukhanhh/LingoCraft-AI/pull/23) | TC-PLAN-01-13, -17 | Tester |
+| DEF-33 | Gemini thật trả lời quá 20 giây, không tạo được lịch 3 ngày | US-PLAN-01, NFR-01 | High | Fixed | [#25](https://github.com/huukhanhh/LingoCraft-AI/pull/25) | TC-PLAN-01-18, -19, -20 | Tester |
 
 ## 2. Tái hiện, mong đợi
 
@@ -123,6 +124,11 @@ Mọi lỗi tái hiện bằng tài khoản `@example.test` hoặc dữ liệu g
 
 1. Tạo chuyến 3 ngày, mở **✦ Tạo lịch bằng AI**, bấm **Tạo gợi ý**.
 2. Thực tế: API trả 503 trước khi gọi Gemini. Mong đợi (ai-contract §7): vẫn trả lịch, địa điểm chưa xác minh.
+
+**DEF-33.** Web thật, commit 0890cfd, model Flash dòng 3.8, chưa có khoá Places, 24/12/2026.
+
+1. Tạo lịch AI cho chuyến Đà Nẵng 3 ngày, 2 người, nhịp vừa phải.
+2. Thực tế: một lần Google trả 503 sau 2,9 giây, hai lần quá giờ ở 21 giây; không lần nào ra lịch. Mong đợi (NFR-01): có kết quả trong 30 giây. Chưa rõ do model chậm hay Google đang quá tải.
 
 ## 3. Quy tắc cập nhật
 

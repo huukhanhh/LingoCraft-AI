@@ -108,6 +108,9 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-PLAN-01-15 | NFR-12, US-SETUP-03-AC01 | U | Gemini trả 400, 404, 429, 500: giữ mã HTTP và mã lý do cho log, không trả cho client | `apps/api/test/gemini.test.ts` | ✅ |
 | TC-PLAN-01-16 | NFR-01 | U | Dòng Gemini 3 trở lên nhận mức suy luận thấp, dòng cũ thì không | `apps/api/test/gemini.test.ts` | ✅ |
 | TC-PLAN-01-17 | US-PLAN-01, DEF-32 | E | Chưa có khoá Places vẫn tạo và áp dụng được lịch AI | `apps/api/test/emulator/mvp.emulator.test.ts` | ✅ |
+| TC-PLAN-01-18 | US-PLAN-01-AC04, DEF-33 | U | Gemini trả 503 thì gọi lại đúng một lần; hết quota thì không gọi lại | `apps/api/test/gemini.test.ts` | ✅ |
+| TC-PLAN-01-19 | NFR-01, DEF-33 | U | Chưa có khoá Places thì Gemini có 27 giây, có khoá thì 20 giây | `apps/api/test/gemini.test.ts` | ✅ |
+| TC-PLAN-01-20 | NFR-01, NFR-12, DEF-33 | U | Còn dưới 12 giây thì không gọi lại; log quá giờ ghi số lần gọi | `apps/api/test/gemini.test.ts` | ✅ |
 | TC-COLLAB-01-09, -10 | US-COLLAB-01-AC01, AC05, DEF-14, DEF-15 | C | Lời mời đã thu hồi có đường về; link mời ghi "Hiệu lực đến" | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-COLLAB-03-07, -08 | US-COLLAB-03-AC03, AC06, DEF-11, DEF-13 | C | Mobile chọn từng trạng thái; nhiều việc cùng giữ nhãn "Chưa lưu"; hạn dạng dd/mm/yyyy | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-COLLAB-04-07 | US-COLLAB-04-AC02 | C | Tên công việc trống báo tại trường, không gọi API | `apps/web/test/trip-pages.test.tsx` | ✅ |
@@ -170,6 +173,7 @@ Các nhóm dưới đây trỏ tới bài kiểm thử cụ thể. Một bài t�
 | 24/12/2026 | Sửa DEF-09…15 | như trên + `npm run test:emulator` | Lint, typecheck, build xanh. Test: shared 16/16, api 80/80, web 70/70 (166/166); Emulator 30/30 |
 | 24/12/2026 | Sửa DEF-16…27 | như trên | Lint, typecheck, build xanh. Test: shared 16/16, api 80/80, web 89/89 (185/185); Emulator 30/30 |
 | 24/12/2026 | Sửa DEF-32 | như trên | Lint, typecheck, build xanh. Test: shared 16/16, api 89/89, web 89/89 (194/194); Emulator 31/31 |
+| 24/12/2026 | Sửa DEF-33 | như trên | Lint, typecheck, build xanh. Test: shared 16/16, api 93/93, web 89/89 (198/198); Emulator 33/33 |
 
 SMTP, Gemini, Places và Maps dùng dữ liệu hoặc dịch vụ mô phỏng. Đã kiểm tra cả trường hợp thiếu khoá Maps. Chưa gửi thư thật, đo chất lượng lịch AI thật, xác minh QR bằng ngân hàng, deploy hay UAT.
 
@@ -177,4 +181,4 @@ Cuối Sprint 1 và Sprint 2 thêm một dòng tổng: số TC, pass/fail, số 
 
 ## 4. Lỗi phát hiện
 
-Bảng lỗi đã chuyển sang [Defect Log](../06-release/defect-log.md). Lỗi mới ghi ở đó, bắt đầu từ DEF-33.
+Bảng lỗi đã chuyển sang [Defect Log](../06-release/defect-log.md). Lỗi mới ghi ở đó, bắt đầu từ DEF-34.

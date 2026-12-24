@@ -16,7 +16,7 @@ updated: 15/12/2026
 - Một tác vụ AI trong MVP: **sinh lịch trình xem trước** cho cả chuyến (US-PLAN-01). Lịch chỉ lưu khi Organizer bấm Áp dụng (FR-15).
 - Gemini trả JSON theo schema cố định: các ngày, mỗi ngày có hoạt động gồm khung giờ, tên, tên địa điểm, chi phí ước tính. **Gemini không trả toạ độ.**
 - Server đối chiếu từng tên địa điểm với **Google Places Text Search**; khớp thì gắn `placeId`, `location`, `verified = true`; không khớp thì "Chưa có vị trí" (BR-11, NFR-03, A-6).
-- Tổng thời gian ≤ 30 giây (NFR-01): Gemini tối đa 20 giây, Places tối đa 8 giây chạy song song. Giới hạn 5 lượt / người / ngày giờ Việt Nam (A-14); đầu vào trùng trong 24 giờ dùng lại kết quả, không trừ lượt.
+- Tổng thời gian ≤ 30 giây (NFR-01): Gemini tối đa 20 giây, Places tối đa 8 giây chạy song song. Chưa có khoá Places thì Gemini được 27 giây. Giới hạn 5 lượt / người / ngày giờ Việt Nam (A-14); đầu vào trùng trong 24 giờ dùng lại kết quả, không trừ lượt.
 
 ```mermaid
 sequenceDiagram
@@ -52,9 +52,9 @@ Tạo lại một ngày, gợi ý thay thế: chưa có US, không thiết kế.
 | Model | Đọc từ `GEMINI_MODEL`. Giá trị khởi đầu đề xuất: `gemini-3.8-flash` (bản Flash ổn định mới nhất trên trang model; trang khuyến nghị dự án mới dùng 3.8 Flash hoặc 3.5 Flash-Lite) | [DOC: web – ai.google.dev/gemini-api/docs/models, 11/2026] |
 | Chế độ đầu ra | Structured output: `responseMimeType = application/json` + JSON Schema §4.1 | [TBD: kiểm tra trang "Structured outputs" khi tích hợp] |
 | Nhiệt độ | Không gửi, dùng mặc định của model | [DOC: ai.google.dev, trang Gemini 3 và 3.8 Flash khuyên bỏ `temperature`, 11/2026] |
-| Mức suy luận | `thinkingLevel: low` cho dòng 3 trở lên, để kịp 20 giây; dòng cũ không gửi | NFR-01 [PROP], [DOC: ai.google.dev, trang Gemini 3, 11/2026] |
-| Timeout gọi Gemini | 20 giây, huỷ request khi quá | NFR-01 [PROP chia thời gian] |
-| Thử lại | Tối đa 1 lần khi sai schema, chỉ nếu còn ≥ 12 giây | [PROP] |
+| Mức suy luận | `thinkingLevel: low` cho Flash dòng 3 trở lên (mặc định là medium), để kịp giờ. Flash-Lite không gửi vì mặc định đã là minimal; dòng cũ không gửi | NFR-01 [PROP], [DOC: ai.google.dev, trang Gemini 3, 11/2026] |
+| Timeout gọi Gemini | 20 giây; 27 giây khi chưa có `PLACES_API_KEY`. Huỷ request khi quá | NFR-01 [PROP chia thời gian] |
+| Thử lại | Tối đa 1 lần khi sai schema hoặc Gemini trả 5xx, chỉ nếu còn ≥ 12 giây | [PROP] |
 | SDK | REST generateContent qua fetch của Node.js, JSON Schema từ Zod | [PROP] Kiểm tra với model của nhóm trước khi phát hành |
 | Khoá | `GEMINI_API_KEY` chỉ ở biến môi trường của API | requirements-contract §6 |
 
@@ -173,8 +173,8 @@ Sở thích: {interests}. Nhịp độ: {pace}. Ghi chú: {note|"không có"}.
 | Đầu vào trùng trong 24 giờ | Trả `preview` cũ | ✗ | — | 200 |
 | Đang có yêu cầu `running` cho chuyến | Trả yêu cầu đang chạy (US-PLAN-01-AC08) | ✗ | — | 202 |
 | Sai schema sau thử lại | Lưu `failed` | ✓ | `ai-invalid-output` | 502 |
-| Quá 20 giây | Huỷ, lưu `failed` | ✓ | `ai-timeout` | 504 |
-| Gemini lỗi mạng, 5xx, hết quota dự án | Lưu `failed` | ✗ | `ai-unavailable` | 503 |
+| Quá thời gian ở §2 | Huỷ, lưu `failed` | ✓ | `ai-timeout` | 504 |
+| Gemini lỗi mạng, 5xx, hết quota dự án | Gọi lại 1 lần nếu là 5xx, vẫn lỗi thì lưu `failed` | ✗ | `ai-unavailable` | 503 |
 | Places lỗi toàn bộ hoặc chưa có `PLACES_API_KEY` | Vẫn trả lịch, mọi hoạt động chưa xác minh | ✓ | — | 200 |
 
 Mọi lỗi AI: FE hiện thông báo không thể tạo lịch lần này, nút Thử lại và Tự thêm hoạt động; Áp dụng bị vô hiệu (US-PLAN-01-AC04). Chữ nguyên văn lấy từ `prototype-screens.md` TRIP-03; thiếu thì `[chữ: chờ GĐ2]`.
@@ -184,7 +184,7 @@ Trừ lượt bằng transaction trên `aiUsage/{uid_yyyymmdd}` **trước** khi
 ## 8. Chi phí, cache, log
 
 - Cache theo người tạo, chuyến và đầu vào chuẩn hoá trong 24 giờ (US-SETUP-03-AC03). Tái sử dụng bản xem trước thành công. Nếu đã áp dụng, yêu cầu mới tạo bản xem trước từ kết quả cũ, giữ mốc hết hạn ban đầu và vẫn hỏi trước khi thay lịch. Gửi lại cùng `Idempotency-Key` trả về yêu cầu gốc. Khi một yêu cầu đang chạy: đầu vào giống nhau thì dùng chung, khác thì trả 409 `ai-in-progress` và không trừ lượt [PROP].
-- Log mỗi lần gọi (NFR-12): `requestId`, `uid`, `tripId`, `model`, `promptVersion`, `durationMs`, số token vào/ra nếu API trả, số hoạt động, tỷ lệ verified, `errorCode`; khi Gemini lỗi thêm `geminiHttpStatus` và `geminiReason` (ví dụ `API_KEY_INVALID`, `NOT_FOUND`, `RESOURCE_EXHAUSTED`, `missing-config`). Không log prompt và kết quả đầy đủ.
+- Log mỗi lần gọi (NFR-12): `requestId`, `uid`, `tripId`, `model`, `promptVersion`, `durationMs`, số token vào/ra nếu API trả, số hoạt động, tỷ lệ verified, `errorCode`; khi Gemini lỗi thêm `geminiCalls` (số lần đã gọi), `geminiHttpStatus` và `geminiReason` (ví dụ `API_KEY_INVALID`, `NOT_FOUND`, `RESOURCE_EXHAUSTED`, `missing-config`). Không log prompt và kết quả đầy đủ.
 - Log mỗi lần gọi Places (`places-search`): `requestId`, `tripId`, `durationMs`, `status` (`matched`, `not-found`, `failed`, `timeout`), `httpStatus`. Không log tên địa điểm.
 - Số liệu demo GĐ5: p95 thời gian (NFR-01), tỷ lệ verified (NFR-03), số lượt / ngày và chi phí ước tính (NFR-06).
 

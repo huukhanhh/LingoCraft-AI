@@ -157,7 +157,7 @@ sequenceDiagram
 
 | NFR | Cơ chế | Nơi kiểm |
 |---|---|---|
-| NFR-01 AI < 30 giây | Timeout 20 giây Gemini + 8 giây Places song song; huỷ khi quá | Log `durationMs`, test T4 ai-contract |
+| NFR-01 AI < 30 giây | Timeout 20 giây Gemini + 8 giây Places song song, hoặc 27 giây Gemini khi chưa có khoá Places; huỷ khi quá | Log `durationMs`, test T4 ai-contract |
 | NFR-02 Uptime ≥ 99,5% | Vercel; `GET /health` cho dịch vụ giám sát gọi mỗi 5 phút | Báo cáo giám sát T5 |
 | NFR-03 Toạ độ thật | Toạ độ chỉ từ Places, `verified` do server gán | Test T1, T2 ai-contract |
 | NFR-04 Dự toán ≤ 10% | Không thuộc kiến trúc; đo ở T5 | — |

@@ -35,7 +35,7 @@ Trang giới thiệu (US-TRIP-04) và gửi email đặt lại mật khẩu (US-
 
 ## Sửa lỗi
 
-32 lỗi tìm thấy trước phát hành đã sửa xong; danh sách ở [Defect Log](./defect-log.md). Đáng chú ý:
+33 lỗi tìm thấy trước phát hành đã sửa trong code; danh sách ở [Defect Log](./defect-log.md). Đáng chú ý:
 
 - Web không còn trắng trang khi mất mạng (DEF-01)
 - Đang nhập mà mất mạng thì phần vừa sửa của chuyến đi, khoản chi không bị bỏ âm thầm (DEF-04, DEF-16)
@@ -45,8 +45,9 @@ Trang giới thiệu (US-TRIP-04) và gửi email đặt lại mật khẩu (US-
 
 ## Known Issues
 
-Không còn lỗi nào đang mở. Các giới hạn cần biết:
+Các giới hạn cần biết:
 
+- Tạo lịch AI có thể báo quá thời gian khi Gemini chậm (DEF-33). Cách vượt: thử lại sau, hoặc tự thêm hoạt động.
 - Bản web hiện chưa có khoá Places và Maps. Lịch AI ghi địa điểm là "Chưa có vị trí", bản đồ không hiện. Cách vượt: xem danh sách địa điểm.
 - Màn tài khoản bị khoá chưa ghi kênh liên hệ hỗ trợ.
 - VietQR chưa được quét thử bằng ứng dụng ngân hàng. Kiểm tra kỹ tên và số tiền trước khi chuyển.

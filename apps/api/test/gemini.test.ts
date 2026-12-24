@@ -131,12 +131,58 @@ it.each([
   expect(JSON.stringify((failed as Error).cause)).not.toContain('bí mật');
   expect(JSON.stringify((failed as AppError).toBody())).not.toContain('gemini');
 });
-it('TC-PLAN-01-16: chỉ dòng Gemini 3 trở lên nhận mức suy luận thấp', async () => {
+it('TC-PLAN-01-16: chỉ Flash dòng 3 trở lên nhận mức suy luận thấp, Flash-Lite giữ mặc định', async () => {
   const config = async (model: string) => {
     const send = vi.fn<typeof fetch>(async () => reply(valid));
     await generate(input, { ...env, GEMINI_MODEL: model, PLACES_API_KEY: undefined }, send);
     return JSON.parse(String(send.mock.calls[0]?.[1]?.body)).generationConfig;
   };
   expect((await config('gemini-3-test')).thinkingConfig).toEqual({ thinkingLevel: 'low' });
+  expect(await config('gemini-3.5-flash-lite')).not.toHaveProperty('thinkingConfig');
   expect(await config('gemini-2-test')).not.toHaveProperty('thinkingConfig');
+});
+it('TC-PLAN-01-18 (DEF-33): Gemini quá tải thì gọi lại đúng một lần', async () => {
+  const busy = () => Response.json({ error: { status: 'UNAVAILABLE' } }, { status: 503 });
+  const noPlaces = { ...env, PLACES_API_KEY: undefined };
+  const once = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(busy())
+    .mockResolvedValueOnce(reply(valid));
+  expect(await generate(input, noPlaces, once)).toMatchObject({ geminiCalls: 2 });
+  const always = vi.fn<typeof fetch>(async () => busy());
+  await expect(generate(input, noPlaces, always)).rejects.toMatchObject({
+    cause: { geminiHttpStatus: 503, geminiReason: 'UNAVAILABLE', geminiCalls: 2 },
+  });
+  expect(always).toHaveBeenCalledTimes(2);
+  const quota = vi.fn<typeof fetch>(async () => new Response(null, { status: 429 }));
+  await expect(generate(input, noPlaces, quota)).rejects.toThrow();
+  expect(quota).toHaveBeenCalledTimes(1);
+});
+it('TC-PLAN-01-19 (DEF-33): thiếu khoá Places thì Gemini có 27 giây, có khoá thì 20 giây', async () => {
+  const timeout = vi.spyOn(AbortSignal, 'timeout');
+  const send = vi.fn<typeof fetch>(async (url) =>
+    String(url).includes('places') ? place() : reply(valid),
+  );
+  await generate(input, { ...env, PLACES_API_KEY: undefined }, send);
+  expect(timeout.mock.calls).toEqual([[27_000]]);
+  timeout.mockClear();
+  await generate(input, env, send);
+  expect(timeout.mock.calls).toEqual([[20_000], [8_000]]);
+  timeout.mockRestore();
+});
+it('TC-PLAN-01-20 (DEF-33): không gọi lại khi còn dưới 12 giây, log quá giờ ghi số lần gọi', async () => {
+  const now = vi.spyOn(Date, 'now').mockReturnValue(0);
+  const slow = vi.fn<typeof fetch>(async () => {
+    now.mockReturnValue(9_000);
+    return new Response(null, { status: 503 });
+  });
+  await expect(generate(input, env, slow)).rejects.toMatchObject({ cause: { geminiCalls: 1 } });
+  now.mockRestore();
+  const hang = vi.fn<typeof fetch>(async () => {
+    throw Object.assign(new Error(), { name: 'TimeoutError' });
+  });
+  await expect(generate(input, env, hang)).rejects.toMatchObject({
+    code: 'ai-timeout',
+    cause: { geminiReason: 'timeout', geminiCalls: 1 },
+  });
 });

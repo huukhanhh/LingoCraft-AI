@@ -146,7 +146,7 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
       if (reservation.cached) return reservation.cached;
       const fields = { uid, tripId: trip.id, requestId: ref.id, model, promptVersion };
       try {
-        const { preview, inputTokens, outputTokens } = await generate(
+        const { preview, geminiCalls, inputTokens, outputTokens } = await generate(
           reservation.input,
           env,
           ctx.deps.fetch ?? fetch,
@@ -165,6 +165,7 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
           status: 'succeeded',
           activities: preview.length,
           verifiedRatio: preview.filter((p) => p.verified).length / preview.length,
+          geminiCalls,
           inputTokens,
           outputTokens,
         });

@@ -383,6 +383,7 @@ it('TC-SETUP-03-02: lỗi dịch vụ hoàn lượt, đầu ra sai trừ lượt
   const send = vi
     .fn<typeof fetch>()
     .mockResolvedValueOnce(Response.json({ error: { status: 'UNAVAILABLE' } }, { status: 503 }))
+    .mockResolvedValueOnce(Response.json({ error: { status: 'UNAVAILABLE' } }, { status: 503 }))
     .mockImplementation(async () => reply({ days: [] }));
   const api = createApp({
     env: {
@@ -411,7 +412,8 @@ it('TC-SETUP-03-02: lỗi dịch vụ hoàn lượt, đầu ra sai trừ lượt
   await call().expect(503);
   await call().expect(502);
   await call().expect(429);
-  expect(send).toHaveBeenCalledTimes(2);
+  // Lần đầu gọi lại một lần vì 503 (TC-PLAN-01-18), lần sau một lượt gọi
+  expect(send).toHaveBeenCalledTimes(3);
   expect(JSON.stringify(log.mock.calls)).not.toContain(note);
   expect(log).toHaveBeenCalledWith(
     'warn',
