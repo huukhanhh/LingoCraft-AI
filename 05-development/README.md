@@ -30,7 +30,7 @@ skill: 00-ai-harness/build-skill.md
 
 Trạng thái: `Todo` → `In progress` → `In review` → `Done`. Người nhận ghi **vai trò**, không ghi tên.
 
-Các dòng **MVP** ghi nhận phần tích hợp trên nhánh `feat/trekmate-mvp-integration`, tái sử dụng [PR #7](https://github.com/huukhanhh/LingoCraft-AI/pull/7) trên nền `main` đã có [PR #12](https://github.com/huukhanhh/LingoCraft-AI/pull/12). Xem [test case và kết quả](./test-cases.md#3-kết-quả-theo-sprint). Trạng thái ở đây chưa tính nghiệm thu của PO, UAT hay deploy thật.
+Các dòng **MVP** ghi nhận phần tích hợp trên nhánh `feat/trekmate-mvp-integration`, tái sử dụng [PR #7](https://github.com/huukhanhh/LingoCraft-AI/pull/7) trên nền `main` đã có [PR #12](https://github.com/huukhanhh/LingoCraft-AI/pull/12). Xem [test case và kết quả](./test-cases.md#3-kết-quả-theo-sprint). Trạng thái ở đây chưa tính nghiệm thu của PO và UAT. Phần đã kiểm trên web thật ghi ở [báo cáo kiểm thử](../06-release/test-report.md) §2.
 
 Đối chiếu AC ngày 24/12/2026 trên `main` b7f0df1: Tester kiểm bằng trình duyệt với API chạy trên Firebase Emulator, AI, địa điểm và bản đồ giả lập; 27 lỗi tìm ra (DEF-01…27) đã sửa và kiểm lại đạt. `Done` nghĩa là đạt trên Emulator. Story cần khoá Gemini, Places hoặc Maps thật giữ `In review` cho tới khi Tech Lead đặt khoá trên Vercel và Tester kiểm lại.
 

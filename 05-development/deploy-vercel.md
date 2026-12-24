@@ -118,6 +118,16 @@ FIREBASE_SERVICE_ACCOUNT="$(cat <đường dẫn file JSON>)" node scripts/set-a
 
 Lệnh trên chỉ hiện project và tài khoản sẽ đổi. Đúng rồi thì chạy lại, thêm `--confirm` ở cuối. Sau đó đăng xuất và đăng nhập lại, đầu trang sẽ có mục **Quản trị**.
 
+Trên Windows PowerShell, đặt biến trước rồi chạy lệnh:
+
+```powershell
+$env:FIREBASE_SERVICE_ACCOUNT = Get-Content -Raw <đường dẫn file JSON>
+node scripts/set-admin.mjs <email>
+Remove-Item Env:FIREBASE_SERVICE_ACCOUNT
+```
+
+Kiểm kỹ email trước khi thêm `--confirm`: chưa có lệnh gỡ quyền Admin, và API không cho khoá tài khoản Admin.
+
 ## 6. Lỗi hay gặp khi deploy
 
 | Triệu chứng | Nguyên nhân | Cách sửa |
