@@ -45,7 +45,11 @@ function WorkspacePage({ id }: { id: string }) {
       }
     } catch (e) {
       if (ticket > shown.current && e instanceof ApiError) {
-        if (e.status === 403 || e.status === 404) set(undefined);
+        if (e.status === 403 || e.status === 404) {
+          // Đã mất quyền xem: câu trả lời gửi trước, tới sau không được hiện lại chuyến.
+          shown.current = ticket;
+          set(undefined);
+        }
         fail(e);
       }
     }

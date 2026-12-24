@@ -52,7 +52,7 @@ Mã TC tra ở [test-cases.md](../05-development/test-cases.md) §2.
 | DEF-32 | Chưa có khoá Places thì không tạo được lịch AI | US-PLAN-01 | High | Verified | [#23](https://github.com/huukhanhh/LingoCraft-AI/pull/23) | TC-PLAN-01-13, -17 | Tester |
 | DEF-33 | Gemini thật trả lời quá 20 giây, không tạo được lịch 3 ngày | US-PLAN-01, NFR-01 | High | Verified | [#25](https://github.com/huukhanhh/LingoCraft-AI/pull/25) | TC-PLAN-01-18, -19, -20 | Tester |
 | DEF-34 | Lịch AI có ngày chỉ 1–2 hoạt động, lặp địa điểm, sai tên | US-PLAN-01-AC01 | Medium | Verified | [#26](https://github.com/huukhanhh/LingoCraft-AI/pull/26) | TC-PLAN-01-21, -22, -23 | Tester |
-| DEF-35 | Sửa ngày chuyến xong, tiêu đề còn hiện ngày cũ gần 2 giây | US-TRIP-02 | Low | Fixed | [#27](https://github.com/huukhanhh/LingoCraft-AI/pull/27) | TC-TRIP-02-11 | Tester |
+| DEF-35 | Sửa ngày chuyến xong, tiêu đề còn hiện ngày cũ gần 2 giây | US-TRIP-02 | Low | Fixed | [#27](https://github.com/huukhanhh/LingoCraft-AI/pull/27) | TC-TRIP-02-11, TC-TRIP-03-08 | Tester |
 
 ## 2. Tái hiện, mong đợi
 

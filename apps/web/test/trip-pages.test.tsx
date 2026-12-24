@@ -392,3 +392,51 @@ it('TC-PLAN-03-07 (AC03, DEF-19): Google từ chối khoá Maps → báo bản �
   expect(screen.getByText(/1\. Đại Nội/)).toBeInTheDocument();
   vi.unstubAllEnvs();
 });
+const named = (name: string) => () => Response.json({ ...trip, name });
+const failed = (status: number, code: string) => () =>
+  Response.json({ error: { code, message: 'Lỗi' } }, { status });
+it.each([
+  ['2 rồi 3', [2, 3], named('Bản 2'), named('Bản 3'), ['Bản 2', 'Bản 3']],
+  ['3 rồi 2', [3, 2], named('Bản 2'), named('Bản 3'), ['Bản 3', 'Bản 3']],
+  ['3, rồi 2 lỗi 404', [3, 2], failed(404, 'not-found'), named('Bản 3'), ['Bản 3', 'Bản 3']],
+  ['3 lỗi 403, rồi 2', [3, 2], named('Bản 2'), failed(403, 'not-trip-member'), [null, null]],
+])(
+  'TC-TRIP-03-08 (DEF-35): hai lần tải cùng chờ, trả lời %s → không quay lại bản cũ',
+  async (_, order, second, third, titles) => {
+    vi.useFakeTimers();
+    try {
+      const replies: ((res: Response) => void)[] = [];
+      vi.spyOn(globalThis, 'fetch').mockImplementation(
+        () => new Promise((resolve) => replies.push(resolve)),
+      );
+      render(
+        <MemoryRouter initialEntries={['/app/trips/t1']}>
+          <Routes>
+            <Route path="/app/trips/:tripId" element={<TripPage />}>
+              <Route index element={null} />
+            </Route>
+          </Routes>
+        </MemoryRouter>,
+      );
+      const answer = (n: number, res: Response) =>
+        act(async () => {
+          replies[n - 1]!(res);
+          await vi.advanceTimersByTimeAsync(0);
+        });
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      await answer(1, named('Bản 1')());
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Bản 1');
+      // Listener giả không kết nối nên cứ 3 giây có một lần tải
+      await act(() => vi.advanceTimersByTimeAsync(6000));
+      expect(replies).toHaveLength(3);
+      for (const [i, n] of order.entries()) {
+        await answer(n, (n === 2 ? second : third)());
+        const title = titles[i];
+        if (title) expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title);
+        else expect(screen.queryByText(/Bản \d/)).toBeNull();
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  },
+);
