@@ -98,6 +98,7 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-TRIP-02-09 | US-TRIP-02-AC03, DEF-06 | U | Lỗi trong schema tạo chuyến đều là tiếng Việt | `packages/shared/test/mvp.test.ts` | ✅ |
 | TC-TRIP-03-05…07 | US-TRIP-03-AC01…03, DEF-03, DEF-08 | C | Chưa có hoạt động → "Chưa có lịch trình"; ngân sách lỗi chỉ báo ở vùng ngân sách, Quyết toán và VietQR báo lỗi kèm Thử lại | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-TRIP-02-10 | US-TRIP-02-AC02 | C | Sửa ngày đi cũng xoá lỗi ở ô Ngày về | `apps/web/test/mvp.test.tsx` | ✅ |
+| TC-TRIP-02-11 | US-TRIP-02-AC02, DEF-35 | C | Lưu ngày chuyến xong, form chỉ đóng khi thông tin mới đã tải | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-PLAN-02-09, -11 | US-PLAN-02-AC04, AC05, DEF-09 | C | Tên trống, thời lượng sai báo tại trường; cảnh báo trùng giờ theo ngày sẽ lưu | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-PLAN-02-10 | US-PLAN-02-AC05, DEF-10 | U | Chồng giờ tính theo thời lượng, liền kề thì không cảnh báo | `packages/shared/test/mvp.test.ts` | ✅ |
 | TC-PLAN-01-10 | US-PLAN-01, US-SETUP-03, DEF-12 | E | Yêu cầu AI khác đầu vào khi đang chạy → 409 `ai-in-progress`, không trừ lượt; cùng đầu vào thì dùng chung | `apps/api/test/emulator/mvp.emulator.test.ts` | ✅ |

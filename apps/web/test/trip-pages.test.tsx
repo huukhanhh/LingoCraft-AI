@@ -68,6 +68,23 @@ it('TC-TRIP-03-06 (AC01, AC03): có lịch → "4 ngày"; ngân sách lỗi ch�
   expect(screen.getByText('4 ngày')).toBeVisible();
   expect(screen.getByText('Không tải được ngân sách')).toBeVisible();
 });
+it('TC-TRIP-02-11 (AC02, DEF-35): lưu ngày chuyến xong, form chỉ đóng khi thông tin mới đã tải', async () => {
+  const send = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(trip));
+  let loaded = () => {};
+  const refresh = renderTrip(<OverviewPage />);
+  refresh.mockReturnValue(new Promise<void>((resolve) => (loaded = resolve)));
+  fireEvent.click(screen.getByRole('button', { name: 'Sửa thông tin chuyến' }));
+  fireEvent.change(screen.getByLabelText('Ngày về'), { target: { value: '2028-04-05' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
+  await waitFor(() => expect(refresh).toHaveBeenCalledOnce());
+  expect(send).toHaveBeenLastCalledWith(
+    '/api/v1/trips/t1',
+    expect.objectContaining({ method: 'PATCH' }),
+  );
+  expect(screen.getByRole('button', { name: 'Lưu thay đổi' })).toBeDisabled();
+  loaded();
+  await waitFor(() => expect(screen.queryByLabelText('Ngày về')).toBeNull());
+});
 it.each([
   ['Quyết toán', <SettlementPage key="s" />],
   ['VietQR', <QRPage key="q" />],

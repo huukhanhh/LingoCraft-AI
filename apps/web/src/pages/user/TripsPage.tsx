@@ -160,7 +160,7 @@ export function TripsPage() {
   );
 }
 
-export function TripForm({ trip, done }: { trip?: Trip; done?: () => void }) {
+export function TripForm({ trip, done }: { trip?: Trip; done?: () => Promise<void> }) {
   const navigate = useNavigate();
   const action = useAction();
   const [key] = useState(() => crypto.randomUUID());
@@ -186,7 +186,7 @@ export function TripForm({ trip, done }: { trip?: Trip; done?: () => void }) {
           });
           if (trip) {
             await write('/trips/' + trip.id, input, 'PATCH');
-            done?.();
+            await done?.();
           } else {
             let created: string;
             const body = JSON.stringify(input);

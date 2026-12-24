@@ -6,7 +6,7 @@
 
 **Chưa họp.** Dữ kiện bên dưới là đầu vào thảo luận. Bài học, nguyên nhân gốc và hành động chỉ ghi sau khi các thành viên thống nhất.
 
-## 1. Dữ kiện đến 24/12/2026
+## 1. Dữ kiện đến 25/12/2026
 
 | Chủ đề | Quan sát và nguồn |
 |---|---|
@@ -14,7 +14,7 @@
 | PR | Từ #1 đến #13, 12 PR đã gộp vào main, [#7](https://github.com/huukhanhh/LingoCraft-AI/pull/7) đóng và được sử dụng lại trong [#13](https://github.com/huukhanhh/LingoCraft-AI/pull/13). |
 | Thời gian chờ | Với 12 PR đã gộp, tổng chênh lệch giữa `merged_at` và `created_at` là 267.805 giây. Trung bình xấp xỉ 6 giờ 11 phút 57 giây, trung vị 471,5 giây. Bao gồm thời gian chờ ngoài giờ. |
 | Review | Không thấy bản ghi GitHub Pull Request Review chính thức trên 12 PR đã gộp. Có hai bình luận trao đổi trong [#12](https://github.com/huukhanhh/LingoCraft-AI/pull/12). Số vòng trao đổi ngoài GitHub chưa biết. |
-| Chất lượng | [Nhật ký kỹ thuật](../06-release/defect-log.md) ghi hồi cứu 1 Critical, 2 High, 15 Medium và 13 Low. Chưa có UAT để so sánh lỗi giữa hai giai đoạn. |
+| Chất lượng | [Nhật ký kỹ thuật](../06-release/defect-log.md) ghi hồi cứu 1 Critical, 4 High, 16 Medium và 14 Low. Chưa có UAT để so sánh lỗi giữa hai giai đoạn. |
 | Thay đổi | [DEC-03](../00-ai-harness/decision-log.md) thu gọn phạm vi hai sprint. [Nhật ký AI](./ai-skills-kit.md) ghi rủi ro phiên bản thư viện, phân quyền, điểm khởi động và giới hạn lượt. |
 | Hồ sơ | [Bảng kiểm](./sdlc-index.md) còn 8 mục một phần và 1 mục thiếu. |
 

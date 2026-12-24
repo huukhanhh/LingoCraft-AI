@@ -32,16 +32,19 @@ function WorkspacePage({ id }: { id: string }) {
   const screen = useLocation().pathname.split('/')[4] ?? '';
   const tab = parents[screen] ?? screen;
   const version = useRef(0);
+  const shown = useRef(0);
   const refresh = useCallback(async () => {
     const ticket = ++version.current;
     try {
       const value = await api<TripView>(path);
-      if (ticket === version.current) {
+      // Bỏ câu trả lời cũ hơn bản đang hiện. Không chờ yêu cầu mới nhất, vì listener gọi thêm liên tục.
+      if (ticket > shown.current) {
+        shown.current = ticket;
         set(value);
         fail(undefined);
       }
     } catch (e) {
-      if (ticket === version.current && e instanceof ApiError) {
+      if (ticket > shown.current && e instanceof ApiError) {
         if (e.status === 403 || e.status === 404) set(undefined);
         fail(e);
       }
@@ -50,7 +53,7 @@ function WorkspacePage({ id }: { id: string }) {
   useEffect(() => {
     void refresh();
     return () => {
-      version.current++;
+      shown.current = version.current;
     };
   }, [refresh]);
   // Dữ liệu ban đầu qua API. Khi WebChannel không khả dụng, lấy lại bằng API đến khi listener kết nối.
@@ -215,9 +218,9 @@ export function OverviewPage() {
           {editing && (
             <TripForm
               trip={trip}
-              done={() => {
+              done={async () => {
+                await refresh();
                 edit(false);
-                void refresh();
               }}
             />
           )}

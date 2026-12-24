@@ -35,7 +35,7 @@ Trang giới thiệu (US-TRIP-04) và gửi email đặt lại mật khẩu (US-
 
 ## Sửa lỗi
 
-34 lỗi tìm thấy trước phát hành đã sửa trong code; danh sách ở [Defect Log](./defect-log.md). Đáng chú ý:
+35 lỗi tìm thấy trước phát hành đã sửa trong code; danh sách ở [Defect Log](./defect-log.md). Đáng chú ý:
 
 - Web không còn trắng trang khi mất mạng (DEF-01)
 - Đang nhập mà mất mạng thì phần vừa sửa của chuyến đi, khoản chi không bị bỏ âm thầm (DEF-04, DEF-16)

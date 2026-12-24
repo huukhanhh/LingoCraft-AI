@@ -23,13 +23,13 @@ Trích nguyên văn [bảng mục tiêu](../01-discovery/03-product-vision.md), 
 | Mã | Chỉ số và ngưỡng | Quan sát, nguồn và giới hạn | Kết luận |
 |---|---|---|---|
 | O1 | 3 phân hệ chạy trên Vercel | [PR #13](https://github.com/huukhanhh/LingoCraft-AI/pull/13) có cả ba trong môi trường thử. Chưa có [xác nhận triển khai](../06-release/README.md). | Chưa đo |
-| O1 / NFR-01 | 95% lượt dưới 30 giây khi chuyến ≤5 ngày | Chưa có log thời gian từng lượt thật. Đo cả lỗi và timeout, công bố n, p95 và tỷ lệ dưới ngưỡng. | Chưa đo |
+| O1 / NFR-01 | 95% lượt dưới 30 giây khi chuyến ≤5 ngày | 6/6 lượt thật cho chuyến 3 và 5 ngày trả lời trong 30 giây, gồm 3 lượt báo lỗi ([QA §6](../06-release/test-report.md)). Cần thêm mẫu, tính cả lỗi và timeout, rồi công bố n, p95 và tỷ lệ dưới ngưỡng. | Chưa đủ mẫu |
 | O1 / NFR-02 | Uptime ≥99,5% | Thiếu chuỗi kiểm tra 5 phút một lần. Báo riêng trang chủ và API, ghi rõ khoảng mất dữ liệu. | Chưa đo |
 | O2 / NFR-03 | 100% điểm hiển thị có nguồn Places hoặc Geocoding | [Mẫu thử](../apps/api/test/gemini.test.ts) có kiểm nguồn. Cần 10 chuyến thực và tổng số marker. | Chưa đo |
 | O2 | Tuyến ngắn nhất theo Google Maps | [Mã tính tuyến](../apps/web/src/lib/route.ts) dùng khoảng cách Haversine, thử đảo đoạn và giữ điểm đầu. Không dùng mạng đường bộ hay bảo đảm tối ưu toàn cục. | Không đạt |
 | O2 / NFR-04 | Sai lệch chi phí ≤10% | Chưa có dự toán lưu trước chuyến và tổng thực chi đầy đủ. Đề xuất tính trị tuyệt đối chênh lệch chia thực chi dương, công bố theo chuyến sau khi PO chốt. | Chưa đo |
 | O3 / NFR-05 | CSAT ≥85% | [Biên bản](../06-release/uat-result.md) chưa có phiếu. Chia số người chọn 4 hoặc 5 cho số người chấm hợp lệ. Kết quả bảo vệ cũng đang chờ. | Chưa đo |
-| O4 / NFR-06 | Chi phí ≤1.800.000 đồng, tối đa 5 lượt/ngày/người và dùng lại lịch | [Ca thử cache](../apps/api/test/emulator/mvp.emulator.test.ts) đạt ở mức thử. Còn thiếu hóa đơn và log hạn mức thật. Mốc cảnh báo 80% là 1.440.000 đồng. | Chưa đo |
+| O4 / NFR-06 | Chi phí ≤1.800.000 đồng, tối đa 5 lượt/ngày/người và dùng lại lịch | [Ca thử cache](../apps/api/test/emulator/mvp.emulator.test.ts) đạt ở mức thử. Trên web thật, lượt thứ 6 bị chặn và sau 0 giờ tạo lại được. Còn thiếu hóa đơn. Mốc cảnh báo 80% là 1.440.000 đồng. | Chưa đo |
 | O5 | 500 lượt và tỷ lệ chia sẻ hoặc mời ≥50% | Chưa có tháng đầu sau phát hành và số người dùng duy nhất. | Chưa đo |
 
 Các NFR-07…12 có bảng kiểm riêng trong báo cáo QA. NFR-12 đã đạt trên Emulator sau khi sửa [DEF-28](../06-release/defect-log.md). Không suy tổng chi phí từ số lượt AI.
@@ -45,7 +45,7 @@ Dùng cùng loại chuyến và số người khi so sánh. Phân biệt thời 
 
 ## 3. Giá trị cho nhóm và học phần
 
-Kế hoạch [Sprint 1 và 2](../05-development/README.md) lần lượt là 24 và 34 điểm. Điểm hoàn thành chờ Sprint Review. DEC-03 ưu tiên luồng cốt lõi, phần bản đồ và tài chính được bổ sung trong bản tích hợp. [Báo cáo](../06-release/test-report.md) ghi 187 bài tự động đạt; 68/140 AC có mã ca dẫn trực tiếp trong bảng ca kiểm thử và 140 ca kiểm tay được lập kế hoạch. [Nhật ký](../06-release/defect-log.md) có 1 Critical, 2 High, 15 Medium và 13 Low. [Bộ kỹ năng §4](./ai-skills-kit.md) nêu các sai sót đã phát hiện trong quá trình làm với AI.
+Kế hoạch [Sprint 1 và 2](../05-development/README.md) lần lượt là 24 và 34 điểm. Điểm hoàn thành chờ Sprint Review. DEC-03 ưu tiên luồng cốt lõi, phần bản đồ và tài chính được bổ sung trong bản tích hợp. [Báo cáo](../06-release/test-report.md) ghi 204 bài tự động đạt; 68/140 AC có mã ca dẫn trực tiếp trong bảng ca kiểm thử và 140 ca kiểm tay được lập kế hoạch. [Nhật ký](../06-release/defect-log.md) có 1 Critical, 4 High, 16 Medium và 14 Low. [Bộ kỹ năng §4](./ai-skills-kit.md) nêu các sai sót đã phát hiện trong quá trình làm với AI.
 
 ## 4. Quyết định tiếp theo
 
