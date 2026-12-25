@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { loginInputSchema, type LoginInput, type MeResponse } from '@trekmate/shared';
 import { api, ApiError } from '../../lib/api-client';
@@ -19,8 +19,14 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState<Errors>({});
-  const [alert, setAlert] = useState<string | null>(useLocation().state?.alert ?? null);
+  const location = useLocation();
+  const [alert, setAlert] = useState<string | null>(location.state?.alert ?? null);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    // Lỗi đã chép vào màn hình: xoá khỏi lịch sử để tải lại trang không hiện lại
+    if (location.state?.alert) navigate(location.pathname, { replace: true, state: null });
+  }, [location, navigate]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();

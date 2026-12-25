@@ -1,15 +1,15 @@
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { GooglePage } from '../src/pages/auth/GooglePage';
 import { LoginPage } from '../src/pages/auth/LoginPage';
 import { googleLoginUrl, takeGoogleReply } from '../src/lib/google-redirect';
-import { loginWithGoogle } from '../src/lib/session';
+import { finishGoogle, loginWithGoogle } from '../src/lib/session';
 
 const auth = vi.hoisted(() => ({
   signOut: vi.fn(async () => {}),
   authStateReady: async () => {},
-  currentUser: null,
+  currentUser: null as null | object,
   languageCode: '',
 }));
 const sdk = vi.hoisted(() => ({
@@ -58,6 +58,7 @@ beforeEach(() => vi.stubEnv('VITE_GOOGLE_CLIENT_ID', CLIENT));
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.clearAllMocks();
+  auth.currentUser = null;
   sessionStorage.clear();
   history.replaceState(null, '', '/');
 });
@@ -128,4 +129,35 @@ it('TC-AUTH-08-18 (DEF-38): bị khoá → AUTH-05; lỗi khác → về đăng 
   renderReturn();
   expect(await screen.findByRole('alert')).toHaveTextContent('Chưa đăng nhập được bằng Google');
   expect(auth.signOut).toHaveBeenCalled();
+});
+
+it.each([
+  ['google.com', undefined, 1],
+  ['google.com', 'active', 0],
+  ['password', 'pending', 0],
+])(
+  'TC-AUTH-08-19: tải lại giữa chừng, phiên %s trạng thái %s → đăng xuất %i lần',
+  async (signInProvider, status, times) => {
+    auth.currentUser = { getIdTokenResult: async () => ({ signInProvider, claims: { status } }) };
+    expect(await finishGoogle()).toBe('failed');
+    expect(auth.signOut).toHaveBeenCalledTimes(times);
+  },
+);
+
+it('TC-AUTH-08-20: lỗi chỉ hiện một lần, không nằm lại trong lịch sử trang', async () => {
+  mockApi({});
+  let state: unknown = 'chưa đọc';
+  function Spy() {
+    state = useLocation().state;
+    return null;
+  }
+  render(
+    <MemoryRouter initialEntries={[{ pathname: '/auth/login', state: { alert: 'Lỗi thử' } }]}>
+      <LoginPage />
+      <Spy />
+    </MemoryRouter>,
+  );
+  expect(await screen.findByRole('alert')).toHaveTextContent('Lỗi thử');
+  await vi.waitFor(() => expect(state).toBeNull());
+  expect(screen.getByRole('alert')).toBeVisible();
 });

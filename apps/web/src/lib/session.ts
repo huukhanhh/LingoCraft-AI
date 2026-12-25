@@ -97,10 +97,22 @@ export async function loginWithGoogle(): Promise<GoogleResult | 'leaving'> {
 /** Google vừa trả người dùng về: đổi kết quả lấy phiên TrekMate. */
 export async function finishGoogle(): Promise<GoogleResult> {
   const reply = takeGoogleReply();
-  if (typeof reply === 'string') return reply;
+  if (typeof reply === 'string') {
+    await dropUnfinishedGoogle();
+    return reply;
+  }
   return signInToTrekMate((sdk, auth) =>
     sdk.signInWithCredential(auth, sdk.GoogleAuthProvider.credential(null, reply.accessToken)),
   );
+}
+
+/** Tải lại trang khi API chưa kịp kích hoạt: bỏ phiên Google dở dang, giữ phiên đang dùng được. */
+async function dropUnfinishedGoogle(): Promise<void> {
+  const auth = await loadAuth();
+  await auth.authStateReady();
+  const token = await auth.currentUser?.getIdTokenResult();
+  if (token?.signInProvider === 'google.com' && token.claims.status !== 'active')
+    await auth.signOut();
 }
 
 /** Lấy phiên Firebase từ Google. Lần đầu thì API kích hoạt tài khoản, không cần OTP. */
