@@ -88,3 +88,4 @@ Các dòng **MVP** ghi nhận phần tích hợp trên nhánh `feat/trekmate-mvp
 | DEV-R2 | `04-architecture/api-spec.md` §2 | Chưa nói chuyến **không tồn tại** trả gì ở `tripAccess` | Đã xử lý: PO chốt DEC-12 (trả `not-trip-member` như người ngoài), cập nhật §2 |
 | DEV-R3 | `02-design-system/prototype/index.html` AUTH-01…05 | Chữ nút đã đổi thành "Đăng ký"; bố cục trong prototype chưa có ảnh | Cập nhật prototype theo DEC-13 khi chạy lại GĐ2 |
 | DEV-R4 | `01-discovery/`, `03-requirements/prd.md` (F-S2-02, NFR-03, NFR-07), `us-02`, `us-03` | Còn ghi Google Maps, Google Places | Đổi thành OpenStreetMap theo DEC-15 khi chạy lại GĐ1, GĐ3; ý nghĩa các AC không đổi |
+| DEV-R5 | `03-requirements/user-stories/us-02-ai-itinerary-generator.md` US-PLAN-01 | Chưa có AC cho danh sách lịch AI đã tạo (DEC-16) | Thêm AC: xem lại và áp dụng lịch đã tạo không tốn lượt, hết lượt vẫn dùng được |

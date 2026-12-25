@@ -293,6 +293,66 @@ it('TC-ITEM, TC-PLAN-01 T5/T6/T8: lưu thứ tự, cache, giới hạn, áp dụ
   expect(await read()).toEqual(applied);
 });
 
+it('TC-PLAN-01-39 (DEC-16): hết lượt vẫn xem lại và áp dụng lại được lịch đã tạo', async () => {
+  const [owner, stranger] = [await active(), await active()];
+  const send = vi.fn(async () => reply(valid));
+  const api = createApp({
+    env: { ...env, GEMINI_MODEL: 'test', GEMINI_API_KEY: 'test', AI_DAILY_LIMIT: 2 },
+    deps: { ...createFirebaseDeps(env), fetch: send },
+  });
+  const post = (path: string, body: object = {}) =>
+    request(api)
+      .post(base + '/trips' + path)
+      .set(owner.auth)
+      .send(body);
+  const { id } = (await post('', trip).expect(201)).body;
+  const generate = (note: string) =>
+    post(`/${id}/ai-plans`, { interests: ['am_thuc'], pace: 'thu_tha', note });
+  const list = (auth = owner.auth) => request(api).get(`${base}/trips/${id}/ai-plans`).set(auth);
+  const items = async () => {
+    const found = await db.collection(`trips/${id}/items`).get();
+    return found.docs.map((doc) => doc.get('aiRequestId') as string);
+  };
+  expect((await list().expect(200)).body).toEqual([]);
+  const first = (await generate('A').expect(200)).body;
+  const second = (await generate('B').expect(200)).body;
+  await generate('C').expect(429);
+  const [b, a] = (await list().expect(200)).body;
+  expect(a).toEqual({
+    ...first,
+    createdAt: expect.stringMatching(/^\d{4}-.*Z$/),
+    options: { interests: ['am_thuc'], pace: 'thu_tha', note: 'A' },
+  });
+  expect(b.requestId).toBe(second.requestId);
+
+  const apply = (plan: string, mode?: string) => post(`/${id}/ai-plans/${plan}/apply`, { mode });
+  await apply(a.requestId).expect(200);
+  await apply(b.requestId, 'replace').expect(200);
+  // Gửi lặp không ghi lại; chủ động dùng lại lịch cũ thì có
+  await apply(a.requestId, 'replace').expect(200);
+  expect(new Set(await items())).toEqual(new Set([b.requestId]));
+  await apply(a.requestId, 'again').expect(200);
+  expect(await items()).toEqual(Array(8).fill(a.requestId));
+
+  // Bản mở lại để không tốn lượt không làm danh sách bị lặp
+  const reopened = (await generate('A').expect(200)).body;
+  expect(reopened.requestId).not.toBe(a.requestId);
+  const again = (await list().expect(200)).body as { requestId: string; status: string }[];
+  expect(again.map(({ requestId, status }) => [requestId, status])).toEqual([
+    [b.requestId, 'applied'],
+    [a.requestId, 'applied'],
+  ]);
+  expect(send).toHaveBeenCalledTimes(2);
+  await list(stranger.auth).expect(403);
+  // Chuyến đổi số người thì chi phí và lịch cũ không còn đúng
+  await request(api)
+    .patch(`${base}/trips/${id}`)
+    .set(owner.auth)
+    .send({ travelerCount: 5 })
+    .expect(204);
+  expect((await list().expect(200)).body).toEqual([]);
+});
+
 it('TC-COLLAB-01-05/06: lời mời hết hạn và giới hạn 20 thành viên', async () => {
   const owner = await active(),
     member = await active();

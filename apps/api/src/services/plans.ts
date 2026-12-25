@@ -3,6 +3,7 @@ import {
   dayCount,
   needsLocation,
   vietnamDate,
+  type PastPlan,
   type PlanInput,
   type Trip,
   type Activity,
@@ -23,6 +24,8 @@ interface StoredPlan {
   inputHash: string;
   createdAt: Timestamp;
   cacheOriginAt?: Timestamp;
+  /** Bản mở lại của một đề xuất đã áp dụng, cùng nội dung với bản gốc. */
+  cachedFrom?: string;
   model: string;
   promptVersion: string;
   input: PlanInput;
@@ -31,6 +34,13 @@ interface StoredPlan {
   errorCode?: ErrorCode;
 }
 const promptVersion = 'p3';
+/** Số lịch cũ hiện trong danh sách, đủ cho hai ngày dùng hết lượt. */
+const HISTORY = 10;
+/** Lịch chỉ dùng được khi chuyến chưa đổi số ngày, điểm đến và số người. */
+const fits = (trip: Trip, input: PlanInput) =>
+  dayCount(trip) === input.days &&
+  trip.destination.toLowerCase() === input.destination.toLowerCase() &&
+  trip.travelerCount === input.travelerCount;
 function response(data: StoredPlan): PlanResponse {
   if (data.status === 'failed')
     throw new AppError(data.errorCode ?? 'ai-invalid-output', 'Không thể tạo lịch trình lần này.');
@@ -51,6 +61,26 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
   return {
     async get(id: string) {
       return response(scoped(requireData<StoredPlan>(await requests.doc(id).get())));
+    },
+    /** Lịch người này đã tạo cho chuyến, mới nhất trước. Xem lại và áp dụng không tốn lượt. */
+    async list(): Promise<PastPlan[]> {
+      const [current, found] = await Promise.all([
+        trip.get(),
+        requests.where('tripId', '==', trip.id).get(),
+      ]);
+      const data = requireData<Trip>(current);
+      return found.docs
+        .map((doc) => doc.data() as StoredPlan)
+        .filter((old) => old.uid === uid && !old.cachedFrom && fits(data, old.input))
+        .sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis())
+        .flatMap(({ id, status, preview, createdAt, input }) => {
+          if (!preview || (status !== 'succeeded' && status !== 'applied')) return [];
+          const { interests, pace, budgetPerPerson, note } = input;
+          const options = { interests, pace, budgetPerPerson, note };
+          const at = createdAt.toDate().toISOString();
+          return [{ requestId: id, status, preview, createdAt: at, options }];
+        })
+        .slice(0, HISTORY);
     },
     async create(options: Omit<PlanInput, 'destination' | 'days' | 'travelerCount'>, key?: string) {
       const start = Date.now();
@@ -194,29 +224,25 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
     async locate(id: string) {
       const ref = requests.doc(id);
       const plan = scoped(requireData<StoredPlan>(await ref.get()));
-      if (plan.status === 'succeeded' && plan.preview?.some(needsLocation)) {
+      if (plan.preview?.some(needsLocation)) {
         await locate(plan.preview, plan.input.destination, geocoding(ctx, trip));
         await ref.update({ preview: plan.preview });
       }
       return response(plan);
     },
-    async apply(id: string, replace: boolean) {
+    async apply(id: string, mode?: 'replace' | 'again') {
       const ref = requests.doc(id);
       await db.runTransaction(async (tx) => {
         const plan = scoped(requireData<StoredPlan>(await tx.get(ref)));
-        if (plan.status === 'applied') return;
-        if (plan.status !== 'succeeded' || !plan.preview)
-          invalid('requestId', 'Lịch trình chưa sẵn sàng.');
+        // Gửi lặp thì không ghi lần hai, trừ khi người dùng chủ động dùng lại lịch cũ.
+        if (plan.status === 'applied' && mode !== 'again') return;
+        if (!plan.preview) invalid('requestId', 'Lịch trình chưa sẵn sàng.');
         const current = requireData<Trip>(await tx.get(trip));
-        if (
-          dayCount(current) !== plan.input.days ||
-          current.destination.toLowerCase() !== plan.input.destination.toLowerCase() ||
-          current.travelerCount !== plan.input.travelerCount
-        )
+        if (!fits(current, plan.input))
           invalid('requestId', 'Chuyến đi đã thay đổi. Hãy tạo lại lịch.');
         const items = trip.collection('items');
         const existing = await tx.get(items);
-        if (existing.size && !replace)
+        if (existing.size && !mode)
           throw new AppError('itinerary-exists', 'Thay thế toàn bộ lịch trình hiện tại?');
         const now = Timestamp.now();
         for (const doc of existing.docs) tx.delete(doc.ref);

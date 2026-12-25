@@ -215,10 +215,9 @@ await mobile.shot(
   'Đối chiếu tên',
 );
 await mobile.page.route('**/ai-plans', (route) =>
-  route.fulfill({
-    status: 201,
-    json: { requestId: 'demo', status: 'succeeded', preview: activities },
-  }),
+  route.request().method() === 'GET'
+    ? route.fulfill({ json: [] })
+    : route.fulfill({ json: { requestId: 'demo', status: 'succeeded', preview: activities } }),
 );
 await mobile.shot('TRIP-02', at + '/ai', 'Tạo gợi ý');
 await mobile.page.getByRole('button', { name: 'Tạo gợi ý' }).click();

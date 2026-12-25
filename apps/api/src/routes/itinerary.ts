@@ -14,6 +14,9 @@ export function itineraryRoutes(api: Router, ctx: RouteContext) {
     const plan = await service(req.params.tripId, res).create(req.body, req.get('Idempotency-Key'));
     res.status(plan.status === 'running' ? 202 : 200).json(plan);
   });
+  api.get('/trips/:tripId/ai-plans', ...organizer, async (req, res) => {
+    res.json(await service(req.params.tripId, res).list());
+  });
   api.get('/trips/:tripId/ai-plans/:requestId', ...organizer, async (req, res) => {
     res.json(await service(req.params.tripId, res).get(req.params.requestId));
   });
@@ -22,10 +25,7 @@ export function itineraryRoutes(api: Router, ctx: RouteContext) {
     ...organizer,
     validate(applySchema),
     async (req, res) => {
-      await service(req.params.tripId, res).apply(
-        req.params.requestId,
-        req.body.mode === 'replace',
-      );
+      await service(req.params.tripId, res).apply(req.params.requestId, req.body.mode);
       res.json({ status: 'applied' });
     },
   );

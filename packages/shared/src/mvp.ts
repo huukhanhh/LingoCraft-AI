@@ -128,12 +128,18 @@ export const planSchema = preferencesSchema.extend({
 });
 export type PlanInput = z.infer<typeof planSchema> &
   Pick<Trip, 'destination' | 'travelerCount'> & { days: number };
-export type PlanResponse =
-  | { requestId: string; status: 'running' }
-  | { requestId: string; status: 'succeeded' | 'applied'; preview: Activity[] };
+export type PlanResponse = { requestId: string; status: 'running' } | ReadyPlan;
+export type ReadyPlan = {
+  requestId: string;
+  status: 'succeeded' | 'applied';
+  preview: Activity[];
+};
+/** Một lịch AI đã tạo trước đó, kèm yêu cầu đã nhập để phân biệt với các lịch khác. */
+export type PastPlan = ReadyPlan & { createdAt: string; options: z.infer<typeof planSchema> };
 /** Số địa điểm còn chờ tìm vị trí sau lần gọi này. */
 export type LocateResponse = { pending: number };
-export const applySchema = z.object({ mode: z.literal('replace').optional() });
+/** `replace`: thay lịch hiện có. `again`: ghi lại một lịch đã từng áp dụng, cũng thay lịch hiện có. */
+export const applySchema = z.object({ mode: z.enum(['replace', 'again']).optional() });
 export type TripView = Trip & {
   members: Member[];
   inviteLinks: Invite[];

@@ -63,6 +63,7 @@ flowchart LR
 | 10 | GET | `/trips/:tripId` | Tổng quan chuyến (thông tin, thành viên, số task chưa xong, ngân sách tóm tắt) | Member | US-TRIP-03 | T4 |
 | 11 | PATCH | `/trips/:tripId` | Sửa thông tin chuyến | Organizer | US-TRIP-03 | T4 |
 | 12 | POST | `/trips/:tripId/ai-plans` | Sinh lịch AI xem trước | Organizer | US-PLAN-01 | T4 |
+| 12b | GET | `/trips/:tripId/ai-plans` | Danh sách lịch AI đã tạo | Organizer | US-PLAN-01 | T5 |
 | 13 | GET | `/trips/:tripId/ai-plans/:requestId` | Lấy trạng thái, preview | Organizer | US-PLAN-01 | T4 |
 | 14 | POST | `/trips/:tripId/ai-plans/:requestId/apply` | Áp dụng preview vào lịch trình | Organizer | US-PLAN-01 | T4 |
 | 14b | POST | `/trips/:tripId/ai-plans/:requestId/locate` | Tìm vị trí cho bản xem trước, mỗi lần một phần | Organizer | US-PLAN-01, US-PLAN-03 | T5 |
@@ -119,9 +120,13 @@ flowchart LR
 - **Các bước và lỗi:** theo [ai-contract.md](./ai-contract.md) §6–§7.
 - **Output:** `200 { requestId, status: 'succeeded', preview }` hoặc `202 { requestId, status: 'running' }`.
 
+### 12b. `GET /trips/:tripId/ai-plans`
+- **Output:** tối đa 10 mục mới nhất, mỗi mục `{ requestId, status, preview, createdAt, options }`; `options` là sở thích, nhịp độ, ngân sách, ghi chú đã nhập (DEC-16).
+- **Chỉ gồm** lịch tạo thành công của chính người gọi, còn khớp điểm đến, số ngày, số người của chuyến. Không trừ lượt, không giới hạn 24 giờ.
+
 ### 14. `POST /trips/:tripId/ai-plans/:requestId/apply`
-- **Input:** `{ mode: 'replace' }`. Chuyến đã có lịch mà thiếu `mode` → `409 itinerary-exists` để FE hỏi xác nhận (US-PLAN-01-AC06).
-- **Các bước:** transaction kiểm tra chuyến và xoá items cũ (nếu replace) + ghi items mới + `aiRequests.status = 'applied'`. Gọi lại khi đã `applied` → trả 200 như cũ, không ghi lần hai (US-PLAN-01-AC02).
+- **Input:** `{ mode?: 'replace' | 'again' }`. `again` dùng khi người dùng chủ động áp dụng lại một lịch đã `applied`; cũng thay lịch hiện có. Chuyến đã có lịch mà thiếu `mode` → `409 itinerary-exists` để FE hỏi xác nhận (US-PLAN-01-AC06).
+- **Các bước:** transaction kiểm tra chuyến và xoá items cũ (nếu replace) + ghi items mới + `aiRequests.status = 'applied'`. Gọi lại khi đã `applied` mà không có `again` → trả 200 như cũ, không ghi lần hai (US-PLAN-01-AC02).
 
 ### 14b, 14c. Tìm vị trí địa điểm
 - **Trả về:** 14b trả như `GET /ai-plans/:requestId`; 14c trả `{ pending: number }` là số địa điểm còn chờ. Web gọi lại tới khi hết, và dừng khi một lần gọi không bớt được địa điểm nào.

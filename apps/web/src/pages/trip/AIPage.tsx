@@ -1,20 +1,30 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
-import { dayCount, needsLocation, type Activity, type PlanResponse } from '@trekmate/shared';
-import { ActionForm, Field, Notice, useAction, values, write } from '../../components/ui';
+import { dayCount, needsLocation, type PlanResponse, type ReadyPlan } from '@trekmate/shared';
+import {
+  ActionForm,
+  Field,
+  focusLater,
+  Notice,
+  useAction,
+  values,
+  write,
+} from '../../components/ui';
 import { api, ApiError } from '../../lib/api-client';
 import { PreferenceFields, preferences } from '../user/PreferenceFields';
 import { ActivityDetails } from './ActivityDetails';
 import { Locating, OsmSource } from './Locating';
+import { PastPlans } from './PastPlans';
 import { tripDay, useTrip } from './trip-context';
 import { useLocating } from './useLocating';
 
 export function AIPage() {
   const { trip, path, owner, refresh } = useTrip();
   const navigate = useNavigate();
-  const [plan, set] = useState<Extract<PlanResponse, { preview: Activity[] }>>();
+  const [plan, set] = useState<ReadyPlan>();
   const action = useAction();
   const root = path + '/ai-plans';
+  const spent = action.error?.code === 'ai-limit-reached';
   const waiting = plan?.preview.filter(needsLocation).length ?? 0;
   const locating = useLocating(waiting > 0, async () => {
     const next = await write<PlanResponse>(root + '/' + plan!.requestId + '/locate', {});
@@ -43,13 +53,22 @@ export function AIPage() {
     }
     if (result.status === 'running')
       throw new ApiError('ai-timeout', 'Tạo lịch quá thời gian. Vui lòng thử lại.', 504);
-    set(result);
+    open(result);
+  }
+  function open(ready: ReadyPlan) {
+    action.clear();
+    set(ready);
+    window.scrollTo(0, 0);
+    focusLater('xem-truoc');
   }
   async function apply() {
     if (!plan) return;
     const url = root + '/' + plan.requestId + '/apply';
     try {
-      await write(url, {});
+      if (plan.status === 'applied') {
+        if (trip.items.length && !confirm('Thay thế toàn bộ lịch trình hiện tại?')) return;
+        await write(url, { mode: 'again' });
+      } else await write(url, {});
     } catch (e) {
       if (!(e instanceof ApiError && e.code === 'itinerary-exists')) throw e;
       if (!confirm(e.message)) return;
@@ -60,11 +79,14 @@ export function AIPage() {
   }
   return (
     <div className="narrow stack">
-      <h2>{plan ? 'Xem trước lịch trình' : 'Tạo lịch trình AI'}</h2>
+      <h2 id="xem-truoc" tabIndex={-1} className="outline-none">
+        {plan ? 'Xem trước lịch trình' : 'Tạo lịch trình AI'}
+      </h2>
       <p>
         {trip.destination} · {dayCount(trip)} ngày · {trip.travelerCount} người. Đề xuất có thể cần
         xác minh.
       </p>
+      {!plan && !spent && <PastPlans open={open} />}
       {/* Ẩn chứ không gỡ, để "Sửa yêu cầu" còn nguyên những gì đã nhập */}
       <div hidden={!!plan}>
         <ActionForm action={action} onSave={generate}>
@@ -102,6 +124,8 @@ export function AIPage() {
         ))}
       {plan && <OsmSource />}
       <Notice error={action.error} />
+      {/* Hết lượt thì lịch cũ là lối đi tiếp, nên hiện ngay dưới lời báo */}
+      {!plan && spent && <PastPlans open={open} expanded />}
       <div className={'row' + (plan ? ' actions' : '')}>
         {plan && (
           <>

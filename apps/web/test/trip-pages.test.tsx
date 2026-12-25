@@ -486,6 +486,7 @@ it('TC-PLAN-01-34 (DEC-15): xem trước hiện lịch ngay, vị trí về sau,
   let answer = (_: Response) => {};
   vi.spyOn(globalThis, 'fetch')
     .mockReset()
+    .mockResolvedValueOnce(Response.json([]))
     .mockResolvedValueOnce(Response.json({ requestId: 'r', status: 'succeeded', preview: rows }))
     .mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
   renderTrip(<AIPage />);
@@ -498,6 +499,76 @@ it('TC-PLAN-01-34 (DEC-15): xem trước hiện lịch ngay, vị trí về sau,
   expect(await screen.findByText('Chưa có vị trí')).toBeVisible();
   expect(screen.queryByText(/Đang tìm vị trí/)).toBeNull();
   expect(screen.getAllByRole('link', { name: /Bản đồ/ })).toHaveLength(1);
+});
+const past = (requestId: string, status: string, hour: string, note?: string) => ({
+  requestId,
+  status,
+  createdAt: `2026-12-25T${hour}:37:00.000Z`,
+  options: { interests: ['am_thuc'], pace: 'thu_tha', note },
+  preview: [suggestion(0, { title: 'Lịch ' + requestId, placeChecked: true })],
+});
+function mockPlans(create: () => Response = () => new Response(null, { status: 500 })) {
+  const plans = [past('b', 'succeeded', '08', 'Món chay'), past('a', 'applied', '02')];
+  return vi
+    .spyOn(globalThis, 'fetch')
+    .mockReset()
+    .mockImplementation(async (url, init) =>
+      init?.method !== 'POST'
+        ? Response.json(plans)
+        : String(url).endsWith('/apply')
+          ? Response.json({ status: 'applied' })
+          : create(),
+    );
+}
+const applied = (send: ReturnType<typeof mockPlans>) =>
+  send.mock.calls
+    .filter(([url]) => String(url).endsWith('/apply'))
+    .map(([url, init]) => [url, init?.body]);
+it('TC-PLAN-01-36 (DEC-16): xem lại lịch đã tạo và áp dụng, không gọi tạo lịch', async () => {
+  const send = mockPlans();
+  renderTrip(<AIPage />);
+  fireEvent.click(await screen.findByText('Lịch đã tạo (2)'));
+  expect(screen.getByText('Thư thả · Ẩm thực · “Món chay”')).toBeVisible();
+  expect(screen.getAllByText('Đã áp dụng')).toHaveLength(1);
+  fireEvent.click(screen.getByRole('button', { name: /Xem lịch tạo lúc 15:37/ }));
+  expect(await screen.findByText('Lịch b')).toBeVisible();
+  await waitFor(() =>
+    expect(screen.getByRole('heading', { name: 'Xem trước lịch trình' })).toHaveFocus(),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Áp dụng' }));
+  await waitFor(() => expect(applied(send)).toEqual([['/api/v1/trips/t1/ai-plans/b/apply', '{}']]));
+  expect(
+    send.mock.calls.some(([url, init]) => init?.method === 'POST' && /ai-plans$/.test(String(url))),
+  ).toBe(false);
+});
+it('TC-PLAN-01-37 (AC06, DEC-16): dùng lại lịch đã áp dụng thì hỏi trước khi thay lịch hiện tại', async () => {
+  const send = mockPlans();
+  const ask = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+  renderTrip(<AIPage />, { items: [suggestion(9, { placeChecked: true })] });
+  fireEvent.click(await screen.findByText('Lịch đã tạo (2)'));
+  fireEvent.click(screen.getByRole('button', { name: /Xem lịch tạo lúc 09:37/ }));
+  const button = await screen.findByRole('button', { name: 'Áp dụng' });
+  fireEvent.click(button);
+  await waitFor(() => expect(button).toBeEnabled());
+  expect(applied(send)).toEqual([]);
+  fireEvent.click(button);
+  await waitFor(() =>
+    expect(applied(send)).toEqual([['/api/v1/trips/t1/ai-plans/a/apply', '{"mode":"again"}']]),
+  );
+  expect(ask).toHaveBeenCalledTimes(2);
+  ask.mockRestore();
+});
+it('TC-PLAN-01-38 (AC05, DEC-16): hết lượt thì mở sẵn lịch đã tạo ngay dưới lời báo', async () => {
+  const message = 'Bạn đã hết lượt tạo lịch hôm nay.';
+  mockPlans(() => Response.json({ error: { code: 'ai-limit-reached', message } }, { status: 429 }));
+  renderTrip(<AIPage />);
+  await screen.findByText('Lịch đã tạo (2)');
+  fireEvent.click(screen.getByRole('button', { name: 'Tạo gợi ý' }));
+  expect(await screen.findByText(message)).toBeVisible();
+  const list = await screen.findByText('Lịch đã tạo (2)');
+  expect(list.closest('details')).toHaveAttribute('open');
+  const order = screen.getByRole('alert').compareDocumentPosition(list);
+  expect(order).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 });
 const named = (name: string) => () => Response.json({ ...trip, name });
 const failed = (status: number, code: string) => () =>

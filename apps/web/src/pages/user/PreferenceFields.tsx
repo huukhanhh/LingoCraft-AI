@@ -1,13 +1,13 @@
 import { PACES, TRAVEL_INTERESTS, type Preferences } from '@trekmate/shared';
 import { useSession } from '../../app/session';
 
-const interests = {
+export const interests = {
   phuot: 'Phượt',
   nghi_duong: 'Nghỉ dưỡng',
   am_thuc: 'Ẩm thực',
   van_hoa: 'Văn hoá',
 };
-const paces = { thu_tha: 'Thư thả', vua_phai: 'Vừa phải', day_dac: 'Dày đặc' };
+export const paces = { thu_tha: 'Thư thả', vua_phai: 'Vừa phải', day_dac: 'Dày đặc' };
 export function PreferenceFields() {
   const { profile } = useSession();
   return (
