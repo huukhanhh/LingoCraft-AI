@@ -15,7 +15,7 @@
 | 3:00–7:00 | 4–6 | Developer | 30 giây mở hai cửa sổ, 3 phút theo kịch bản bên dưới, 30 giây chốt kết quả và quay lại slide. |
 | 7:00–9:00 | 7 | Scrum Master | Kế hoạch hai sprint lần lượt là 24 và 34 điểm. Trình bày phạm vi ưu tiên và lý do giữ phần mới trên main khi dùng lại PR #7. Chưa có điểm hoàn thành chính thức. |
 | 9:00–11:30 | 8 | Tech Lead | Mở bản đồ bảy skill, lần theo lỗi điểm khởi động Express ở PR #12. Nêu vì sao kiểm tên tệp chưa đủ và bài kiểm được bổ sung thế nào. |
-| 11:30–13:30 | 9–10 | Tester | Tách 262 bài kiểm tự động khỏi 140 AC. Nêu giới hạn của dịch vụ giả lập, phép tính khoảng cách và các chỉ số còn thiếu. |
+| 11:30–13:30 | 9–10 | Tester | Tách 296 bài kiểm tự động khỏi 140 AC. Nêu giới hạn của dịch vụ giả lập, phép tính khoảng cách và các chỉ số còn thiếu. |
 | 13:30–15:00 | 11 | Scrum Master | Đề xuất xác minh bối cảnh, kiểm bản triển khai và nghiệm thu với người dùng. Sau khi nhóm họp, cập nhật ba bài học đã được xác nhận. |
 
 ## 2. Trình diễn trong 3 phút
@@ -41,7 +41,7 @@ Bản ghi [demo.mp4](./demo.mp4) dài 79 giây, không âm thanh, có chú thíc
 
 **6. Vì sao cắt phạm vi rồi vẫn có ngân sách?** [DEC-03](../00-ai-harness/decision-log.md) ưu tiên hai phân hệ đầu trong kế hoạch. [PR #13](https://github.com/huukhanhh/LingoCraft-AI/pull/13) tích hợp lại phần đã có ở #7, trong đó có ngân sách. PO còn cần chốt phạm vi phát hành.
 
-**7. 262 bài kiểm đạt có nghĩa là sản phẩm hoàn chỉnh chưa?** [Báo cáo](../06-release/test-report.md) xác nhận các bài đã chạy trong môi trường kiểm thử. Còn phải đối chiếu từng AC, xác minh dịch vụ thật và có quyết định nghiệm thu.
+**7. 296 bài kiểm đạt có nghĩa là sản phẩm hoàn chỉnh chưa?** [Báo cáo](../06-release/test-report.md) xác nhận các bài đã chạy trong môi trường kiểm thử. Còn phải đối chiếu từng AC, xác minh dịch vụ thật và có quyết định nghiệm thu.
 
 **8. AI đã gây ra lỗi gì và nhóm phát hiện thế nào?** [Nhật ký](../00-ai-harness/prompts-and-reviews.md) ghi bản sửa bỏ import Express dù bài kiểm tên tệp vẫn đạt. Nhóm kiểm lại bằng bộ dựng Vercel và bổ sung kiểm tra import.
 

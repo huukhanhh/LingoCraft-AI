@@ -57,6 +57,10 @@ Dùng khi bạn muốn có sẵn khung lịch để chỉnh lại (UAT-03). Ch�
 
 Muốn xem lại lịch đã tạo trước đó, mở **Lịch đã tạo** ở đầu màn này, bấm **Xem** rồi **Áp dụng**. Việc này không tốn lượt, kể cả khi bạn đã hết lượt trong ngày.
 
+Nếu đã có người tạo lịch cho cùng điểm đến và số ngày, mục **Lịch mẫu** hiện ngay trong màn này. Bấm **Xem** để mở, không tốn lượt.
+
+Lịch bạn tạo mà không ghi chú và không nhập ngân sách có thể thành lịch mẫu cho người khác, không kèm tên bạn.
+
 Lưu ý: mỗi người có 5 lượt mỗi ngày, cho chuyến dài tối đa 7 ngày. Lịch trình của chuyến chỉ thay đổi khi bạn bấm **Áp dụng**. Danh sách giữ 10 lịch gần nhất và ẩn các lịch không còn khớp điểm đến, số ngày hoặc số người. Kiểm tra lại giờ mở cửa và giá trước khi đi.
 
 ### Tự thêm hoạt động

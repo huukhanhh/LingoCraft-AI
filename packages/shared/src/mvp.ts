@@ -146,6 +146,8 @@ export type ReadyPlan = {
 };
 /** Một lịch AI đã tạo trước đó, kèm yêu cầu đã nhập để phân biệt với các lịch khác. */
 export type PastPlan = ReadyPlan & { createdAt: string; options: z.infer<typeof planSchema> };
+/** Lịch mẫu của điểm đến, tạo từ lựa chọn có sẵn của người dùng khác (DEC-22). */
+export type SamplePlan = Preferences & { id: string; activities: number };
 /** Số địa điểm còn chờ tìm vị trí sau lần gọi này. */
 export type LocateResponse = { pending: number };
 /** `replace`: thay lịch hiện có. `again`: ghi lại một lịch đã từng áp dụng, cũng thay lịch hiện có. */

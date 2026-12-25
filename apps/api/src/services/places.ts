@@ -60,6 +60,14 @@ export function areaOf(destination: string): string | null {
   return null;
 }
 
+/** Điểm đến chỉ gồm đúng tên một khu vực, không kèm chữ nào khác. */
+export function exactArea(destination: string): string | null {
+  const text = words(destination);
+  return (
+    areas().find((a) => [a.name, ...a.aliases].some((name) => words(name) === text))?.id ?? null
+  );
+}
+
 export function listPlaces(destination: string, kind: PlaceKind, chosen?: string): PlacesResponse {
   const id = areas().some((a) => a.id === chosen) ? chosen! : areaOf(destination);
   return {

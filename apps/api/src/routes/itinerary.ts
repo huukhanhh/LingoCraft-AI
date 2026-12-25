@@ -28,6 +28,12 @@ export function itineraryRoutes(api: Router, ctx: RouteContext) {
   api.get('/trips/:tripId/ai-plans', ...organizer, async (req, res) => {
     res.json(await service(req.params.tripId, res).list());
   });
+  api.get('/trips/:tripId/ai-plans/samples', ...organizer, async (req, res) => {
+    res.json(await service(req.params.tripId, res).samples());
+  });
+  api.post('/trips/:tripId/ai-plans/samples/:sampleId', ...organizer, async (req, res) => {
+    res.json(await service(req.params.tripId, res).openSample(req.params.sampleId));
+  });
   api.get('/trips/:tripId/ai-plans/:requestId', ...organizer, async (req, res) => {
     res.json(await service(req.params.tripId, res).get(req.params.requestId));
   });

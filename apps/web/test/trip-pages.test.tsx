@@ -549,6 +549,7 @@ it('TC-PLAN-01-34 (DEC-15): xem trước hiện lịch ngay, vị trí về sau,
   vi.spyOn(globalThis, 'fetch')
     .mockReset()
     .mockResolvedValueOnce(Response.json([]))
+    .mockResolvedValueOnce(Response.json([]))
     .mockResolvedValueOnce(Response.json({ requestId: 'r', status: 'succeeded', preview: rows }))
     .mockReturnValueOnce(located);
   renderTrip(<AIPage />);
@@ -569,14 +570,17 @@ const past = (requestId: string, status: string, hour: string, note?: string) =>
   options: { interests: ['am_thuc'], pace: 'thu_tha', note },
   preview: [suggestion(0, { title: 'Lịch ' + requestId, placeChecked: true })],
 });
-function mockPlans(create: () => Response = () => new Response(null, { status: 500 })) {
+function mockPlans(
+  create: () => Response = () => new Response(null, { status: 500 }),
+  samples: object[] = [],
+) {
   const plans = [past('b', 'succeeded', '08', 'Món chay'), past('a', 'applied', '02')];
   return vi
     .spyOn(globalThis, 'fetch')
     .mockReset()
     .mockImplementation(async (url, init) =>
       init?.method !== 'POST'
-        ? Response.json(plans)
+        ? Response.json(String(url).endsWith('/samples') ? samples : plans)
         : String(url).endsWith('/apply')
           ? Response.json({ status: 'applied' })
           : create(),
@@ -632,6 +636,28 @@ it('TC-PLAN-01-38 (AC05, DEC-16): hết lượt thì mở sẵn lịch đã tạ
   expect(list.closest('details')).toHaveAttribute('open');
   const order = screen.getByRole('alert').compareDocumentPosition(list);
   expect(order).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+});
+it('TC-PLAN-01-41 (DEC-22): hết lượt vẫn mở được lịch mẫu, xem trước rồi áp dụng', async () => {
+  const preview = [suggestion(0, { title: 'Dạo Đại Nội', placeChecked: true })];
+  const samples = [{ id: 's1', pace: 'thu_tha', interests: ['am_thuc'], activities: 8 }];
+  const message = 'Bạn đã hết lượt tạo lịch hôm nay.';
+  const send = mockPlans(
+    () => Response.json({ error: { code: 'ai-limit-reached', message } }, { status: 429 }),
+    samples,
+  );
+  renderTrip(<AIPage />);
+  await screen.findByText('Lịch mẫu cho Huế (1)');
+  fireEvent.click(screen.getByRole('button', { name: 'Tạo gợi ý' }));
+  await screen.findByText(message);
+  expect((await screen.findByText('Lịch mẫu cho Huế (1)')).closest('details')).toHaveAttribute(
+    'open',
+  );
+  send.mockResolvedValueOnce(Response.json({ requestId: 'm', status: 'succeeded', preview }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Xem lịch mẫu Thư thả · Ẩm thực' }));
+  expect(await screen.findByText('Dạo Đại Nội')).toBeVisible();
+  expect(send.mock.calls.at(-1)?.[0]).toBe('/api/v1/trips/t1/ai-plans/samples/s1');
+  fireEvent.click(screen.getByRole('button', { name: 'Áp dụng' }));
+  await waitFor(() => expect(applied(send)).toEqual([['/api/v1/trips/t1/ai-plans/m/apply', '{}']]));
 });
 const named = (name: string) => () => Response.json({ ...trip, name });
 const failed = (status: number, code: string) => () =>

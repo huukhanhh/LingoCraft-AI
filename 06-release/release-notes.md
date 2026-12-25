@@ -22,6 +22,7 @@ Nhóm bạn có thể lên lịch trình, chia việc và theo dõi chi tiêu c�
 **Chuyến đi và lịch trình**
 - Tạo chuyến, xem danh sách và tổng quan chuyến (US-TRIP-01, 02, 03)
 - Lịch trình do AI gợi ý, xem trước rồi mới áp dụng; xem lại và dùng lại lịch đã tạo (US-PLAN-01)
+- Lịch mẫu của người đi trước cùng điểm đến và số ngày, mở không tốn lượt AI (F-S2-04)
 - Tự thêm, sửa, xoá, đổi thứ tự hoạt động; nhắc khi trùng giờ (US-PLAN-02)
 - Tìm địa điểm tham quan, ăn uống, cà phê, lưu trú ở 79 khu vực rồi thêm vào lịch (FR-35)
 - Bản đồ theo ngày và đề xuất thứ tự đi ngắn hơn (US-PLAN-03)

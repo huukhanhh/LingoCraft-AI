@@ -10,7 +10,7 @@ function time(iso: string) {
   const [hour, date] = [part({ timeStyle: 'short' }), part({ dateStyle: 'short' })];
   return `${hour}, ${date.split('/').slice(0, 2).join('/')}`;
 }
-const describe = ({ interests: liked, pace, budgetPerPerson, note }: PastPlan['options']) =>
+export const describe = ({ interests: liked, pace, budgetPerPerson, note }: PastPlan['options']) =>
   [
     paces[pace],
     ...liked.map((key) => interests[key]),

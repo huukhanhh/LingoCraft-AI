@@ -126,6 +126,7 @@ describe('F-S2-07: Bình luận trong chuyến trên giao diện (DEC-21)', () =
     fireEvent.click(screen.getByRole('button', { name: 'Gửi bình luận' }));
     expect(await screen.findByText(created.text)).toBeVisible();
     expect(input).toHaveValue('');
+    await waitFor(() => expect(screen.getByRole('heading', { name: /^Bình luận/ })).toHaveFocus());
     expect(send).toHaveBeenCalledWith(
       '/api/v1/trips/t1/comments',
       expect.objectContaining({

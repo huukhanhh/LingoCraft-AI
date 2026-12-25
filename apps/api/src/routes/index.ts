@@ -32,6 +32,7 @@ export function registerRoutes(api: Router, ctx: RouteContext): void {
     'requestId',
     'expenseId',
     'commentId',
+    'sampleId',
   ])
     api.param(name, (_req, _res, next, value) =>
       next(

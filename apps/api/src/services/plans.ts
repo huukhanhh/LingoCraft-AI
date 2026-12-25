@@ -5,6 +5,7 @@ import {
   vietnamDate,
   type PastPlan,
   type PlanInput,
+  type Preferences,
   type Trip,
   type Activity,
   type PlanResponse,
@@ -16,6 +17,7 @@ import { invalid, hash, requireData } from './trips.js';
 import { generate, type GeminiFailure } from './gemini.js';
 import { locate } from './geocoder.js';
 import { geocoding } from './items.js';
+import { listSamples, readSample, saveSample } from './plan-samples.js';
 
 interface StoredPlan {
   id: string;
@@ -81,6 +83,48 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
           return [{ requestId: id, status, preview, createdAt: at, options }];
         })
         .slice(0, HISTORY);
+    },
+    /** Ẩn mẫu cùng lựa chọn với một lịch trong "Lịch đã tạo", vì đó thường là chính lịch ấy. */
+    async samples() {
+      const [current, plans] = await Promise.all([trip.get(), this.list()]);
+      const data = requireData<Trip>(current);
+      const choice = ({ pace, interests }: Preferences) => [pace, ...interests.toSorted()].join();
+      const seen = new Set(
+        plans
+          .map((p) => p.options)
+          .flatMap((o) => (o.note || o.budgetPerPerson ? [] : [choice(o)])),
+      );
+      const target = { destination: data.destination, days: dayCount(data) };
+      return (await listSamples(db, target)).filter((sample) => !seen.has(choice(sample)));
+    },
+    /** Mở một lịch mẫu thành bản xem trước của người này. Không gọi Gemini, không tốn lượt. */
+    async openSample(sampleId: string): Promise<PlanResponse> {
+      const { destination, travelerCount, ...rest } = requireData<Trip>(await trip.get());
+      const target = { destination, days: dayCount(rest) };
+      const sample = await readSample(db, sampleId, target, travelerCount);
+      if (!sample) throw new AppError('not-found', 'Lịch mẫu không còn dùng được. Hãy tải lại.');
+      const ref = requests.doc(
+        hash(JSON.stringify([trip.id, uid, sample.version, target, travelerCount])),
+      );
+      return db.runTransaction(async (tx) => {
+        const old = (await tx.get(ref)).data() as StoredPlan | undefined;
+        if (old) return response(old);
+        const plan: StoredPlan = {
+          id: ref.id,
+          tripId: trip.id,
+          uid,
+          input: { ...sample.options, ...target, travelerCount },
+          // Để trống: yêu cầu tạo lịch sau đó vẫn gọi Gemini, không nhận lại lịch mẫu
+          inputHash: '',
+          model,
+          promptVersion,
+          status: 'succeeded',
+          preview: sample.preview,
+          createdAt: Timestamp.now(),
+        };
+        tx.create(ref, plan);
+        return response(plan);
+      });
     },
     async create(options: Omit<PlanInput, 'destination' | 'days' | 'travelerCount'>, key?: string) {
       const start = Date.now();
@@ -192,6 +236,11 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
         );
         const durationMs = Date.now() - start;
         await ref.update({ status: 'succeeded', preview, durationMs });
+        // Lưu lịch mẫu lỗi thì người dùng vẫn có lịch của mình
+        if (!stats.shortDays)
+          await saveSample(db, reservation.input, preview).catch(() =>
+            logger.log('warn', 'plan-sample', { requestId: ref.id, status: 'failed' }),
+          );
         logger.log('info', 'ai-plan', {
           ...fields,
           durationMs,
