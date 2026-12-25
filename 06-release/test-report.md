@@ -17,7 +17,7 @@
 
 - **Kiểm:** 27 story, 137 AC trong [bảng story](../05-development/README.md).
 - **Không đối chiếu:** US-AUTH-04 (quên mật khẩu) và US-TRIP-04 (trang giới thiệu), 3 AC. Hai story này xếp "Sau MVP" nhưng màn hình đã có trên web.
-- **Còn In review:** US-ADMIN-01 chờ thử email thật.
+- **Còn In review:** không có story nào trong phạm vi MVP.
 
 ## 2. Môi trường
 
@@ -56,8 +56,8 @@ CI: [lần chạy trên 6450582](https://github.com/huukhanhh/LingoCraft-AI/acti
 | US-AUTH-05 | 3 | 2 | AC01 thiếu kênh liên hệ hỗ trợ, chờ PO chọn |
 | US-AUTH-06 | 5 | 5 | AC04 kiểm qua API |
 | US-AUTH-07 | 3 | 3 | — |
-| US-ADMIN-01 | 6 | 6 | AC01, AC04 mới thấy nhánh gửi email lỗi, chưa thấy email gửi thành công. Web thật: Admin đăng nhập, xem danh sách và tìm được; tài khoản thường bị chặn; chưa khoá ai |
-| US-ADMIN-02 | 3 | 3 | Web thật: mở được nhật ký, còn trống vì chưa khoá ai |
+| US-ADMIN-01 | 6 | 6 | Web thật (e1882fd, 25/12/2026): khoá rồi mở khoá một tài khoản, trạng thái đổi đúng, cả hai email tới hộp thư; tài khoản thường bị chặn khỏi trang Quản trị. AC01 phần thu hồi phiên cũ mới đạt trên Emulator |
+| US-ADMIN-02 | 3 | 3 | Web thật: nhật ký có đủ hai lần khoá, mở khoá với giờ, người làm, đối tượng, lý do, kết quả gửi email |
 | US-SYSTEM-01 | 4 | 4 | — |
 | US-TRIP-01 | 4 | 4 | — |
 | US-TRIP-02 | 5 | 5 | — |
@@ -86,7 +86,7 @@ Luồng lấy từ [prototype-screens.md](../02-design-system/prototype-screens.
 | FLOW-02 Tạo chuyến, lịch trình, bản đồ | Đạt với AI và bản đồ giả | DEF-04, 05, 09, 10, 12, 19, 20, 26 | Lịch AI, tìm vị trí và bản đồ đã chạy; còn đi lại trọn luồng ở UAT |
 | FLOW-03 Mời bạn, chia việc | Đạt với hai phiên | DEF-11, 13, 14, 15 | Hai thiết bị khác mạng |
 | FLOW-04 Ngân sách, quyết toán | Đạt | DEF-03, 16, 17, 21, 23, 24, 25 | Đã chạy khoản chi, quyết toán, mở và quét VietQR từ phiên Organizer trên một máy, không chuyển tiền. Còn thử từ phiên người chuyển trên hai thiết bị (UAT-09, UAT-10) |
-| FLOW-05 Khoá tài khoản | Đạt | DEF-27 | Email báo khoá qua SMTP thật |
+| FLOW-05 Khoá tài khoản | Đạt | DEF-27 | Đã khoá, mở khoá và nhận email trên web thật. Còn xem phiên đang mở trên máy khác có bị chặn không (UAT-14) |
 
 ## 6. NFR
 
@@ -99,11 +99,11 @@ Luồng lấy từ [prototype-screens.md](../02-design-system/prototype-screens.
 | NFR-05 | CSAT ≥ 85% | [TBD: đo ở UAT] | [Phiếu cuối buổi](./uat-plan.md) | Chưa đo |
 | NFR-06 | ≤ 1.800.000 VNĐ; 5 lượt AI mỗi người mỗi ngày | Hạn mức lượt và dùng lại kết quả trong 24 giờ đạt trên Emulator. Chi phí [TBD: đo ở hoá đơn Google Cloud] | Test Emulator | Một phần |
 | NFR-07 | Secret chỉ ở server; API kiểm tra tư cách thành viên | CI không thấy secret trong bundle; người ngoài chuyến nhận 403. Web thật (fd555c4, 25/12/2026): không có token nhận 401 ở `/me`, `/trips`, `/trips/:id`, `/admin/users`; mã chuyến không tồn tại nhận 403; đọc thẳng Firestore khi chưa đăng nhập nhận 403 ở 6 collection; 5 file JS không có secret. Tài khoản thật ngoài chuyến mở link quyết toán của một chuyến có thật nhận 403, không lộ dữ liệu | CI, test Emulator, Chrome | Đạt |
-| NFR-08 | Tài khoản bị khoá bị từ chối ngay ở mọi API | Token cũ nhận 403. [TBD: lặp lại trên web thật] | Test Emulator | Đạt trên Emulator |
+| NFR-08 | Tài khoản bị khoá bị từ chối ngay ở mọi API | Token cũ nhận 403. [TBD: xem trên máy thứ hai ở UAT-14] | Test Emulator | Đạt trên Emulator |
 | NFR-09 | Đồng bộ công việc ≤ 5 giây | 44–101 ms trên Emulator. Firebase thật (fd555c4, 25/12/2026): 1,08–1,16 giây trong 4 lần đổi trạng thái giữa hai tab cùng tài khoản. Sau khi chuyển API sang Singapore (c244228): 440–563 ms | Hai trình duyệt, hai tab Chrome | Đạt |
 | NFR-10 | Dùng được ở 360 px, zoom 200%, trên Chrome, Edge, Safari | 21 màn không tràn ngang ở 360 px, 640 px (tương đương zoom 200% trên màn 1280 px) và 1280 px. [TBD: Edge, Safari] | Playwright, Chromium | Một phần |
 | NFR-11 | Tương phản WCAG AA; dialog dùng được bằng bàn phím | axe-core không báo vi phạm A, AA nào trên 21 màn. Quyết toán và màn tài khoản bị khoá: 0 vi phạm ở 360 và 1280 px; 3 dòng chữ trên ảnh nền axe không tự tính được, đo tay ở 1024, 1280 và 1920 px đều từ 6,4:1 trở lên. Chỉ dùng bàn phím (Chromium 1280 px, 25/12/2026): làm được 21 thao tác, hộp xác nhận mở 5 lần, đồng ý 4 và huỷ 1 đều đúng. Quyết toán, nhập thông tin nhận tiền, VietQR với 5 nút sao chép, Quản trị và màn bị khoá cũng dùng được, viền focus đủ. | axe-core 4.14.1, đi tay | Đạt |
-| NFR-12 | Log mỗi lần gọi AI, Maps và thao tác Admin; không có dữ liệu nhạy cảm | Có log cho lịch AI, từng lần tìm vị trí, thao tác Admin; Tester đã rà log của API chạy thử với dịch vụ giả; test xác nhận không có mật khẩu, OTP. Log `ai-plan` trên web thật không có ghi chú, tên địa điểm hay email. Log `geocode` trên web thật (10 dòng) chỉ có mã chuyến, thời gian, trạng thái. [TBD: log Admin thật] | Test, rà mã, Vercel Logs | Đạt một phần trên web thật |
+| NFR-12 | Log mỗi lần gọi AI, Maps và thao tác Admin; không có dữ liệu nhạy cảm | Có log cho lịch AI, từng lần tìm vị trí, thao tác Admin; Tester đã rà log của API chạy thử với dịch vụ giả; test xác nhận không có mật khẩu, OTP. Log `ai-plan` trên web thật không có ghi chú, tên địa điểm hay email. Log `geocode` trên web thật (10 dòng) chỉ có mã chuyến, thời gian, trạng thái. Thao tác Admin được lưu ở `adminAuditLogs` trong Firestore, web thật có đủ 2 dòng; Vercel Logs chỉ có dòng khi gửi email lỗi | Test, rà mã, Vercel Logs | Đạt |
 
 ## 7. Lỗi
 
@@ -121,7 +121,6 @@ Chi tiết: [Defect Log](./defect-log.md).
 
 Đối chiếu [tiêu chí phát hành](../00-ai-harness/release-skill.md) §5: không còn lỗi Critical hay High, CI xanh. Còn thiếu:
 
-1. Tester nhận thử email khoá tài khoản.
-2. PO chọn kênh hỗ trợ cho màn tài khoản bị khoá.
-3. Nhóm chạy [UAT](./uat-plan.md), PO ghi quyết định vào [uat-result.md](./uat-result.md).
-4. Tester kiểm NFR-08 trên web thật.
+1. PO chọn kênh hỗ trợ cho màn tài khoản bị khoá.
+2. Nhóm chạy [UAT](./uat-plan.md), PO ghi quyết định vào [uat-result.md](./uat-result.md).
+3. Tester kiểm NFR-08 trên web thật ở UAT-14.

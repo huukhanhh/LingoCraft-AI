@@ -48,7 +48,7 @@ Chỉ đọc bối cảnh và nhiệm vụ cho người tham gia. Giao mọi ca 
 | UAT-11 | Should | P2 lập kế hoạch thường xuyên | Đổi tên, lưu sở thích rồi mở lại tài khoản. | US-AUTH-06-AC01, US-AUTH-07-AC01 | Thông tin được lưu và dùng lại được. |
 | UAT-12 | Tuỳ chọn | P1 quên mật khẩu | Yêu cầu lấy lại mật khẩu bằng hộp thư thử. | US-AUTH-04-AC01 | Thông báo chung, không tiết lộ email đã đăng ký hay chưa. |
 | UAT-13 | Tuỳ chọn | Khách mới đến từ một đường dẫn cũ | Tìm cách bắt đầu từ trang giới thiệu, sau đó quay về nơi an toàn từ đường dẫn sai. | US-TRIP-04-AC01, US-SYSTEM-01-AC01 | Đi đến trang phù hợp trạng thái đăng nhập và thoát được trang 404. |
-| UAT-14 | Should | Quản trị viên và tài khoản phụ | Tạm khóa tài khoản thử với lý do, kiểm tra nhật ký và trải nghiệm phiên cũ, rồi mở khóa. | US-ADMIN-01-AC01, US-ADMIN-02-AC01, US-AUTH-05-AC01 | Thấy lý do và thời điểm trong nhật ký. Tài khoản bị chặn, sau mở khóa đăng nhập lại được. |
+| UAT-14 | Should | Quản trị viên và tài khoản phụ | Để tài khoản thử đăng nhập sẵn trên máy thứ hai. Tạm khóa tài khoản đó với lý do, thử tiếp tục dùng trên máy thứ hai, kiểm tra nhật ký rồi mở khóa. | US-ADMIN-01-AC01, US-ADMIN-02-AC01, US-AUTH-05-AC01 | Thấy lý do và thời điểm trong nhật ký. Tài khoản bị chặn, sau mở khóa đăng nhập lại được. |
 | UAT-15 | Should | Đại diện vận hành trên bản thử | Xác nhận trang chủ và dịch vụ hoạt động, kiểm tra phản hồi khi chưa có phiên và đối chiếu log lịch thử. | US-SETUP-01-AC01, US-SETUP-02-AC01, US-SETUP-03-AC01 | Trang và API hoạt động. Yêu cầu riêng trả 401, log có thời gian và kết quả, không có dữ liệu nhạy cảm. |
 
 ## 4. Tiêu chí chấp nhận

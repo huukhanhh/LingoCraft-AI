@@ -46,7 +46,7 @@
 | ☐ | Đăng ký bằng hộp thư thử, nhận OTP, đăng nhập | Chưa thử lại; chạy được ở bản trước PR #16 |
 | ☐ | Tạo chuyến, mở lịch trình; tài khoản ngoài chuyến mở link chuyến bị chặn | Tài khoản ngoài chuyến bị chặn (403), 25/12/2026 |
 | ☐ | Tạo một lịch AI, mở bản đồ | Lịch AI đã chạy ở bản 91b3c97; bản đồ đã chạy ở bản ea8e825 |
-| ☐ | Khoá một tài khoản thử: phiên cũ bị từ chối, có email báo | Chưa kiểm trên web thật |
+| ☐ | Khoá một tài khoản thử: phiên cũ bị từ chối, có email báo | Email báo khoá, mở khoá đã nhận trên web thật, 25/12/2026. Phiên cũ bị từ chối mới đạt trên Emulator, xem ở UAT-14 |
 | ☐ | Chạy `node scripts/check-bundle-secrets.mjs apps/web/dist` trên bản build Production | CI đã chạy với bản build của CI |
 | ☐ | Bật giám sát trang chủ và `/health` mỗi 5 phút (NFR-02) | Chưa cài |
 | ☐ | Xoá dữ liệu thử | |
