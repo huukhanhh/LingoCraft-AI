@@ -23,6 +23,7 @@ Nhóm bạn có thể lên lịch trình, chia việc và theo dõi chi tiêu c�
 - Tạo chuyến, xem danh sách và tổng quan chuyến (US-TRIP-01, 02, 03)
 - Lịch trình do AI gợi ý, xem trước rồi mới áp dụng; xem lại và dùng lại lịch đã tạo (US-PLAN-01)
 - Tự thêm, sửa, xoá, đổi thứ tự hoạt động; nhắc khi trùng giờ (US-PLAN-02)
+- Tìm địa điểm tham quan, ăn uống, cà phê, lưu trú ở 79 khu vực rồi thêm vào lịch (FR-35)
 - Bản đồ theo ngày và đề xuất thứ tự đi ngắn hơn (US-PLAN-03)
 - Mời bạn bằng link hoặc mã QR, xem thành viên (US-COLLAB-01, 02)
 - Link chỉ để xem: gửi lịch trình cho người ngoài nhóm, không cần tài khoản (FR-34)
@@ -55,6 +56,7 @@ Các giới hạn cần biết:
 - Người bị khoá khi đang đăng nhập, tải lại trang thì về màn Đăng nhập mà chưa thấy lý do (DEF-36). Cách vượt: đăng nhập lại để thấy thông báo.
 - Màn tài khoản bị khoá chưa ghi kênh liên hệ hỗ trợ.
 - VietQR đã quét thử được bằng một ứng dụng ngân hàng, chưa thử với các ứng dụng khác. Kiểm tra kỹ tên và số tiền trước khi chuyển.
+- Danh sách ở màn Tìm địa điểm lọc tự động từ dữ liệu mở, chưa có giá và giờ mở cửa; có thể thiếu nơi nổi tiếng hoặc còn nơi đã đóng. Cách vượt: kiểm tra lại trước khi đi, hoặc tự thêm hoạt động.
 - Quãng đường trên bản đồ tính theo đường thẳng.
 
 ## Chưa có trong bản này

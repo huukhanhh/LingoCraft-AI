@@ -14,6 +14,7 @@ export function TripPage() {
 const parents: Record<string, string> = {
   ai: 'itinerary',
   map: 'itinerary',
+  places: 'itinerary',
   expenses: 'budget',
   settlement: 'budget',
 };

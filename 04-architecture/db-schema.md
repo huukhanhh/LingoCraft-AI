@@ -170,7 +170,7 @@ interface ItineraryItem {
   durationMin?: number;
   title: string;                // tên hoạt động
   placeName?: string;
-  placeId?: string;             // osm-<node|way|relation>-<id>, chỉ có khi đã xác minh
+  placeId?: string;             // osm-<node|way|relation>-<id> hoặc ov-<id> (Overture, DEC-19), chỉ có khi đã xác minh
   location?: LatLng;            // chỉ từ OpenStreetMap; trống → "Chưa có vị trí" (BR-11)
   verified: boolean;            // server gán; true khi có placeId + location
   placeChecked?: boolean;       // server gán; true khi đã hỏi OpenStreetMap xong, dù có thấy hay không

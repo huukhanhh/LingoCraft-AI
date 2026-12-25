@@ -137,6 +137,10 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-SHARE-01-01, -02 | FR-34, DEC-17 | E | Chỉ Organizer tạo và tắt link; tạo lại trả mã cũ; khách xem được đúng các trường cho phép, không có chi phí; tắt thì 404, bật lại ra mã mới | `apps/api/test/emulator/mvp.emulator.test.ts` | ✅ |
 | TC-SHARE-01-03, -04 | FR-34 | C | Tạo link gọi đúng API; đang chia sẻ thì hiện link; Tắt link hỏi lại trước | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-SHARE-01-05, -06 | FR-34 | C | Trang công khai đổi ngày được, không có nút sửa; link đã tắt báo rõ, không mời thử lại | `apps/web/test/trip-pages.test.tsx` | ✅ |
+| TC-PLACE-01-01 | FR-35, DEC-19 | U | Nhận khu vực từ điểm đến: có dấu, không dấu, nhiều nơi, "Vịnh Hạ Long" không thành Vinh | `apps/api/test/places.test.ts` | ✅ |
+| TC-PLACE-01-02, -03 | FR-35 | U | Dữ liệu: toạ độ trong Việt Nam, mã không trùng; lọc theo loại, khu vực chọn tay thắng điểm đến | `apps/api/test/places.test.ts` | ✅ |
+| TC-PLACE-01-04 | FR-35, BR-11 | E | Organizer thêm vào lịch, vị trí lấy từ server; Member 403; sai ngày 400, sai mã 404; không gọi dịch vụ ngoài | `apps/api/test/emulator/places.emulator.test.ts` | ✅ |
+| TC-PLACE-01-05, -06 | FR-35 | C | Lọc tên không dấu, thêm vào ngày đang chọn, đổi loại và khu vực; điểm đến lạ thì mời chọn khu vực | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-COLLAB-03-07, -08 | US-COLLAB-03-AC03, AC06, DEF-11, DEF-13 | C | Mobile chọn từng trạng thái; nhiều việc cùng giữ nhãn "Chưa lưu"; hạn dạng dd/mm/yyyy | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-COLLAB-04-07 | US-COLLAB-04-AC02 | C | Tên công việc trống báo tại trường, không gọi API | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-BUDGET-01-05 | US-BUDGET-01-AC04, DEF-17, DEF-25 | C | Hạn mức 0 báo tại trường; nhập số thì hiện "≈ …/người"; có Huỷ | `apps/web/test/trip-pages.test.tsx` | ✅ |
@@ -208,6 +212,7 @@ Các nhóm dưới đây trỏ tới bài kiểm thử cụ thể. Một bài t�
 | 25/12/2026 | Bản đồ OpenStreetMap (DEC-15) | như trên, thêm Chromium 360 và 1280 px với Nominatim, ảnh bản đồ giả | Lint, typecheck, build xanh. Test: shared 16/16, api 129/129, web 114/114 (259/259); Emulator 39/39. Lịch 12 địa điểm tìm xong sau khoảng 18 giây, không tràn ngang |
 | 25/12/2026 | Lịch AI đã tạo (DEC-16) | như trên, thêm Chromium 360 và 1280 px | Lint, typecheck, build xanh. Test: shared 16/16, api 129/129, web 117/117 (262/262); Emulator 40/40. Hết lượt, mở lịch cũ và áp dụng lại được, không tràn ngang |
 | 25/12/2026 | Link chỉ để xem (FR-34, DEC-17) | như trên, Chromium 360 và 1280 px | Lint, typecheck, build xanh. Test: shared 16/16, api 129/129, web 121/121 (tổng 266), Emulator 41/41. Đi tay: tạo, sao chép, khách mở, tắt link |
+| 25/12/2026 | Tìm địa điểm (FR-35, DEC-19) | như trên, Chromium 360 và 1280 px, `vercel build` | Lint, typecheck, build xanh. Test: shared 16/16, api 137/137, web 127/127 (tổng 280), Emulator 49/49. Gói deploy có `places.json`. Đi tay: tìm, lọc, đổi khu vực, thêm vào ngày 2, về lịch trình |
 
 SMTP, Gemini, Nominatim và ảnh bản đồ dùng dữ liệu hoặc dịch vụ mô phỏng. Đã kiểm tra cả trường hợp bản đồ không tải được. Chưa gửi thư thật, đo chất lượng lịch AI thật, xác minh QR bằng ngân hàng, deploy hay UAT.
 

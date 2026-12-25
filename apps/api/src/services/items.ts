@@ -6,16 +6,25 @@ import {
   type Item,
   type itemSchema,
   type LocateResponse,
+  type AddPlaceInput,
 } from '@trekmate/shared';
 import type { z } from 'zod';
+import { AppError } from '../lib/app-error.js';
 import type { RouteContext } from '../routes/index.js';
 import { locate, type GeocodeCall } from './geocoder.js';
+import { findPlace } from './places.js';
 import { requireData, invalid } from './trips.js';
 
 type Edit =
   | { action: 'order'; day: number; ids: string[] }
   | { action: 'delete'; id: string }
-  | { action: 'save'; id?: string; input: Partial<z.infer<typeof itemSchema>> };
+  | {
+      action: 'save';
+      id?: string;
+      input: Partial<z.infer<typeof itemSchema>>;
+      /** Vị trí server đã biết chắc, ví dụ chọn từ danh sách địa điểm (FR-35). */
+      place?: Required<Pick<Item, 'placeId' | 'location'>>;
+    };
 export async function editItems(trip: DocumentReference, edit: Edit) {
   const items = trip.collection('items');
   return trip.firestore.runTransaction(async (tx) => {
@@ -74,8 +83,9 @@ export async function editItems(trip: DocumentReference, edit: Edit) {
           updatedAt: now,
           verified: old?.verified ?? false,
           source: old?.source ?? 'manual',
+          ...(edit.place && { ...edit.place, verified: true }),
         };
-        if (changedPlace) {
+        if (changedPlace && !edit.place) {
           delete saved.location;
           delete saved.placeId;
           delete saved.placeChecked;
@@ -99,6 +109,16 @@ export const geocoding = ({ env, deps, logger }: RouteContext, trip: DocumentRef
       { tripId: trip.id, ...call },
     ),
 });
+/** Thêm một nơi trong danh sách gợi ý vào lịch (FR-35). */
+export async function addPlace(trip: DocumentReference, { area, placeId, day }: AddPlaceInput) {
+  const place = findPlace(area, placeId);
+  if (!place) throw new AppError('not-found', 'Địa điểm không còn trong danh sách. Hãy tải lại.');
+  await editItems(trip, {
+    action: 'save',
+    input: { day, title: place.name, placeName: place.name },
+    place: { placeId: 'ov-' + place.id, location: place.location },
+  });
+}
 /** Tìm vị trí cho hoạt động AI đã áp dụng mà chưa có, mỗi lần gọi một phần (DEC-15). */
 export async function locateItems(
   ctx: RouteContext,

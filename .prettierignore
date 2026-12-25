@@ -3,3 +3,4 @@
 02-design-system/prototype/
 package-lock.json
 dist/
+apps/api/data/

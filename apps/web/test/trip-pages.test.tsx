@@ -8,6 +8,7 @@ import { SettlementPage } from '../src/pages/trip/SettlementPage';
 import { defaultRatios, type Expense, type Item, type Task, type TripView } from '@trekmate/shared';
 import { AIPage } from '../src/pages/trip/AIPage';
 import { MapPage } from '../src/pages/trip/MapPage';
+import { PlacesPage } from '../src/pages/trip/PlacesPage';
 import { ItineraryPage } from '../src/pages/trip/ItineraryPage';
 import { TasksPage } from '../src/pages/trip/TasksPage';
 import { MembersPage } from '../src/pages/trip/MembersPage';
@@ -678,3 +679,71 @@ it.each([
     }
   },
 );
+
+it('TC-PLACE-01-05 (FR-35): lọc theo tên không dấu, thêm vào ngày đang chọn, đổi loại và khu vực', async () => {
+  const at = { lat: 16.4, lng: 107.5 };
+  const places = [
+    { id: 'a', name: 'Chùa Thiên Mụ', address: 'Hương Hòa', location: at },
+    { id: 'b', name: 'Đại Nội Huế', address: 'Đường 23/8', location: at },
+  ];
+  const areas = [
+    { id: 'hue', name: 'Huế' },
+    { id: 'da-lat', name: 'Đà Lạt' },
+  ];
+  const send = vi
+    .spyOn(globalThis, 'fetch')
+    .mockImplementation(async (_url, init) =>
+      init?.method === 'POST'
+        ? new Response(null, { status: 204 })
+        : Response.json({ area: 'hue', areas, places }),
+    );
+  const refresh = renderTrip(<PlacesPage />, {
+    items: [
+      {
+        id: 'i1',
+        day: 1,
+        title: 'Đại Nội Huế',
+        placeId: 'ov-b',
+        order: 0,
+        verified: true,
+        source: 'manual',
+      },
+    ],
+  });
+  expect(await screen.findByText('2 địa điểm')).toBeVisible();
+  expect(screen.getByText('Đã có')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: /^Ngày 2/ }));
+  expect(screen.queryByText('Đã có')).toBeNull();
+  fireEvent.change(screen.getByLabelText('Lọc theo tên hoặc đường'), {
+    target: { value: 'thien mu' },
+  });
+  expect(screen.getByText('1 địa điểm')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Thêm Chùa Thiên Mụ vào ngày 2' }));
+  expect(await screen.findByText('Đã thêm “Chùa Thiên Mụ” vào ngày 2.')).toBeVisible();
+  expect(refresh).toHaveBeenCalled();
+  const post = send.mock.calls.find(([, init]) => init?.method === 'POST')!;
+  expect(JSON.parse(String(post[1]!.body))).toEqual({ area: 'hue', placeId: 'a', day: 2 });
+
+  fireEvent.change(screen.getByLabelText('Khu vực'), { target: { value: 'da-lat' } });
+  await waitFor(() =>
+    expect(send).toHaveBeenLastCalledWith(
+      expect.stringContaining('/trips/t1/places?kind=sight&area=da-lat'),
+      expect.anything(),
+    ),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Ăn uống' }));
+  await waitFor(() =>
+    expect(send).toHaveBeenLastCalledWith(
+      expect.stringContaining('kind=food&area=da-lat'),
+      expect.anything(),
+    ),
+  );
+});
+it('TC-PLACE-01-06 (FR-35): điểm đến chưa có danh sách → mời chọn khu vực', async () => {
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+    Response.json({ area: null, areas: [{ id: 'hue', name: 'Huế' }], places: [] }),
+  );
+  renderTrip(<PlacesPage />, { destination: 'Bangkok' });
+  expect(await screen.findByText(/Chưa có danh sách riêng cho “Bangkok”/)).toBeVisible();
+  expect(screen.getByLabelText('Khu vực')).toHaveDisplayValue('Chọn khu vực');
+});

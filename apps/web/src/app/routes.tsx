@@ -36,6 +36,7 @@ const AIPage = lazyPage(() => import('../pages/trip/AIPage').then((m) => m.AIPag
 const ItineraryPage = lazyPage(() =>
   import('../pages/trip/ItineraryPage').then((m) => m.ItineraryPage),
 );
+const PlacesPage = lazyPage(() => import('../pages/trip/PlacesPage').then((m) => m.PlacesPage));
 const MapPage = lazyPage(() => import('../pages/trip/MapPage').then((m) => m.MapPage));
 const BudgetPage = lazyPage(() => import('../pages/trip/BudgetPage').then((m) => m.BudgetPage));
 const ExpensesPage = lazyPage(() =>
@@ -74,6 +75,7 @@ export function AppRoutes() {
             <Route path="expenses" element={<ExpensesPage />} />
             <Route path="settlement" element={<SettlementPage />} />
             <Route path="settlement/:index/qr" element={<QRPage />} />
+            <Route path="places" element={<PlacesPage />} />
             <Route path="map" element={<MapPage />} />
             <Route path="members" element={<MembersPage />} />
             <Route path="tasks" element={<TasksPage />} />

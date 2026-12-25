@@ -72,6 +72,17 @@ Muốn sửa, xoá hoặc đổi thứ tự, bấm nút **⋯** ở góc thẻ h
 
 <img src="./screenshots/TRIP-04-mobile.png" width="260" alt="Lịch trình một ngày, các hoạt động xếp theo giờ">
 
+### Tìm địa điểm
+
+Dùng khi bạn chưa biết đi đâu, ăn gì. Chỉ người tổ chức làm được, và không tốn lượt AI.
+
+1. Mở tab **Lịch trình**, bấm **Tìm địa điểm**.
+2. Chọn ngày muốn thêm, rồi chọn **Tham quan**, **Ăn uống**, **Cà phê** hoặc **Lưu trú**.
+3. Đổi **Khu vực** nếu chuyến đi qua nhiều nơi. Gõ tên hoặc tên đường để lọc.
+4. Bấm **＋ Thêm**. Hoạt động nằm trong lịch của ngày đó, bạn vào **Sửa** để đặt giờ.
+
+Danh sách chưa có giá và giờ mở cửa, nên kiểm tra lại trước khi đi.
+
 ### Xem bản đồ và thứ tự đi
 
 Vị trí các địa điểm do AI gợi ý hiện dần sau khi tạo lịch, khoảng 1 giây một nơi. Bạn vẫn xem và áp dụng lịch được trong lúc chờ.

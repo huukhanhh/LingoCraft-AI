@@ -73,6 +73,8 @@ flowchart LR
 | 16 | PATCH | `/trips/:tripId/items/:itemId` | Sửa hoạt động | Organizer | US-PLAN-02 | T4 |
 | 17 | DELETE | `/trips/:tripId/items/:itemId` | Xoá hoạt động | Organizer | US-PLAN-02 | T4 |
 | 18 | PUT | `/trips/:tripId/days/:day/order` | Đổi thứ tự trong ngày | Organizer | US-PLAN-02 | T4 |
+| 18b | GET | `/trips/:tripId/places?kind=&area=` | Địa điểm theo loại quanh điểm đến | Organizer | FR-35 | T5 |
+| 18c | POST | `/trips/:tripId/places` | Thêm một địa điểm trong danh sách vào lịch | Organizer | FR-35 | T5 |
 | 19 | POST | `/trips/:tripId/invites` | Tạo lời mời (link + QR) | Organizer | US-COLLAB-01 | T4 |
 | 20 | DELETE | `/trips/:tripId/invites/:code` | Thu hồi lời mời | Organizer | US-COLLAB-01 | T4 |
 | 21 | GET | `/invites/:code` | Xem lời mời (tên chuyến, ngày, người mời) | User | US-COLLAB-01 | T4 |
@@ -142,6 +144,11 @@ flowchart LR
 - **Trả về:** 14b trả như `GET /ai-plans/:requestId`; 14c trả `{ pending: number }` là số địa điểm còn chờ. Web gọi lại tới khi hết, và dừng khi một lần gọi không bớt được địa điểm nào.
 - **Các bước:** tìm trong khoảng 8 giây theo [ai-contract.md](./ai-contract.md) §5. Chỉ xét hoạt động do AI gợi ý, có tên địa điểm, chưa xác minh và chưa hỏi. Nominatim lỗi vẫn trả 200, địa điểm giữ "Chưa có vị trí".
 - **14c:** không ghi đè hoạt động vừa bị sửa tên địa điểm hoặc xoá trong lúc tìm.
+
+### 18b, 18c. Tìm địa điểm (FR-35, DEC-19)
+- **18b:** `kind` là `sight` · `food` · `cafe` · `stay`. Bỏ `area` thì API tự nhận khu vực từ điểm đến của chuyến. Trả `PlacesResponse`: `area` (`null` khi không nhận ra), `areas` để chọn tay, `places` nhiều nhất 60 nơi. Không gọi dịch vụ ngoài.
+- **18c:** nhận `{ area, placeId, day }`, trả 204. Tên và toạ độ lấy từ dữ liệu của server, bỏ qua giá trị client gửi (BR-11). Hoạt động mới có `source = 'manual'`, `verified = true`.
+- **Lỗi:** thiếu hoặc sai `kind`, ngày ngoài chuyến → `validation-failed` 400; `placeId` không có trong danh sách → `not-found` 404.
 
 ### 22. `POST /invites/:code/accept`
 - **Các bước:** transaction: lời mời `active` và chưa hết hạn → đã là thành viên thì trả 200 (không tạo trùng, FR-21) → chuyến đủ 20 người → `trip-full` → thêm `members/{uid}`, thêm uid vào `memberIds`.

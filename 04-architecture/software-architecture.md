@@ -15,7 +15,7 @@ updated: 25/12/2026
 
 - **Ba khối tự viết:** SPA React (`apps/web`), API Express (`apps/api`), gói kiểu dùng chung (`packages/shared`). Cả hai app deploy lên **Vercel**; Express chạy thành một Vercel Function [DEC: DEC-04].
 - **Firebase** lo đăng nhập (Auth) và dữ liệu (Firestore). **Mọi thao tác ghi đi qua API**; client chỉ đọc Firestore cho phần cần realtime (checklist, lịch trình, khoản chi).
-- **Dịch vụ ngoài gọi từ API:** Gemini (sinh lịch), Nominatim của OpenStreetMap (tìm vị trí địa điểm), SMTP (email OTP, thông báo khoá). Client chỉ tải ảnh bản đồ OpenStreetMap để vẽ, không cần khoá [DEC: DEC-15].
+- **Dịch vụ ngoài gọi từ API:** Gemini (sinh lịch), Nominatim của OpenStreetMap (tìm vị trí địa điểm), SMTP (email OTP, thông báo khoá). Client chỉ tải ảnh bản đồ OpenStreetMap để vẽ, không cần khoá [DEC: DEC-15]. Danh sách ở màn Tìm địa điểm là file `apps/api/data/places.json` lọc sẵn từ Overture Maps, không gọi ra ngoài [DEC: DEC-19].
 - Khoá tài khoản có hiệu lực tức thì ở API (`checkRevoked`) và chậm nhất khi ID token hết hạn ở listener Firestore (xem §5, rủi ro R-A1).
 
 ## 1. Bối cảnh hệ thống (C4 mức 1)
