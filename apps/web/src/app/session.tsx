@@ -64,12 +64,12 @@ export function Workspace({ children }: { children: ReactNode }) {
         Bỏ qua tới nội dung
       </a>
       <header>
-        <div className="wrap flex items-center justify-between gap-2">
+        <div className="wrap flex flex-wrap items-center justify-between gap-x-2">
           <Link className="brand" to={dashboard}>
             <img src="/favicon.svg" width="34" height="34" alt="" />
             TrekMate
           </Link>
-          <nav className="flex-nowrap" aria-label="Tài khoản">
+          <nav className="ml-auto flex-nowrap whitespace-nowrap" aria-label="Tài khoản">
             {profile?.role === 'admin' && <Link to="/admin">Quản trị</Link>}
             <Link to="/app/preferences">Sở thích</Link>
             <button

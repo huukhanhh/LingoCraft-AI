@@ -5,6 +5,7 @@ import { useSession } from '../../app/session';
 import {
   ActionForm,
   Field,
+  focusLater,
   Loading,
   Notice,
   useAction,
@@ -82,7 +83,11 @@ function Accounts() {
         <Field label="Tìm theo đầu email hoặc tên" name="q" maxLength={100} />
         <button disabled={action.busy}>Tìm</button>
       </form>
-      {notice && <p role="status">{notice}</p>}
+      {notice && (
+        <p role="status" id="ket-qua" tabIndex={-1} className="outline-none">
+          {notice}
+        </p>
+      )}
       <Notice error={error} retry={retry} />
       {!value && !error && <Loading />}
       {value?.length === 0 && <p>Không tìm thấy tài khoản.</p>}
@@ -138,6 +143,7 @@ function Accounts() {
                         : ' Đã gửi thông báo.'),
                   );
                   retry();
+                  focusLater('ket-qua');
                 }}
               >
                 <Field
