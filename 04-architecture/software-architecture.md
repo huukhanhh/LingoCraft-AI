@@ -184,6 +184,7 @@ flowchart LR
 
 - Hai project Vercel trỏ cùng repo, Root Directory lần lượt `apps/web` và `apps/api`. Project web rewrite `/api/*` sang project api để FE gọi cùng domain, tránh CORS [PROP].
 - Express được Vercel nhận diện khi có `src/index.ts` export app mặc định; chạy thành một Vercel Function, `express.static()` không dùng được [DOC: web – vercel.com/docs/frameworks/backend/express, 12/2026]. Giới hạn thời gian chạy của function tra khi cấu hình và phải ≥ 30 giây cho NFR-01 [TBD].
+- API chạy ở Singapore (`sin1`, đặt trong `apps/api/vercel.json`), cùng vùng với Firestore `asia-southeast1`. Không đặt thì Vercel dùng Washington (`iad1`), mỗi lần đọc dữ liệu phải đi vòng qua Mỹ [DOC: vercel.com/docs/functions/configuring-functions/region, 12/2026].
 - Hai Firebase project: `trekmate-dev` (Emulator và Preview) và `trekmate-prod` [PROP].
 
 | Biến môi trường | Ở đâu | Dùng cho |
