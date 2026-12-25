@@ -11,6 +11,7 @@ import {
   money,
   Notice,
   useAction,
+  useWide,
   values,
   write,
 } from '../../components/ui';
@@ -167,7 +168,7 @@ export function ItineraryPage() {
     () => trip.items.filter((i) => i.day === day).sort((a, b) => a.order - b.order),
     [trip.items, day],
   );
-  const wide = useMemo(() => window.matchMedia?.('(min-width: 1024px)').matches, []);
+  const wide = useWide();
   const open = (target?: string) => {
     action.clear();
     edit(target);

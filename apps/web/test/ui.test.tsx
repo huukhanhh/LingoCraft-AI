@@ -41,7 +41,7 @@ it('TC-SYS-01-07 (NFR-11): Sửa → con trỏ vào ô đầu của form; lưu x
   expect(screen.queryByRole('button', { name: 'Sửa' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Lưu' }));
   await waitFor(() => expect(screen.queryByLabelText('Tên')).toBeNull());
-  expect(menu).toHaveFocus();
+  await waitFor(() => expect(menu).toHaveFocus()); // trả focus sau khi React vẽ xong
 });
 it('TC-SYS-01-08 (NFR-11): menu ⋯ đóng bằng Esc và khi con trỏ ra ngoài', () => {
   render(
@@ -106,7 +106,7 @@ it.each([
   expect(countdown(trip, today)).toBe(text);
   expect(openingDay(trip, null, today)).toBe(day);
 });
-it('TC-PLAN-02-11: ngày trên URL sai → ngày 1; ngày thứ 3 qua tháng mới đúng 01/02', () => {
+it('TC-PLAN-02-12: ngày trên URL sai → ngày 1; ngày thứ 3 qua tháng mới đúng 01/02', () => {
   expect(openingDay(trip, '3', '2027-01-01')).toBe(3);
   expect(openingDay(trip, '9', '2027-01-01')).toBe(1);
   expect(openingDay(trip, 'x', '2027-01-01')).toBe(1);

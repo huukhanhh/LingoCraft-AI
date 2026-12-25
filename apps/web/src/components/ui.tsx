@@ -1,10 +1,20 @@
-import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type InputHTMLAttributes,
+  type ReactNode,
+} from 'react';
 import { useNavigationType } from 'react-router';
 import { ApiError, api } from '../lib/api-client';
 /** 2026-12-27 → 27/12/2026 */
 export const date = (value: string) => value.split('-').reverse().join('/');
 export const dates = (start: string, end: string) => [start, end].map(date).join(' – ');
 export const money = (value: number) => value.toLocaleString('vi-VN') + ' ₫';
+/** Số thập phân kiểu Việt Nam, một chữ số sau dấu phẩy: 112,5 */
+export const decimal = (value: number) =>
+  value.toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 export function write<T = void>(path: string, data?: unknown, method = 'POST', key?: string) {
   return api<T>(path, {
     method,
@@ -222,3 +232,14 @@ export function useScreenFocus<T extends HTMLElement>(screen: string) {
   }, [screen, back]);
   return target;
 }
+const wide = () => window.matchMedia?.('(min-width: 1024px)');
+/** Từ breakpoint desktop trở lên. Đổi theo khi xoay máy hoặc kéo cửa sổ. */
+export const useWide = () =>
+  useSyncExternalStore(
+    (changed) => {
+      const query = wide();
+      query?.addEventListener('change', changed);
+      return () => query?.removeEventListener('change', changed);
+    },
+    () => !!wide()?.matches,
+  );

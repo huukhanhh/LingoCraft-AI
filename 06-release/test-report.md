@@ -102,7 +102,7 @@ Luồng lấy từ [prototype-screens.md](../02-design-system/prototype-screens.
 | NFR-08 | Tài khoản bị khoá bị từ chối ngay ở mọi API | Token cũ nhận 403. [TBD: lặp lại trên web thật] | Test Emulator | Đạt trên Emulator |
 | NFR-09 | Đồng bộ công việc ≤ 5 giây | 44–101 ms trên Emulator. Firebase thật (fd555c4, 25/12/2026): 1,08–1,16 giây trong 4 lần đổi trạng thái giữa hai tab cùng tài khoản | Hai trình duyệt, hai tab Chrome | Đạt |
 | NFR-10 | Dùng được ở 360 px, zoom 200%, trên Chrome, Edge, Safari | 21 màn không tràn ngang ở 360 px, 640 px (tương đương zoom 200% trên màn 1280 px) và 1280 px. [TBD: Edge, Safari] | Playwright, Chromium | Một phần |
-| NFR-11 | Tương phản WCAG AA; dialog dùng được bằng bàn phím | axe-core không báo vi phạm A, AA nào trên 21 màn. Chưa đo màn tài khoản bị khoá. Chỉ dùng bàn phím (Chromium 1280 px, 25/12/2026): làm được 21 thao tác, 5 lần hộp xác nhận đều đồng ý và huỷ được. [TBD: bàn phím ở quyết toán, VietQR, màn Admin] | axe-core 4.14.1, đi tay | Một phần |
+| NFR-11 | Tương phản WCAG AA; dialog dùng được bằng bàn phím | axe-core không báo vi phạm A, AA nào trên 21 màn. Chưa đo màn tài khoản bị khoá. Chỉ dùng bàn phím (Chromium 1280 px, 25/12/2026): làm được 21 thao tác, hộp xác nhận mở 5 lần, đồng ý 4 và huỷ 1 đều đúng. [TBD: bàn phím ở quyết toán, VietQR, màn Admin] | axe-core 4.14.1, đi tay | Một phần |
 | NFR-12 | Log mỗi lần gọi AI, Maps và thao tác Admin; không có dữ liệu nhạy cảm | Có log cho lịch AI, từng lần gọi Places, thao tác Admin; Tester đã rà log của API chạy thử với AI và Places giả; test xác nhận không có mật khẩu, OTP. Log `ai-plan` trên web thật không có ghi chú, tên địa điểm hay email. [TBD: log Places và Admin thật] | Test, rà mã, Vercel Logs | Đạt một phần trên web thật |
 
 ## 7. Lỗi

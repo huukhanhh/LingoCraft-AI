@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { Notice, useAction, write } from '../../components/ui';
+import { decimal, Notice, useAction, write } from '../../components/ui';
 import { located, suggest } from '../../lib/route';
 import { DayMap } from './DayMap';
 import { DayPicker } from './DayPicker';
@@ -96,7 +96,7 @@ export function MapPage() {
         {proposal && !better && <p role="status">Thứ tự hiện tại đã hợp lý.</p>}
         {better && (
           <strong>
-            {better.before.toFixed(1)} km → {better.after.toFixed(1)} km
+            {decimal(better.before)} km → {decimal(better.after)} km
           </strong>
         )}
         {better && owner && (

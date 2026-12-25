@@ -97,7 +97,10 @@ function TaskForm({
 export function TasksPage() {
   const { trip, owner, path, refresh } = useTrip();
   const uid = useSession().profile?.uid;
-  const [edit, show] = useState<string>(); // id công việc, hoặc 'new'
+  const [edit, show] = useState<'new' | Pick<Task, 'id' | 'status'>>();
+  // Đang sửa thì giữ thẻ ở cột lúc mở form. Người khác đổi trạng thái mà thẻ nhảy cột thì mất chữ đang gõ.
+  const column = (t: Task) =>
+    typeof edit === 'object' && edit.id === t.id ? edit.status : t.status;
   const action = useAction();
   // US-COLLAB-03-AC03: mất mạng có thể làm nhiều việc cùng chưa lưu
   const [unsaved, mark] = useState<readonly string[]>([]);
@@ -105,7 +108,7 @@ export function TasksPage() {
   const count = trip.tasks.filter((t) => t.status === 'done').length;
   const root = path + '/tasks';
   const today = vietnamDate();
-  const open = (target?: string) => {
+  const open = (target?: typeof edit) => {
     action.clear();
     show(target);
   };
@@ -160,7 +163,7 @@ export function TasksPage() {
             className={(filter === status ? '' : 'secondary ') + 'px-1 text-sm'}
             onClick={() => choose(status)}
           >
-            {labels[status]} ({trip.tasks.filter((t) => t.status === status).length})
+            {labels[status]} ({trip.tasks.filter((t) => column(t) === status).length})
           </button>
         ))}
       </div>
@@ -171,21 +174,24 @@ export function TasksPage() {
             className={'stack' + (filter === status ? '' : ' max-tablet:hidden')}
           >
             <h3>{labels[status]}</h3>
-            {!trip.tasks.some((t) => t.status === status) && <p>Chưa có việc</p>}
+            {!trip.tasks.some((t) => column(t) === status) && <p>Chưa có việc</p>}
             {trip.tasks
-              .filter((t) => t.status === status)
+              .filter((t) => column(t) === status)
               .map((t) => {
                 const remove = owner || uid === t.createdBy;
                 const canEdit = remove || uid === t.assigneeId;
                 const assignee = trip.members.find((m) => m.uid === t.assigneeId);
-                const late = status !== 'done' && !!t.dueDate && t.dueDate < today;
+                const late = t.status !== 'done' && !!t.dueDate && t.dueDate < today;
                 return (
                   <article key={t.id} id={cardId(t)} tabIndex={-1} className="card stack gap-3 p-4">
                     <div className="flex items-start gap-2">
                       <h3 className="min-w-0 flex-1 text-base">{t.title}</h3>
                       {canEdit && (
                         <Menu label={'Thao tác với ' + t.title}>
-                          <button type="button" onClick={() => open(t.id)}>
+                          <button
+                            type="button"
+                            onClick={() => open({ id: t.id, status: t.status })}
+                          >
                             <Icon name="edit" />
                             Sửa
                           </button>
@@ -218,7 +224,7 @@ export function TasksPage() {
                       <select
                         aria-label={'Trạng thái ' + t.title}
                         disabled={action.busy}
-                        value={status}
+                        value={t.status}
                         onChange={(e) => void move(t, e.target.value)}
                       >
                         {TASK_STATUSES.map((v) => (
@@ -228,7 +234,7 @@ export function TasksPage() {
                         ))}
                       </select>
                     )}
-                    {edit === t.id && (
+                    {typeof edit === 'object' && edit.id === t.id && (
                       <TaskForm
                         task={t}
                         action={action}
@@ -236,6 +242,7 @@ export function TasksPage() {
                         onSaved={async () => {
                           show(undefined);
                           await refresh();
+                          focusLater(cardId(t), 'tien-do');
                         }}
                       />
                     )}

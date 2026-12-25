@@ -1,4 +1,4 @@
-import { money } from './ui';
+import { decimal, money } from './ui';
 
 /** Mức đã chi so với hạn mức. Màu theo BR-02: dưới 80% xanh, 80–90% vàng, trên 90% đỏ. */
 export function BudgetLevel({
@@ -20,7 +20,7 @@ export function BudgetLevel({
         <strong>{title}</strong>
         <span className={'text-right text-sm font-semibold ' + alert}>
           {percent >= 80 && !over ? 'Sắp hết · ' : ''}
-          {total ? percent.toFixed(1) + '%' : 'Chưa phân bổ'}
+          {total ? decimal(percent) + '%' : 'Chưa phân bổ'}
           {over ? ' · Vượt ' + money(spent - total) : ''}
         </span>
       </div>
