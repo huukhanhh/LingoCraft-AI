@@ -13,6 +13,7 @@ import { TasksPage } from '../src/pages/trip/TasksPage';
 import { MembersPage } from '../src/pages/trip/MembersPage';
 import { OverviewPage } from '../src/pages/trip/OverviewPage';
 import { TripPage } from '../src/pages/trip/TripPage';
+import { SharedPage } from '../src/pages/trip/SharedPage';
 import { InvitePage } from '../src/pages/user/InvitePage';
 
 vi.mock('../src/lib/firestore', () => ({ db: {} }));
@@ -210,6 +211,64 @@ it('TC-COLLAB-01-10 (AC01, DEF-15): link mời ghi rõ còn hiệu lực đến 
     inviteLinks: [{ code: 'abc', expiresAt: new Date(2027, 11, 31, 14, 54).toISOString() }],
   });
   expect(screen.getByText('Hiệu lực đến 14:54, 31/12/2027')).toBeVisible();
+});
+it('TC-SHARE-01-03 (FR-34): người tổ chức tạo link rồi tải lại chuyến', async () => {
+  const calls: string[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init: RequestInit) => {
+      calls.push(init.method + ' ' + url);
+      return Response.json({ code: 'abc' }, { status: 201 });
+    }),
+  );
+  const refresh = renderTrip(<MembersPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Tạo link chia sẻ' }));
+  await waitFor(() => expect(refresh).toHaveBeenCalled());
+  expect(calls).toEqual(['POST /api/v1/trips/t1/share']);
+});
+it('TC-SHARE-01-04 (FR-34): đang chia sẻ thì hiện link; Tắt link hỏi lại trước', () => {
+  const ask = vi.fn(() => false);
+  vi.stubGlobal('confirm', ask);
+  vi.stubGlobal('fetch', vi.fn());
+  renderTrip(<MembersPage />, { shareCode: 'abc' });
+  expect(screen.getByLabelText('Link chia sẻ')).toHaveValue(window.location.origin + '/share/abc');
+  fireEvent.click(screen.getByRole('button', { name: 'Tắt link' }));
+  expect(ask).toHaveBeenCalledOnce();
+  expect(fetch).not.toHaveBeenCalled();
+});
+it('TC-SHARE-01-05 (FR-34): trang công khai chỉ có lịch, đổi ngày được, không có nút sửa', async () => {
+  const item = { order: 0, verified: false, source: 'manual' as const };
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () =>
+      Response.json({
+        name: 'Hè',
+        destination: 'Huế',
+        startDate: '2028-04-01',
+        endDate: '2028-04-02',
+        items: [
+          { ...item, id: 'a', day: 1, title: 'Đại Nội' },
+          { ...item, id: 'b', day: 2, title: 'Chợ Đông Ba' },
+        ],
+      }),
+    ),
+  );
+  renderTrip(<SharedPage />);
+  expect(await screen.findByText('Đại Nội')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: /Ngày 2/ }));
+  expect(screen.getByText('Chợ Đông Ba')).toBeVisible();
+  expect(screen.queryByText('Đại Nội')).toBeNull();
+  expect(screen.queryByRole('button', { name: /Thao tác|Thêm|Sửa/ })).toBeNull();
+});
+it('TC-SHARE-01-06 (FR-34): link đã tắt → báo rõ, không mời thử lại', async () => {
+  const message = 'Link chia sẻ không đúng hoặc đã được tắt.';
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => Response.json({ error: { code: 'not-found', message } }, { status: 404 })),
+  );
+  renderTrip(<SharedPage />);
+  expect(await screen.findByRole('alert')).toHaveTextContent(message);
+  expect(screen.queryByRole('button', { name: 'Thử lại' })).toBeNull();
 });
 
 const summary = { total: 0, spent: 0, ratios: defaultRatios, expenses: [] };

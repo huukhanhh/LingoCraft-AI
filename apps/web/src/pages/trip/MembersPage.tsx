@@ -12,6 +12,7 @@ export function MembersPage() {
   const { trip, owner, path, refresh } = useTrip();
   const action = useAction();
   const [copied, copy] = useState('');
+  const shareUrl = trip.shareCode && window.location.origin + '/share/' + trip.shareCode;
   return (
     <>
       <div className="row justify-between">
@@ -87,6 +88,63 @@ export function MembersPage() {
             </div>
           );
         })}
+      {(owner || shareUrl) && <h3>Link chỉ để xem</h3>}
+      {(owner || shareUrl) && (
+        <div className="card stack">
+          <p>
+            Ai có link đều xem được tên chuyến, ngày đi và lịch trình, không cần đăng nhập. Thành
+            viên, công việc và chi phí không hiện.
+          </p>
+          {shareUrl && (
+            <label>
+              Link chia sẻ
+              <input readOnly value={shareUrl} onFocus={(e) => e.target.select()} />
+            </label>
+          )}
+          <div className="row">
+            {shareUrl ? (
+              <button
+                onClick={() =>
+                  action.run(async () => {
+                    await navigator.clipboard.writeText(shareUrl);
+                    copy(shareUrl);
+                  })
+                }
+              >
+                {copied === shareUrl ? 'Đã sao chép' : 'Sao chép link'}
+              </button>
+            ) : (
+              <button
+                disabled={action.busy}
+                onClick={() =>
+                  action.run(async () => {
+                    await write(path + '/share');
+                    await refresh();
+                  })
+                }
+              >
+                Tạo link chia sẻ
+              </button>
+            )}
+            {owner && shareUrl && (
+              <button
+                className="danger"
+                disabled={action.busy}
+                onClick={() =>
+                  action.run(async () => {
+                    if (!confirm('Tắt link chia sẻ? Người đang giữ link sẽ không xem được nữa.'))
+                      return;
+                    await write(path + '/share', undefined, 'DELETE');
+                    await refresh();
+                  })
+                }
+              >
+                Tắt link
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </>
   );
 }

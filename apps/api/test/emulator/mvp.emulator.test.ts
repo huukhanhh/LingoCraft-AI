@@ -190,6 +190,70 @@ it('TC-TRIP, TC-COLLAB-01/04: tham gia lặp, thu hồi, giao việc và phân q
   await request(app).get(invite).set(guest.auth).expect(410);
 });
 
+it('TC-SHARE-01-01/02 (FR-34, DEC-17): link chỉ để xem, một link mỗi chuyến, tắt là hết xem', async () => {
+  const owner = await active();
+  const member = await active();
+  const { id } = (
+    await request(app)
+      .post(base + '/trips')
+      .set(owner.auth)
+      .send(trip)
+      .expect(201)
+  ).body;
+  const path = base + '/trips/' + id;
+  const ref = db.collection('trips').doc(id);
+  await ref.update({ memberIds: [owner.uid, member.uid] });
+  await request(app)
+    .post(path + '/items')
+    .set(owner.auth)
+    .send({ title: 'Đại Nội', day: 1, startTime: '08:00', estimatedCost: 200000 })
+    .expect(204);
+  const share = (auth: typeof owner.auth) =>
+    request(app)
+      .post(path + '/share')
+      .set(auth);
+  await share(member.auth).expect(403);
+  const { code } = (await share(owner.auth).expect(201)).body;
+  expect(code).toHaveLength(32);
+  expect((await share(owner.auth).expect(201)).body.code).toBe(code);
+
+  const view = (
+    await request(app)
+      .get(base + '/shared/' + code)
+      .expect(200)
+  ).body;
+  expect(Object.keys(view).sort()).toEqual([
+    'destination',
+    'endDate',
+    'items',
+    'name',
+    'startDate',
+  ]);
+  expect(view.items).toEqual([
+    {
+      id: expect.any(String),
+      day: 1,
+      order: 0,
+      title: 'Đại Nội',
+      startTime: '08:00',
+      verified: false,
+      source: 'manual',
+    },
+  ]);
+
+  const off = (auth: typeof owner.auth) =>
+    request(app)
+      .delete(path + '/share')
+      .set(auth);
+  await off(member.auth).expect(403);
+  await off(owner.auth).expect(204);
+  const gone = await request(app)
+    .get(base + '/shared/' + code)
+    .expect(404);
+  expect(gone.body.error.code).toBe('not-found');
+  expect((await share(owner.auth).expect(201)).body.code).not.toBe(code);
+});
+
 import { valid, reply } from '../fixtures/ai/plan.js';
 it('TC-ITEM, TC-PLAN-01 T5/T6/T8: lưu thứ tự, cache, giới hạn, áp dụng đúng một lần', async () => {
   const owner = await active();

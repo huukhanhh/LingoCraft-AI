@@ -76,6 +76,8 @@ flowchart LR
 | 20 | DELETE | `/trips/:tripId/invites/:code` | Thu hồi lời mời | Organizer | US-COLLAB-01 | T4 |
 | 21 | GET | `/invites/:code` | Xem lời mời (tên chuyến, ngày, người mời) | User | US-COLLAB-01 | T4 |
 | 22 | POST | `/invites/:code/accept` | Tham gia chuyến | User | US-COLLAB-01 | T4 |
+| 22b | POST · DELETE | `/trips/:tripId/share` | Tạo hoặc tắt link chỉ để xem | Organizer | FR-34 | T5 |
+| 22c | GET | `/shared/:code` | Xem lịch trình qua link | Công khai | FR-34 | T5 |
 | 23 | POST | `/trips/:tripId/tasks` | Tạo task | Member | US-COLLAB-04 | T4 |
 | 24 | PATCH | `/trips/:tripId/tasks/:taskId` | Sửa, giao, đổi trạng thái task | Người tạo, người được giao, Organizer | US-COLLAB-04 | T4 |
 | 25 | DELETE | `/trips/:tripId/tasks/:taskId` | Xoá task | Người tạo, Organizer | US-COLLAB-04 | T4 |
@@ -136,6 +138,11 @@ flowchart LR
 ### 22. `POST /invites/:code/accept`
 - **Các bước:** transaction: lời mời `active` và chưa hết hạn → đã là thành viên thì trả 200 (không tạo trùng, FR-21) → chuyến đủ 20 người → `trip-full` → thêm `members/{uid}`, thêm uid vào `memberIds`.
 - **Lỗi:** `invite-not-found` 404 · `invite-expired` 410 · `invite-revoked` 410 · `trip-full` 409.
+
+### 22b, 22c. Link chỉ để xem (FR-34, DEC-17)
+- **22b:** `POST` trả `201 { code }`; đang chia sẻ thì trả lại mã cũ. `DELETE` trả 204, link cũ hết dùng ngay; tạo lại sẽ ra mã mới.
+- **22c:** trả đúng các trường của `SharedTrip` trong `packages/shared`: `name`, `destination`, `startDate`, `endDate`, `items` (không có `estimatedCost`). Không trả mã chuyến, uid, thành viên, công việc, ngân sách.
+- **Lỗi:** mã sai hoặc đã tắt → `not-found` 404, cùng một lời báo. Mã 192 bit ngẫu nhiên nên không đoán được.
 
 ### 31. `POST /admin/users/:uid/lock`
 - **Input:** `{ reason: string }` ≥ 10 ký tự (A-13).

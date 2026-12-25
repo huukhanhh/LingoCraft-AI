@@ -47,7 +47,13 @@ export const tripSchema = tripFields.refine((v) => v.startDate <= v.endDate, {
   message: 'Ngày về không được trước ngày đi.',
 });
 export type TripInput = z.infer<typeof tripSchema>;
-export type Trip = TripInput & { id: string; organizerId: string; memberIds: string[] };
+export type Trip = TripInput & {
+  id: string;
+  organizerId: string;
+  memberIds: string[];
+  /** Mã của link chỉ để xem (FR-34). Không có nghĩa là chưa chia sẻ. */
+  shareCode?: string;
+};
 export function dayCount(trip: Pick<Trip, 'startDate' | 'endDate'>) {
   return 1 + (Date.parse(trip.endDate) - Date.parse(trip.startDate)) / 86400000;
 }
@@ -121,6 +127,10 @@ export function timesOverlap(
     : startA < startB + (b.durationMin ?? 0);
 }
 export type Item = Activity & { id: string };
+/** Phần của chuyến mà người có link chỉ để xem đọc được, không cần đăng nhập (DEC-17). */
+export type SharedTrip = Pick<Trip, 'name' | 'destination' | 'startDate' | 'endDate'> & {
+  items: Omit<Item, 'estimatedCost' | 'placeChecked'>[];
+};
 export const orderSchema = z.object({ itemIds: z.array(idSchema).min(1).max(200) });
 export const planSchema = preferencesSchema.extend({
   budgetPerPerson: z.int().positive().optional(),

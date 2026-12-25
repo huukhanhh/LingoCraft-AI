@@ -98,6 +98,15 @@ Người tổ chức gửi một link hoặc mã QR cho cả nhóm (UAT-06).
 
 Lưu ý: link có hiệu lực 7 ngày, chuyến có tối đa 20 thành viên. Gửi nhầm người thì bấm **Thu hồi**.
 
+### Cho người ngoài xem lịch trình
+
+Muốn gia đình hay bạn bè biết nhóm đi đâu mà không cần tham gia, dùng link chỉ để xem.
+
+1. Mở tab **Thành viên**, tìm mục **Link chỉ để xem** và bấm **Tạo link chia sẻ**.
+2. Bấm **Sao chép link** rồi gửi đi. Người nhận mở được ngay, không cần tài khoản.
+
+Người có link thấy tên chuyến, ngày đi và lịch trình, không thấy thành viên, công việc hay chi phí. Link không tự hết hạn; muốn dừng thì bấm **Tắt link**.
+
 ## Chia việc
 
 Mọi thành viên đều tạo được việc, và thấy thay đổi của nhau ngay khi đang mở trang (UAT-07).

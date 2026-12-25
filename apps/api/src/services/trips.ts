@@ -1,5 +1,10 @@
 import { randomBytes, createHash } from 'node:crypto';
-import { Timestamp, type Firestore, type DocumentSnapshot } from 'firebase-admin/firestore';
+import {
+  FieldValue,
+  Timestamp,
+  type Firestore,
+  type DocumentSnapshot,
+} from 'firebase-admin/firestore';
 import {
   defaultRatios,
   dayCount,
@@ -7,6 +12,8 @@ import {
   type Task,
   type Member,
   type Trip,
+  type Item,
+  type SharedTrip,
 } from '@trekmate/shared';
 import { AppError } from '../lib/app-error.js';
 export function requireData<T>(doc: DocumentSnapshot) {
@@ -18,6 +25,29 @@ export function invalid(field: string, message: string): never {
 }
 export function hash(value: string) {
   return createHash('sha256').update(value).digest('hex');
+}
+/** Link chỉ để xem (FR-34). Ai có link cũng gọi được, nên chỉ trả đúng các trường của SharedTrip (DEC-17). */
+export async function sharedTrip(db: Firestore, code: string): Promise<SharedTrip> {
+  const [doc] = (await db.collection('trips').where('shareCode', '==', code).limit(1).get()).docs;
+  if (!doc) throw new AppError('not-found', 'Link chia sẻ không đúng hoặc đã được tắt.');
+  const { name, destination, startDate, endDate } = doc.data() as Trip;
+  const items = (await doc.ref.collection('items').get()).docs.map((row) => {
+    const item = row.data() as Item;
+    return {
+      id: item.id,
+      day: item.day,
+      order: item.order,
+      title: item.title,
+      placeName: item.placeName,
+      placeId: item.placeId,
+      startTime: item.startTime,
+      durationMin: item.durationMin,
+      verified: item.verified,
+      location: item.location,
+      source: item.source,
+    };
+  });
+  return { name, destination, startDate, endDate, items };
 }
 export function tripService(db: Firestore, uid: string) {
   const trips = db.collection('trips');
@@ -112,6 +142,19 @@ export function tripService(db: Firestore, uid: string) {
               }))
             : [],
       };
+    },
+    /** Mỗi chuyến một link. Gọi lại khi đang chia sẻ thì trả link cũ, để link đã gửi không hỏng. */
+    async share(tripId: string) {
+      const ref = trips.doc(tripId);
+      return db.runTransaction(async (tx) => {
+        const { shareCode } = requireData<Trip>(await tx.get(ref));
+        const code = shareCode ?? randomBytes(24).toString('base64url');
+        if (!shareCode) tx.update(ref, { shareCode: code });
+        return { code };
+      });
+    },
+    async unshare(tripId: string) {
+      await trips.doc(tripId).update({ shareCode: FieldValue.delete() });
     },
     async invite(tripId: string) {
       const code = randomBytes(24).toString('base64url');

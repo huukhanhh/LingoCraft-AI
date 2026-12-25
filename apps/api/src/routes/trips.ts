@@ -3,7 +3,7 @@ import { tripFields, tripSchema, taskSchema, taskPatch } from '@trekmate/shared'
 import { firestore } from '../lib/firebase-admin.js';
 import { currentUser } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
-import { tripService } from '../services/trips.js';
+import { sharedTrip, tripService } from '../services/trips.js';
 import type { RouteContext } from './index.js';
 
 export function tripRoutes(api: Router, { env, guards }: RouteContext) {
@@ -33,6 +33,17 @@ export function tripRoutes(api: Router, { env, guards }: RouteContext) {
   api.delete('/trips/:tripId/invites/:code', ...tripOrganizer, async (req, res) => {
     await service(res).revoke(req.params.tripId, req.params.code);
     res.sendStatus(204);
+  });
+  api.post('/trips/:tripId/share', ...tripOrganizer, async (req, res) => {
+    res.status(201).json(await service(res).share(req.params.tripId));
+  });
+  api.delete('/trips/:tripId/share', ...tripOrganizer, async (req, res) => {
+    await service(res).unshare(req.params.tripId);
+    res.sendStatus(204);
+  });
+  // Công khai: không qua guards
+  api.get('/shared/:code', async (req, res) => {
+    res.json(await sharedTrip(firestore(env), req.params.code));
   });
   api.get('/invites/:code', ...user, async (req, res) => {
     res.json(await service(res).invitation(req.params.code, false));

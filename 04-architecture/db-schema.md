@@ -122,6 +122,7 @@ interface Trip {
   travelerCount: number;        // 1–20 (BR-08, A-3)
   organizerId: string;
   memberIds: string[];          // phi chuẩn hoá để truy vấn và Rules; ≤ 20 (A-4)
+  shareCode?: string;           // mã link chỉ để xem (FR-34); tắt chia sẻ thì xoá trường này
   itineraryUpdatedAt?: Timestamp;
   createdAt: Timestamp;
   updatedAt: Timestamp;
@@ -333,7 +334,7 @@ Client **không có quyền ghi** collection nào; mọi ghi qua API (Admin SDK)
 |---|---|---|---|
 | `users/{uid}` | chính chủ (active hoặc pending) | chính chủ sửa hồ sơ, sở thích; Admin sửa `status` | `role`, `status` chỉ Admin hoặc luồng OTP |
 | `otpCodes` | ✗ | luồng đăng ký / xác minh | — |
-| `trips/{id}` | active và uid ∈ `memberIds` | Organizer sửa; User tạo | `organizerId`, `memberIds` chỉ API đặt |
+| `trips/{id}` | active và uid ∈ `memberIds` | Organizer sửa; User tạo | `organizerId`, `memberIds`, `shareCode` chỉ API đặt. Người có link chia sẻ xem qua API `GET /shared/:code` |
 | `members` | active và thành viên | API khi tạo chuyến, tham gia | không trùng thành viên (FR-21) |
 | `invites` | ✗ (xem qua API) | Organizer tạo, thu hồi | hết hạn 7 ngày (A-4) |
 | `items` | active và thành viên | Organizer (A-1) | BR-11: `location` chỉ từ OpenStreetMap |

@@ -15,6 +15,7 @@ const RecoveryPage = lazyPage(() =>
   import('../pages/auth/RecoveryPage').then((m) => m.RecoveryPage),
 );
 const InvitePage = lazyPage(() => import('../pages/user/InvitePage').then((m) => m.InvitePage));
+const SharedPage = lazyPage(() => import('../pages/trip/SharedPage').then((m) => m.SharedPage));
 const ProfilePage = lazyPage(() => import('../pages/user/ProfilePage').then((m) => m.ProfilePage));
 const PreferencesPage = lazyPage(() =>
   import('../pages/user/PreferencesPage').then((m) => m.PreferencesPage),
@@ -56,6 +57,7 @@ export function AppRoutes() {
         <Route path="/auth/verify-email" element={<VerifyEmailPage />} />
         <Route path="/auth/account-status" element={<AccountStatusPage />} />
         <Route path="/auth/forgot-password" element={<RecoveryPage />} />
+        <Route path="/share/:code" element={<SharedPage />} />
         <Route element={<RequireActive />}>
           <Route path="/invite/:token" element={<InvitePage />} />
           <Route path="/app/profile" element={<ProfilePage />} />

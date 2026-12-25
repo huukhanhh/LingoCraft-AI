@@ -24,6 +24,7 @@ Nhóm bạn có thể lên lịch trình, chia việc và theo dõi chi tiêu c�
 - Tự thêm, sửa, xoá, đổi thứ tự hoạt động; nhắc khi trùng giờ (US-PLAN-02)
 - Bản đồ theo ngày và đề xuất thứ tự đi ngắn hơn (US-PLAN-03)
 - Mời bạn bằng link hoặc mã QR, xem thành viên (US-COLLAB-01, 02)
+- Link chỉ để xem: gửi lịch trình cho người ngoài nhóm, không cần tài khoản (FR-34)
 - Giao việc, đặt hạn, thấy thay đổi của nhau ngay (US-COLLAB-03, 04)
 
 **Ngân sách**
@@ -57,7 +58,6 @@ Các giới hạn cần biết:
 
 ## Chưa có trong bản này
 
-- Link chia sẻ chuyến chỉ để xem
 - Lọc địa điểm theo loại hoặc chi phí
 
 ## Cho nhóm phát triển
