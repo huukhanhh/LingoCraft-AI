@@ -86,6 +86,31 @@ Biến `VITE_*` nằm trong bundle trình duyệt: **không** đặt khoá Gemin
 
 4. **Deploy**. Nếu domain web khác `trekmate-web.vercel.app`, sửa `WEB_ORIGIN` ở project api cho khớp rồi Redeploy api.
 
+### Tạo khoá Places và Maps
+
+Cần **hai khoá riêng**: khoá Places nằm ở máy chủ, khoá Maps nằm trong trình duyệt nên ai cũng đọc được và phải giới hạn theo tên miền. Mất khoảng 15 phút.
+
+1. Mở [Google Cloud Billing](https://console.cloud.google.com/projectselector/billing), chọn project `trekmate-prod` và gắn tài khoản thanh toán. Google Maps Platform bắt buộc bước này dù dùng trong hạn mức miễn phí.
+2. Bật hai API trong cùng project: [Maps JavaScript API](https://console.cloud.google.com/apis/library/maps-backend.googleapis.com) và [Places API (New)](https://console.cloud.google.com/apis/library/places.googleapis.com). Bật xong có thể phải chờ vài phút.
+3. Mở [Keys & Credentials](https://console.cloud.google.com/projectselector/google/maps-apis/credentials) → **Create credentials → API key**, làm hai lần:
+
+| Khoá | Application restrictions | API restrictions | Đặt vào |
+|---|---|---|---|
+| Places | None (Vercel không có IP cố định) | Chỉ **Places API (New)** | Project **api**, biến `PLACES_API_KEY` |
+| Maps | **Websites**: `https://trekmate-web-chi.vercel.app` | Chỉ **Maps JavaScript API** | Project **web**, biến `VITE_MAPS_BROWSER_KEY` |
+
+4. Mở **Google Maps Platform → Quotas**, đặt giới hạn mỗi ngày cho Text Search của Places, đề xuất 500 `[PROP]`. Cảnh báo ngân sách của Google chỉ gửi thư, không chặn, nên cần giới hạn này.
+5. Thêm biến trên Vercel cho **Production**, rồi **Redeploy cả hai project**. Biến `VITE_*` chỉ có hiệu lực sau khi build lại.
+6. Kiểm: tạo lịch AI cho một chuyến ngắn, địa điểm không còn ghi "Chưa có vị trí"; mở **Lịch trình → Xem bản đồ** thấy các ghim đánh số.
+
+Chi phí: mỗi hoạt động trong lịch AI là một lần gọi Text Search Pro. Google miễn phí 5.000 lần gọi Text Search Pro và 10.000 lần tải bản đồ mỗi tháng; vượt thì từ 32 USD và 7 USD cho 1.000 lần [DOC: [bảng giá Google Maps Platform](https://developers.google.com/maps/billing-and-pricing/pricing), 12/2026]. Một lịch 7 ngày nhịp vừa phải có khoảng 26 hoạt động, nên 500 lần mỗi ngày đủ cho khoảng 19 lịch như vậy.
+
+| Hiện tượng | Nguyên nhân thường gặp |
+|---|---|
+| Mọi địa điểm vẫn "Chưa có vị trí" | Chưa Redeploy project api, chưa bật Places API (New), hoặc khoá giới hạn sai API. Xem dòng `places-search` trong Logs: `httpStatus` 403 là khoá bị từ chối, 429 là hết hạn mức |
+| "Bản đồ tạm thời không khả dụng" | Chưa Redeploy project web, sai tên miền ở Websites, hoặc chưa gắn thanh toán. Mở Console của trình duyệt để xem mã lỗi của Google |
+| Hoạt động tự thêm bằng tay không có ghim | Đúng thiết kế: chỉ địa điểm trong lịch AI được xác minh qua Places |
+
 ## 5. Test sau khi deploy
 
 Dùng một email thật mà mình mở được hộp thư (không dùng `@example.test`). Làm trên điện thoại (390 px) và máy tính.

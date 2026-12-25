@@ -14,9 +14,21 @@ Sau khi xin phép, cấp mã UAT-P1, UAT-P2… theo thứ tự tham gia, ghi ri�
 
 Hiện nhóm chỉ có bản [Production](https://trekmate-web-chi.vercel.app), chưa có Preview tách dữ liệu. Tech Lead chọn: dựng Preview với Firebase riêng, hoặc thử trên Production bằng tài khoản và chuyến riêng cho UAT rồi dọn sau buổi thử. Ghi URL và commit đã chọn ở [sổ phát hành](./README.md). Dùng hai thiết bị, ưu tiên điện thoại và máy tính. Cấp hai hộp thư thử cho ca đăng ký và hai tài khoản dự phòng đã xác minh. Tách chuyến trống, chuyến đã có lịch, nhóm bốn người, dữ liệu chi phí và tài khoản kiểm quản trị. Đặt lại dữ liệu giữa các lượt. Không cho người thử xem hướng dẫn trước khi thực hiện.
 
+### Chuẩn bị trước buổi thử
+
+| Xong | Việc | Dùng cho |
+|---|---|---|
+| ☐ | Mở [`/api/v1/health`](https://trekmate-eight.vercel.app/api/v1/health) thấy `ok`, ghi commit đang chạy | Mọi ca |
+| ☐ | Hai hộp thư thử nhận được thư, chưa đăng ký TrekMate | UAT-01, 12 |
+| ☐ | Hai tài khoản dự phòng đã xác minh, còn đủ 5 lượt AI trong ngày | UAT-03 |
+| ☐ | Một chuyến có lịch AI, thêm tay một hoạt động để có điểm thiếu vị trí | UAT-05 |
+| ☐ | Một chuyến bốn thành viên, chưa có khoản chi | UAT-08, 09, 10 |
+| ☐ | Tài khoản Admin ([cách đặt](../05-development/deploy-vercel.md#đặt-admin-đầu-tiên)) và một tài khoản phụ để khoá | UAT-14 |
+| ☐ | Một bản sao của [phiếu nhập](../07-showcase/phieu-nhom.xlsx) cho vòng này | Ghi kết quả |
+
 ## 3. Kịch bản
 
-UAT-03 và UAT-05 cần khoá Gemini, Places và Maps trên bản thử; chưa có khoá thì hoãn hai ca này, không ghi Đạt. UAT-12 và UAT-13 thuộc story "Sau MVP" nên không tính vào điều kiện phát hành.
+UAT-03 chạy được với khoá Gemini hiện có. UAT-05 cần thêm khoá Places và Maps ([cách tạo](../05-development/deploy-vercel.md#tạo-khoá-places-và-maps)); chưa có thì hoãn ca này, không ghi Đạt. Nếu thêm khoá trong ngày, làm trước buổi thử để mọi người dùng cùng một bản. UAT-12 và UAT-13 thuộc story "Sau MVP" nên không tính vào điều kiện phát hành.
 
 Chỉ đọc bối cảnh và nhiệm vụ cho người tham gia. Giao mọi ca Must cho cả hai người, đổi vai ở ca 06–07. Kịch bản thực hành có thể dùng dữ liệu tương đương. Nếu kiểm AC chính thức, dùng đúng bộ dữ liệu tại trang **Ma trận AC**. Mỗi US có ít nhất một AC tham chiếu.
 

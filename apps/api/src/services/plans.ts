@@ -22,6 +22,8 @@ interface StoredPlan {
   cacheOriginAt?: Timestamp;
   model: string;
   promptVersion: string;
+  /** Địa điểm đã được hỏi Places. Thiếu trường này nghĩa là lịch tạo lúc chưa có khoá. */
+  placesChecked?: boolean;
   input: PlanInput;
   status: PlanResponse['status'] | 'failed';
   preview?: Activity[];
@@ -40,6 +42,7 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
   const requests = db.collection('aiRequests');
   const { env, logger } = ctx;
   const model = env.GEMINI_MODEL ?? '';
+  const placesChecked = !!env.PLACES_API_KEY;
   function scoped(data: StoredPlan) {
     if (data.tripId !== trip.id || data.uid !== uid)
       throw new AppError('not-found', 'Không tìm thấy đề xuất.');
@@ -99,6 +102,8 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
             // Đổi prompt hoặc model thì lịch cũ không còn đại diện cho kết quả sẽ nhận được.
             old.promptVersion === promptVersion &&
             old.model === model &&
+            // Vừa có khoá Places thì tạo lại, để địa điểm có vị trí trên bản đồ.
+            (!placesChecked || old.placesChecked) &&
             start - (old.cacheOriginAt ?? old.createdAt).toMillis() < 86400000,
         );
         const preview = matches.find((old) => old.status === 'succeeded');
@@ -117,6 +122,7 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
             preview: applied.preview,
             model: applied.model,
             promptVersion: applied.promptVersion,
+            placesChecked: applied.placesChecked ?? false,
             createdAt: Timestamp.now(),
             cacheOriginAt: applied.cacheOriginAt ?? applied.createdAt,
           };
@@ -141,6 +147,7 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
           inputHash,
           model,
           promptVersion,
+          placesChecked,
           status: 'running',
           createdAt: Timestamp.now(),
         });
