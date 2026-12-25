@@ -157,7 +157,7 @@ Dùng dịch vụ công cộng Nominatim của OpenStreetMap, không cần khoá
 - **Mỗi yêu cầu `locate`** tìm trong khoảng 8 giây rồi trả phần đã có; web gọi tiếp tới khi hết. Một lịch 12 địa điểm chưa từng hỏi mất khoảng 18 giây khi thử với dịch vụ giả lập.
 - **Lưu lại** ở `geocodes`: nơi tìm thấy giữ 180 ngày, nơi không thấy giữ 30 ngày. Chuyến sau hỏi cùng nơi thì không gọi nữa.
 - **Tìm quanh điểm đến** khoảng 65 km, chỉ ở Việt Nam. Tên bắt đầu bằng "Biển" hoặc "Danh thắng", "Khu di tích"… được hỏi thêm một lần theo cách ghi của OpenStreetMap.
-- **Loại kết quả sai:** Nominatim vẫn trả lời khi tên chỉ khớp một phần, ví dụ hỏi "Biển Mỹ Khê" ra một khách sạn. Server chỉ nhận khi các chữ chính của tên khớp đủ và loại địa điểm hợp lý. Không chắc thì để "Chưa có vị trí" (BR-11).
+- **Loại kết quả sai:** Nominatim vẫn trả lời khi tên chỉ khớp một phần, ví dụ hỏi "Biển Mỹ Khê" ra một khách sạn. Server xét cả 5 kết quả, lấy tên trùng hẳn trước rồi mới tới tên dài hơn nhưng khớp đủ chữ. Khách sạn, quán, cửa hàng, đường mượn tên nơi nổi tiếng thì bị loại, trừ khi tên cần tìm nói tới loại đó. Không chắc thì để "Chưa có vị trí" (BR-11).
 - **Lỗi hoặc hết giờ:** địa điểm còn lại chưa bị đánh dấu, lần sau tìm tiếp. Lịch vẫn xem và áp dụng được. Áp dụng giữa chừng thì màn Lịch trình và Bản đồ của người tổ chức tìm nốt qua `POST /items/locate`.
 - `placeChecked = true` khi đã hỏi xong, dù có thấy hay không. Sửa tên địa điểm thì cờ này, `placeId` và `location` bị xoá.
 

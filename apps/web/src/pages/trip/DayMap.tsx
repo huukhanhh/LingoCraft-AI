@@ -72,7 +72,14 @@ export function DayMap({
           })
             .on('click', () => select(id))
             .addTo(map);
-          pin.getElement()?.setAttribute('aria-label', label);
+          const element = pin.getElement();
+          element?.setAttribute('aria-label', label);
+          // Leaflet cho ghim role="button" nhưng không nghe Enter và Space
+          element?.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            select(id);
+          });
           pins.current.set(id, pin);
         });
       })

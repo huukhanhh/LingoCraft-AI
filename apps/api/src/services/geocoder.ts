@@ -80,7 +80,7 @@ export async function locate(rows: Activity[], destination: string, ctx: Context
 
   async function search(
     query: string,
-    accept: (row: Candidate) => boolean,
+    choose: (rows: Candidate[]) => Candidate | undefined,
     near?: Place,
   ): Promise<Place | null> {
     const started = Date.now();
@@ -110,7 +110,7 @@ export async function locate(rows: Activity[], destination: string, ctx: Context
       if (res.status === 403 || res.status === 429)
         await gate.set({ nextAt: Date.now() + PAUSE_MS });
       if (!res.ok) throw new Stop();
-      const row = answer.parse(await res.json()).find(accept);
+      const row = choose(answer.parse(await res.json()));
       status = row ? 'matched' : 'not-found';
       return row
         ? {
@@ -142,17 +142,20 @@ export async function locate(rows: Activity[], destination: string, ctx: Context
     const just = await saved();
     if (just) return just.place;
     let place: Place | null = null;
-    if (!near) place = await search(name, () => true);
+    if (!near) place = await search(name, (rows) => rows[0]);
     else
       for (const query of [name, otherName(name)]) {
         if (place || !query) break;
         if (query !== name) await takeTurn();
         // Tên quá chung thì ra chính thành phố: đó không phải vị trí của địa điểm.
-        const accept = (row: Candidate) =>
-          idOf(row) !== near.place?.placeId && isSamePlace(query, row);
+        const choose = (rows: Candidate[]) =>
+          bestMatch(
+            query,
+            rows.filter((row) => idOf(row) !== near.place?.placeId),
+          );
         place = near.place
-          ? await search(query, accept, near.place)
-          : await search(query + ', ' + near.destination, accept);
+          ? await search(query, choose, near.place)
+          : await search(query + ', ' + near.destination, choose);
       }
     await ref.set({ place, checkedAt: Timestamp.now() } satisfies Stored);
     return place;
@@ -191,31 +194,65 @@ function otherName(name: string) {
 
 /** Từ chỉ loại ở đầu tên, OpenStreetMap thường không ghi. */
 const prefix = /^(nha hang|quan an|quan|tiem|am thuc|khu du lich) /;
-/** Loại dễ trùng tên với nơi nổi tiếng gần đó. Chỉ nhận khi tên cần tìm cũng nói tới loại này. */
-const lookalikes: [RegExp, RegExp][] = [
-  [
-    /^tourism (hotel|hostel|guest_house|motel|apartment|chalet)$/,
-    /khach san|hotel|resort|hostel|homestay|villa|nha nghi/,
-  ],
-  [/^leisure golf_course$/, /golf/],
-  [/^highway /, /^(duong|pho|cau|ham|deo|nga|cho|ben)\b/],
-  [/^(office|railway|building apartments|amenity (parking|fuel|bank|atm))\b/, /^(ga|cong ty)\b/],
+/** Có chữ nào trong danh sách, tính cả dấu: "phở" khác "phố", "chợ" khác "chỗ". */
+const mentions = (words: string) => new RegExp(`(?<!\\p{L})(${words})(?!\\p{L})`, 'iu');
+/** Tên mở đầu như vậy là nơi tham quan, không phải quán hay cửa hàng lấy theo tên đó. */
+const landmark =
+  /^(chợ|cầu|chùa|biển|bãi|bảo tàng|lăng|đền|đình|miếu|núi|đồi|đảo|bán đảo|hồ|sông|suối|thác|hang|động|vịnh|đèo|tháp|nhà thờ|phố|làng|công viên|quảng trường)(?!\p{L})/iu;
+/** Nơi kinh doanh, đường sá hay mượn tên nơi nổi tiếng gần đó. `word` là chữ cho biết đúng là tìm loại này. */
+const kinds: { type: RegExp; word: RegExp; exact: 'ok' | 'unless-landmark' | 'never' }[] = [
+  {
+    type: /^tourism (hotel|hostel|guest_house|motel|apartment|chalet)$/,
+    word: mentions('khách sạn|hotel|resort|hostel|homestay|villa|nhà nghỉ'),
+    exact: 'never',
+  },
+  { type: /^leisure golf_course$/, word: mentions('golf'), exact: 'never' },
+  { type: /^(office|building apartments) ?/, word: mentions('công ty'), exact: 'never' },
+  {
+    type: /^(shop .*|amenity (restaurant|cafe|fast_food|food_court|bar|pub|biergarten|ice_cream))$/,
+    word: mentions(
+      'nhà hàng|quán|tiệm|cơm|phở|bún|mì|bánh|chè|lẩu|kem|hải sản|ẩm thực|trà sữa|cà phê|cafe|café|coffee|bar|pub|bistro|restaurant|siêu thị|cửa hàng|shop',
+    ),
+    exact: 'unless-landmark',
+  },
+  // Cây cầu trên OpenStreetMap thường là một đoạn đường mang đúng tên cầu.
+  { type: /^highway /, word: mentions('đường|phố|hẻm|ngõ|hầm|đèo'), exact: 'ok' },
 ];
+/** Loại nơi tham quan: tên dài hơn tên cần tìm vẫn thường là cùng một nơi. */
+const sight =
+  /^(tourism|historic|natural|leisure|waterway|man_made|amenity (place_of_worship|marketplace|theatre|arts_centre)|place (island|islet|square|quarter)) ?/;
+
 /**
- * Nominatim vẫn trả lời khi chỉ khớp một phần: hỏi "Biển Mỹ Khê" ra khách sạn "Gió Biển 2".
- * Chỉ nhận khi tên khớp đủ; không chắc thì để "Chưa có vị trí" (BR-11).
+ * Nominatim vẫn trả lời khi chỉ khớp một phần: hỏi "Biển Mỹ Khê" ra khách sạn "Gió Biển 2",
+ * hỏi "Cầu Rồng" ra "Cà phê Cầu Rồng". Trả 2 khi trùng hẳn tên, 1 khi tên dài hơn nhưng khớp đủ,
+ * 0 khi không chắc: thà để "Chưa có vị trí" (BR-11).
  */
-export function isSamePlace(query: string, row: Candidate) {
+function matchLevel(query: string, row: Candidate): 0 | 1 | 2 {
   const wanted = placeKey(query);
-  const kind = row.category + ' ' + row.type;
-  if (lookalikes.some(([type, word]) => type.test(kind) && !word.test(wanted))) return false;
+  const names = [row.name ?? '', ...Object.values(row.namedetails ?? {})].map(placeKey);
+  const type = row.category + ' ' + row.type;
+  const kind = kinds.find((k) => k.type.test(type));
+  const named = !!kind?.word.test(query);
+  if (names.includes(wanted)) {
+    const allowed =
+      !kind ||
+      named ||
+      kind.exact === 'ok' ||
+      (kind.exact === 'unless-landmark' && !landmark.test(query));
+    return allowed ? 2 : 0;
+  }
+  if (kind ? !named : !sight.test(type)) return 0;
   const words = new Set(wanted.split(' '));
   const core = wanted.replace(prefix, '').split(' ');
-  return [row.name ?? '', ...Object.values(row.namedetails ?? {})].some((name) => {
-    const found = placeKey(name);
-    const has = new Set(found.split(' '));
+  const contained = names.some((name) => {
+    const has = new Set(name.split(' '));
     // Chung đúng một chữ, như "Nhà hàng Trần" và "Tran", thì chưa đủ để nói là cùng một nơi.
     const shared = [...words].filter((word) => has.has(word)).length;
-    return found === wanted || (shared >= 2 && core.every((word) => has.has(word)));
+    return shared >= 2 && core.every((word) => has.has(word));
   });
+  return contained ? 1 : 0;
 }
+/** Tên trùng hẳn thắng tên chỉ khớp đủ chữ, dù Nominatim xếp sau. */
+export const bestMatch = (query: string, rows: Candidate[]) =>
+  rows.find((row) => matchLevel(query, row) === 2) ??
+  rows.find((row) => matchLevel(query, row) === 1);

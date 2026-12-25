@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { isSamePlace } from '../src/services/geocoder.js';
+import { bestMatch } from '../src/services/geocoder.js';
 
 const row = (name: string, kind: string, namedetails?: Record<string, string>) => {
   const [category = '', type = ''] = kind.split('/');
@@ -15,21 +15,44 @@ it.each([
   ['Bánh mì Phượng', 'Bánh Mì Phượng', 'amenity/restaurant'],
   ['Nhà hàng Madame Lân', 'Madame Lân', 'amenity/restaurant'],
   ['Khách sạn Mỹ Khê', 'Khách sạn Mỹ Khê', 'tourism/hotel'],
+  ['Madame Lân', 'Madame Lân', 'amenity/restaurant'],
+  ['Mì Quảng Bà Mua', 'Mì Quảng Bà Mua 2', 'amenity/restaurant'],
+  ['Bà Nà Hills', 'Sun World Bà Nà Hills', 'tourism/theme_park'],
+  ['Cầu Rồng', 'Cầu Rồng', 'highway/primary'],
+  ['Chợ Hàn', 'Chợ Hàn Đà Nẵng', 'amenity/marketplace'],
   ['Fansipan', 'Fansipan', 'natural/peak'],
 ])('TC-PLAN-01-24: "%s" nhận "%s"', (wanted, name, kind) => {
-  expect(isSamePlace(wanted, row(name, kind))).toBe(true);
+  expect(bestMatch(wanted, [row(name, kind)])).toBeDefined();
 });
 it.each([
   ['Biển Mỹ Khê', 'Gió Biển 2', 'tourism/hotel'],
   ['Bà Nà Hills', 'Ba Na Hills Golf Course', 'leisure/golf_course'],
   ['Nhà hàng Trần', 'Tran', 'amenity/restaurant'],
   ['Chợ Hàn', 'Khách sạn Chợ Hàn', 'tourism/hotel'],
+  ['Chợ Hàn', 'Quà lưu niệm Chợ Hàn', 'shop/gift'],
+  ['Cầu Rồng', 'Cà phê Cầu Rồng', 'amenity/cafe'],
+  ['Cầu Rồng', 'Cầu Rồng', 'amenity/cafe'],
+  ['Cầu Rồng', 'Đường Cầu Rồng', 'highway/residential'],
+  ['Chùa Cầu', 'Nhà hàng Chùa Cầu', 'amenity/restaurant'],
+  ['Biển Mỹ Khê', 'Nhà hàng Biển Mỹ Khê', 'amenity/restaurant'],
+  ['Phố cổ Hội An', 'Cà phê Phố cổ Hội An', 'amenity/cafe'],
+  ['Chùa Linh Ứng', 'Trường mầm non Chùa Linh Ứng', 'amenity/kindergarten'],
+  ['Chợ Hàn', 'Bãi xe Chợ Hàn', 'building/yes'],
   ['Phố cổ Hội An', 'Hội An', 'place/town'],
   ['Chùa Linh Ứng', '', 'amenity/place_of_worship'],
 ])('TC-PLAN-01-25 (BR-11): "%s" không nhận "%s"', (wanted, name, kind) => {
-  expect(isSamePlace(wanted, row(name, kind))).toBe(false);
+  expect(bestMatch(wanted, [row(name, kind)])).toBeUndefined();
 });
 it('TC-PLAN-01-26: nhận tên gọi khác ghi trên OpenStreetMap', () => {
   const place = row('Hoàng thành Huế', 'historic/castle', { alt_name: 'Đại Nội Huế' });
-  expect(isSamePlace('Đại Nội Huế', place)).toBe(true);
+  expect(bestMatch('Đại Nội Huế', [place])).toBe(place);
+});
+it('TC-PLAN-01-35 (BR-11): xét mọi kết quả, tên trùng hẳn thắng tên dài hơn dù xếp sau', () => {
+  const [borrowed, longer, exact] = [
+    row('Quà lưu niệm Chợ Hàn', 'shop/gift'),
+    row('Chợ Hàn Đà Nẵng', 'tourism/attraction'),
+    row('Chợ Hàn', 'amenity/marketplace'),
+  ];
+  expect(bestMatch('Chợ Hàn', [borrowed, longer, exact])).toBe(exact);
+  expect(bestMatch('Chợ Hàn', [borrowed])).toBeUndefined();
 });

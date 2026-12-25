@@ -72,6 +72,8 @@ Muốn sửa, xoá hoặc đổi thứ tự, bấm nút **⋯** ở góc thẻ h
 
 Vị trí các địa điểm do AI gợi ý hiện dần sau khi tạo lịch, khoảng 1 giây một nơi. Bạn vẫn xem và áp dụng lịch được trong lúc chờ.
 
+Để tìm vị trí, TrekMate gửi tên địa điểm và điểm đến của chuyến tới dịch vụ bản đồ OpenStreetMap, không kèm tên hay email của bạn. Khi sửa tên địa điểm của một hoạt động do AI gợi ý, tên mới cũng được gửi đi, nên đừng ghi địa chỉ nhà riêng ở đó.
+
 Dùng để biết các điểm trong ngày nằm ở đâu và đi theo thứ tự nào cho gần (UAT-05).
 
 1. Trong tab **Lịch trình**, bấm **Xem bản đồ ngày 1** (số đổi theo ngày bạn đang chọn).

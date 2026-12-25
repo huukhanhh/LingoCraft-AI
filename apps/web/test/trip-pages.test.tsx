@@ -431,7 +431,7 @@ it('TC-PLAN-03-07 (AC03, DEF-19): không tải được ảnh bản đồ → b�
   expect(await screen.findByText(/Bản đồ tạm thời không khả dụng/)).toBeVisible();
   expect(screen.getByText(/1\. Đại Nội/)).toBeInTheDocument();
 });
-it('TC-PLAN-03-08 (AC01, AC02): ghim đánh số, có tên cho trình đọc màn hình, bấm ghim thì chọn địa điểm', async () => {
+it('TC-PLAN-03-08 (AC01, AC02): ghim đánh số, có tên cho trình đọc màn hình, bấm hoặc nhấn Enter, Space thì chọn địa điểm', async () => {
   renderTrip(<MapPage />, {
     items: [point('Đại Nội', 1, '08:00'), point('Chợ Đông Ba', 2, '10:00')],
   });
@@ -440,6 +440,14 @@ it('TC-PLAN-03-08 (AC01, AC02): ghim đánh số, có tên cho trình đọc mà
   expect(listed()).toHaveAttribute('aria-pressed', 'false');
   fireEvent.click(pin);
   expect(listed()).toHaveAttribute('aria-pressed', 'true');
+  const first = screen.getByRole('button', { name: '1. Đại Nội', hidden: true });
+  for (const [key, target, name] of [
+    ['Enter', first, /Đại Nội.*08:00/],
+    [' ', pin, /Chợ Đông Ba.*10:00/],
+  ] as const) {
+    fireEvent.keyDown(target, { key });
+    expect(screen.getAllByRole('button', { name })[0]).toHaveAttribute('aria-pressed', 'true');
+  }
 });
 const suggestion = (n: number, extra: Partial<Item> = {}): Item => ({
   id: 'ai' + n,

@@ -37,7 +37,7 @@ Phiên bản thư viện ghi trong `package.json` và khoá bằng `package-lock
 |---|---|
 | Biến của API khai báo trong `apps/api/src/config/env.ts` (Zod) **và** `apps/api/.env.example` trong cùng PR | Thiếu biến thì server dừng, báo tên biến, không in giá trị (US-SETUP-01-AC03) |
 | Biến của web phải có tiền tố `VITE_` và chỉ chứa giá trị công khai | Mọi `VITE_*` nằm trong bundle trình duyệt |
-| `GEMINI_API_KEY`, `PLACES_API_KEY`, `FIREBASE_SERVICE_ACCOUNT`, `SMTP_*` chỉ ở API | Kiến trúc §7; thêm tên mới vào danh sách `SERVER_ONLY` của `scripts/check-bundle-secrets.mjs` |
+| `GEMINI_API_KEY`, `FIREBASE_SERVICE_ACCOUNT`, `SMTP_*` chỉ ở API | Kiến trúc §7; thêm tên mới vào danh sách `SERVER_ONLY` của `scripts/check-bundle-secrets.mjs` |
 | File `.env`, `.env.local` không commit (`.gitignore`) | Secret thật chỉ ở máy và trong Vercel Environment Variables |
 
 Bảng biến đầy đủ: `04-architecture/software-architecture.md` §7. Biến mới không có ở đó thì cập nhật bảng trong cùng PR (module `build-docs`).
