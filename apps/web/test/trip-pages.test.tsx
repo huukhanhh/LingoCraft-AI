@@ -775,3 +775,23 @@ it('TC-PLACE-01-06 (FR-35): điểm đến chưa có danh sách → mời chọn
   expect(await screen.findByText(/Chưa có danh sách riêng cho “Bangkok”/)).toBeVisible();
   expect(screen.getByLabelText('Khu vực')).toHaveDisplayValue('Chọn khu vực');
 });
+
+it('TC-TRIP-LEAVE-01-17: quyết toán cũ hiển thị Thành viên ở số dư và khoản chuyển của người đã rời', () => {
+  renderTrip(<SettlementPage />, {
+    members,
+    budget: {
+      ...summary,
+      settlement: {
+        status: 'stale',
+        computedAt: '2028-04-01T00:00:00Z',
+        balances: [
+          { uid: 'u1', paid: 90000, owed: 45000, diff: 45000 },
+          { uid: 'u2', paid: 0, owed: 45000, diff: -45000 },
+        ],
+        transfers: [{ fromUid: 'u2', toUid: 'u1', amount: 45000 }],
+      },
+    },
+  });
+  expect(screen.getAllByText('Thành viên')).toHaveLength(2);
+  expect(screen.getAllByText('An')).toHaveLength(2);
+});

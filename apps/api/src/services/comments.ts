@@ -60,7 +60,9 @@ export function commentService(trip: DocumentReference, uid: string) {
       const ref = comments.doc();
       const now = Timestamp.now();
       await db.runTransaction(async (tx) => {
-        requireData<Trip>(await tx.get(trip));
+        const data = requireData<Trip>(await tx.get(trip));
+        if (!data.memberIds.includes(uid))
+          throw new AppError('not-trip-member', 'Bạn không có quyền xem chuyến đi này.');
         tx.create(ref, {
           id: ref.id,
           authorId: uid,

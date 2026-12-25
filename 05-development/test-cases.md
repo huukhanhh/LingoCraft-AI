@@ -187,6 +187,11 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-TRIP-DELETE-01-15 | DEC-23 | C | So tên theo NFC, gộp khoảng trắng, trim, phân biệt hoa thường | `apps/web/test/delete-trip.test.tsx` | ✅ |
 | TC-TRIP-LEAVE-01-01…06 | DEC-24 | E | Chưa đăng nhập 401, ngoài chuyến 403, thành viên mời người khác 403; Organizer không rời được 400; còn tên trong khoản chi (người trả/người chia) báo "Còn khoản chi chung, hãy xử lý trước"; tự rời mất quyền xem, xoá `members`/`payees`, bỏ giao việc, bình luận cũ hiện "Thành viên"; mời ra thu hồi link mời đang chờ, link mới vẫn mời lại được | `apps/api/test/emulator/trip-members.emulator.test.ts` | ✅ |
 | TC-TRIP-LEAVE-01-07…12 | DEC-24 | C | Thành viên thấy nút Rời chuyến, Organizer thấy nút Mời ra cạnh từng người khác; cả hai hỏi xác nhận trước; tự rời về Chuyến đi của tôi, mời ra tải lại chuyến; hiện lỗi khoản chi chung và mất mạng thử lại được; tab đang mở mất quyền lập tức hiện 403 | `apps/web/test/members-page.test.tsx` | ✅ |
+| TC-TRIP-LEAVE-01-13…14 | DEC-24 | C | Cho phép tên dài xuống dòng, tên truy cập “Mời ra: Bình”, thông báo kết quả và focus tiêu đề | `apps/web/test/members-page.test.tsx` | ✅ |
+| TC-TRIP-LEAVE-01-15…16 | DEC-24 | C | Tự rời nhận 403 not-trip-member hoặc 404, hoặc GET mất quyền trước khi DELETE trả lời, đều về danh sách | `apps/web/test/members-page.test.tsx` | ✅ |
+| TC-TRIP-LEAVE-01-17 | DEC-24 | C | Quyết toán cũ hiện “Thành viên” ở số dư và khoản chuyển của người đã rời | `apps/web/test/trip-pages.test.tsx` | ✅ |
+| TC-TRIP-LEAVE-01-18 | DEC-23 | C | Huỷ xoá chuyến trả focus về nút Xoá chuyến | `apps/web/test/delete-trip.test.tsx` | ✅ |
+| TC-TRIP-LEAVE-01-19 | DEC-24 | E | Sau khi rời, transaction lưu thông tin nhận tiền và tạo bình luận đều trả 403 not-trip-member, không ghi dữ liệu | `apps/api/test/emulator/trip-members.emulator.test.ts` | ✅ |
 
 ### 2.1. Đối chiếu các luồng trên nhánh feat/trekmate-mvp-integration
 
@@ -239,6 +244,7 @@ Các nhóm dưới đây trỏ tới bài kiểm thử cụ thể. Một bài t�
 | 25/12/2026 | DEC-23 sau khi ghép `eb201cd` | `npm ci`, lint, typecheck, test, build, format:check, test:emulator | Đạt 312/312 (shared 16, API 139, web 157) và 60/60 Emulator. Bản sao sạch, Java 21, Firestore cổng 18081 do 8080 đang dùng. |
 | 25/12/2026 | DEC-23 sau review PR #53 | `npm ci`, lint, typecheck, test, build, format:check, test:emulator (Java 21, Firestore 18081) | Đạt 318/318 (shared 16, API 139, web 163) và 61/61 Emulator. Chrome 360 và 1280 px trên Emulator, nhập tên dạng NFD với một khoảng trắng thay cho hai, ngắt phản hồi DELETE sau 204, cả hai về danh sách. |
 | 25/12/2026 | Rời chuyến và mời thành viên ra (`feat/roi-chuyen`, DEC-24) | `npm run lint && npm run typecheck && npm test && npm run build`, `npx prettier --check .`, `npm run test:emulator` | Lint, format, typecheck, build xanh. Test: shared 16/16, api 139/139, web 154/154 (tổng 309/309); Emulator 62/62 |
+| 25/12/2026 | DEC-24 sau review PR #54 và ghép `32ad4a6` | `npm ci`, lint, typecheck, test, build, format:check, test:emulator (Java 21, cổng 18081) | Đạt 331/331 (shared 16, API 139, web 176) và 67/67 Emulator. Chrome 360 và 1280 px, tên đầy đủ, mời ra có thông báo và focus, tự rời khi phản hồi DELETE trễ 4,5 giây không hiện 403. |
 
 SMTP, Gemini, Nominatim và ảnh bản đồ dùng dữ liệu hoặc dịch vụ mô phỏng. Đã kiểm tra cả trường hợp bản đồ không tải được. Chưa gửi thư thật, đo chất lượng lịch AI thật, xác minh QR bằng ngân hàng, deploy hay UAT.
 

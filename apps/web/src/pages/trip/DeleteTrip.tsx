@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { dashboard } from '../../app/session';
-import { ActionForm, Field, Notice, useAction, write } from '../../components/ui';
-import { tripGone, useTrip } from './trip-context';
+import { ActionForm, Field, Notice, useAction, focusLater } from '../../components/ui';
+import { exitTrip, useTrip } from './trip-context';
 
 const normalizeName = (name: string) => name.normalize('NFC').replace(/\s+/gu, ' ').trim();
 
 /** Task 3, DEC-23. Xoá chuyến: chỉ người tổ chức thấy, gõ đúng tên chuyến để xác nhận. */
 export function DeleteTrip() {
-  const { trip, owner, path, onDeleteSent } = useTrip();
+  const { trip, owner, path, setExitPending } = useTrip();
   const navigate = useNavigate();
   const action = useAction();
   const [open, setOpen] = useState(false);
@@ -20,6 +20,7 @@ export function DeleteTrip() {
 
   function close() {
     setOpen(false);
+    focusLater('delete-trip');
     setTyped('');
     action.clear();
   }
@@ -31,6 +32,7 @@ export function DeleteTrip() {
           <button
             type="button"
             className="danger"
+            id="delete-trip"
             aria-expanded={false}
             onClick={() => {
               action.clear();
@@ -48,13 +50,7 @@ export function DeleteTrip() {
           className="card stack border-error/40"
           onSave={async () => {
             if (!matched) return;
-            onDeleteSent?.();
-            try {
-              await write(path, undefined, 'DELETE');
-            } catch (error) {
-              // Có thể lần xoá trước đã thành công nhưng mất kết nối lúc nhận phản hồi.
-              if (!tripGone(error)) throw error;
-            }
+            await exitTrip(path, setExitPending);
             navigate(dashboard, { replace: true });
           }}
         >

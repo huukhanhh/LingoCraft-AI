@@ -1,3 +1,5 @@
+import { budgetService } from '../../src/services/budget.js';
+import { commentService } from '../../src/services/comments.js';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
@@ -258,4 +260,22 @@ describe('Task 4: Rời chuyến và mời thành viên ra (DEC-24)', () => {
     expect(view.id).toBe(id);
     expect(view.memberIds).toContain(memberA.uid);
   });
+});
+
+it('TC-TRIP-LEAVE-01-19: sau khi rời không thể ghi muộn thông tin nhận tiền hoặc bình luận', async () => {
+  const { id, path, memberA } = await setupTrip();
+  const ref = db.collection('trips').doc(id);
+  const budget = budgetService(ref, memberA.uid);
+  const comments = commentService(ref, memberA.uid);
+  await request(app)
+    .delete(path + '/members/' + memberA.uid)
+    .set(memberA.auth)
+    .expect(204);
+  const denied = { status: 403, code: 'not-trip-member' };
+  await expect(
+    budget.bank({ bankBin: '970436', accountNo: '0123456789', accountName: 'DEMO' }),
+  ).rejects.toMatchObject(denied);
+  await expect(comments.create({ text: 'Gửi muộn' })).rejects.toMatchObject(denied);
+  expect((await ref.collection('payees').doc(memberA.uid).get()).exists).toBe(false);
+  expect((await ref.collection('comments').get()).empty).toBe(true);
 });

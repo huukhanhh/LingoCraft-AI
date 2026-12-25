@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import { QRCodeSVG } from 'qrcode.react';
 import { dashboard, useSession } from '../../app/session';
 import { Avatar, focusLater, Notice, useAction, write } from '../../components/ui';
-import { useTrip } from './trip-context';
+import { exitTrip, useTrip } from './trip-context';
 
 const expiry = (iso: string) => {
   const at = new Date(iso);
@@ -11,10 +11,11 @@ const expiry = (iso: string) => {
   return time + ', ' + at.toLocaleDateString('vi-VN');
 };
 export function MembersPage() {
-  const { trip, owner, path, refresh } = useTrip();
+  const { trip, owner, path, refresh, setExitPending } = useTrip();
   const uid = useSession().profile?.uid;
   const navigate = useNavigate();
   const action = useAction();
+  const [message, announce] = useState('');
   const [copied, copy] = useState('');
   const shareUrl = trip.shareCode && window.location.origin + '/share/' + trip.shareCode;
 
@@ -27,7 +28,7 @@ export function MembersPage() {
     )
       return;
     void action.run(async () => {
-      await write(path + '/members/' + encodeURIComponent(uid), undefined, 'DELETE');
+      await exitTrip(path + '/members/' + encodeURIComponent(uid), setExitPending);
       void navigate(dashboard, { replace: true });
     });
   };
@@ -40,15 +41,20 @@ export function MembersPage() {
     )
       return;
     void action.run(async () => {
+      announce('');
       await write(path + '/members/' + encodeURIComponent(targetUid), undefined, 'DELETE');
       await refresh();
+      announce('Đã mời ' + displayName + ' ra khỏi chuyến.');
+      focusLater('members-title');
     });
   };
 
   return (
     <>
       <div className="row justify-between">
-        <h2>Thành viên ({trip.members.length}/20)</h2>
+        <h2 id="members-title" tabIndex={-1}>
+          Thành viên ({trip.members.length}/20)
+        </h2>
         {owner ? (
           <button
             type="button"
@@ -70,18 +76,23 @@ export function MembersPage() {
           )
         )}
       </div>
+      {message && <p role="status">{message}</p>}
       <ul className="card list">
         {trip.members.map((m) => (
           <li key={m.uid} className="flex flex-wrap items-center gap-3 py-3">
-            <Avatar name={m.displayName} url={m.avatarUrl} />
-            <strong className="min-w-0 flex-1 truncate">{m.displayName}</strong>
-            <small className="tag">{m.role === 'organizer' ? 'Người tổ chức' : 'Thành viên'}</small>
+            <div className="flex min-w-0 basis-full items-center gap-3 tablet:flex-1">
+              <Avatar name={m.displayName} url={m.avatarUrl} />
+              <strong className="min-w-0 flex-1 wrap-anywhere">{m.displayName}</strong>
+            </div>
+            <small className="tag max-tablet:ml-12">
+              {m.role === 'organizer' ? 'Người tổ chức' : 'Thành viên'}
+            </small>
             {owner && m.uid !== trip.organizerId && (
               <button
                 type="button"
                 className="danger"
                 disabled={action.busy}
-                aria-label={'Mời ' + m.displayName + ' ra khỏi chuyến'}
+                aria-label={'Mời ra: ' + m.displayName}
                 onClick={() => kickMember(m.uid, m.displayName)}
               >
                 Mời ra

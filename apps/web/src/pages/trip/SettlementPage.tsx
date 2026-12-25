@@ -34,7 +34,7 @@ export function SettlementPage() {
   const [saved, save] = useState(false);
   const result = trip.budget?.settlement;
   const bank = trip.budget?.payee;
-  const name = (id: string) => trip.members.find((m) => m.uid === id)?.displayName;
+  const name = (id: string) => trip.members.find((m) => m.uid === id)?.displayName || 'Thành viên';
   // US-TRIP-03-AC03: tải lỗi khác với chưa có khoản chi
   if (!trip.budget) return <BudgetUnavailable refresh={refresh} />;
   return (

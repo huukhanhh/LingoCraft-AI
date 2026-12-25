@@ -1,20 +1,32 @@
 import { useOutletContext } from 'react-router';
 import { dayCount, vietnamDate, type Trip, type TripView } from '@trekmate/shared';
 
-import { ApiError } from '../../lib/api-client';
+import { api, ApiError } from '../../lib/api-client';
 
-export function tripGone(error: unknown) {
+export function lostTripAccess(error: unknown) {
   return (
     error instanceof ApiError &&
     (error.status === 404 || (error.status === 403 && error.code === 'not-trip-member'))
   );
 }
 
+// GET có thể mất quyền trước khi DELETE trả lời. Chỉ đánh dấu khi chính mình rời hoặc xoá.
+export async function exitTrip(path: string, setPending: TripWorkspace['setExitPending']) {
+  setPending?.(true);
+  try {
+    await api<void>(path, { method: 'DELETE' });
+  } catch (error) {
+    if (lostTripAccess(error)) return;
+    if (error instanceof ApiError && error.status >= 400 && error.status < 500) setPending?.(false);
+    throw error;
+  }
+}
+
 export type TripWorkspace = {
   trip: TripView;
   owner: boolean;
   path: string;
-  onDeleteSent?: () => void;
+  setExitPending?: (pending: boolean) => void;
   refresh: () => Promise<void>;
 };
 export const useTrip = () => useOutletContext<TripWorkspace>();

@@ -76,7 +76,9 @@ export function budgetService(trip: DocumentReference, uid: string) {
     },
     async bank(input: Payee) {
       await db.runTransaction(async (tx) => {
-        requireData<Trip>(await tx.get(trip));
+        const data = requireData<Trip>(await tx.get(trip));
+        if (!data.memberIds.includes(uid))
+          throw new AppError('not-trip-member', 'Bạn không có quyền xem chuyến đi này.');
         tx.set(payees.doc(uid), { ...input, updatedAt: Timestamp.now() });
       });
     },

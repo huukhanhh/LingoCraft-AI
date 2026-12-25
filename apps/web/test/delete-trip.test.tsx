@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import type { TripView } from '@trekmate/shared';
@@ -220,4 +220,13 @@ it('TC-TRIP-DELETE-01-15: gộp khoảng trắng và chuẩn hoá NFC, giữ ph�
   expect(submit).toBeEnabled();
   fireEvent.change(field, { target: { value: 'Nhà mình' } });
   expect(submit).toBeEnabled();
+});
+
+it('TC-TRIP-LEAVE-01-18: huỷ xác nhận trả focus về nút Xoá chuyến', async () => {
+  renderPage(<DeleteTrip />);
+  fireEvent.click(screen.getByRole('button', { name: 'Xoá chuyến' }));
+  const cancel = screen.getByRole('button', { name: 'Huỷ' });
+  cancel.focus();
+  fireEvent.click(cancel);
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Xoá chuyến' })).toHaveFocus());
 });
