@@ -1,6 +1,5 @@
 import { Link, Navigate, useSearchParams } from 'react-router';
 import { AuthLayout } from '../../components/AuthLayout';
-import { destination } from '../../app/session';
 
 /** AUTH-05, AC01–02. */
 export function AccountStatusPage() {
@@ -18,10 +17,7 @@ export function AccountStatusPage() {
           : 'Vui lòng kiểm tra email thông báo hoặc liên hệ quản trị viên TrekMate để được hỗ trợ.'
       }
     >
-      <Link
-        className="btn mt-6 min-h-12"
-        to={expired ? '/auth/login?next=' + encodeURIComponent(destination()) : '/auth/login'}
-      >
+      <Link className="btn mt-6 min-h-12" to="/auth/login">
         Về trang đăng nhập
       </Link>
     </AuthLayout>

@@ -55,10 +55,10 @@ describe('AUTH-01 Đăng nhập', () => {
     expect(login).toHaveBeenCalledWith('an.sv@example.test', 'Matkhau2026');
   });
 
-  it('TC-AUTH-01-09 (AC01): mở /app/trips khi chưa đăng nhập → AUTH-01, đăng nhập xong quay lại đúng đường dẫn', async () => {
+  it('TC-AUTH-01-09 (AC01): mở /app/preferences khi chưa đăng nhập → AUTH-01, đăng nhập xong vào danh sách chuyến', async () => {
     vi.mocked(currentEmail).mockResolvedValueOnce(null);
     mockApi([200, me('active')], [200, me('active')], [200, []]);
-    renderAt('/app/trips?tab=past');
+    renderAt('/app/preferences');
     expect(await screen.findByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument();
     fillAndSubmit();
     expect(await screen.findByText('Bạn chưa có chuyến nào')).toBeInTheDocument();

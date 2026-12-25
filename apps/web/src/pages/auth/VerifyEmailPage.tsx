@@ -127,7 +127,7 @@ export function VerifyEmailPage() {
         body: JSON.stringify(parsed.data),
       });
       await refreshToken(); // nhận claim active trước khi vào khu vực User
-      navigate(destination(), { replace: true }); // AC01 → USER-01
+      navigate(destination(email), { replace: true }); // AC01 → USER-01
     } catch (error) {
       showError(error);
     } finally {

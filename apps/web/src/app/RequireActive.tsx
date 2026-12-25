@@ -3,7 +3,7 @@ import { Navigate, Outlet, useLocation } from 'react-router';
 import type { MeResponse } from '@trekmate/shared';
 import { api, ApiError, dropPrefetched, prefetch } from '../lib/api-client';
 import { currentEmail } from '../lib/session';
-import { remember, SessionContext, Workspace } from './session';
+import { forget, remember, SessionContext, setOwner, Workspace } from './session';
 import { Loading, Notice } from '../components/ui';
 
 type Gate =
@@ -41,12 +41,10 @@ export function RequireActive() {
     try {
       const email = await currentEmail();
       if (ticket !== version.current) return;
+      setOwner(email);
       if (!email) {
         remember(here.current);
-        return done({
-          kind: 'redirect',
-          to: '/auth/login?next=' + encodeURIComponent(here.current),
-        });
+        return done({ kind: 'redirect', to: '/auth/login' });
       }
       const profile = api<MeResponse>('/me');
       if (!opened.current) warmUp(here.current.split('?')[0]!);
@@ -62,7 +60,7 @@ export function RequireActive() {
       }
       if (me.status !== 'active')
         return done({ kind: 'redirect', to: '/auth/account-status?reason=locked' });
-      sessionStorage.removeItem('returnTo');
+      forget();
       done({ kind: 'ok', profile: me });
     } catch (error) {
       done({

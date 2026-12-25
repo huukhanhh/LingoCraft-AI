@@ -15,7 +15,7 @@ skill: 00-ai-harness/release-skill.md
 | # | Đầu ra đề cương | File | Module | Trạng thái |
 |---|---|---|---|---|
 | 1 | Báo cáo kiểm thử | [test-report.md](./test-report.md) | `release-qa` | Có số liệu trên môi trường giả lập và lịch AI, bản đồ thật |
-| 2 | Defect Log | [defect-log.md](./defect-log.md) | `release-qa` | 36 lỗi, 35 đã kiểm lại, còn DEF-36 (Low) |
+| 2 | Defect Log | [defect-log.md](./defect-log.md) | `release-qa` | 37 lỗi, 35 đã kiểm lại, DEF-37 chờ kiểm lại, còn DEF-36 (Low) |
 | 3 | UAT | [uat-plan.md](./uat-plan.md), [uat-result.md](./uat-result.md), [phiếu](../07-showcase/phieu-nhom.xlsx) | `release-uat` | Có kế hoạch; chưa chạy |
 | 4 | MVP đã deploy | [deploy-checklist.md](./deploy-checklist.md) | `release-deploy` | Bản thử đang chạy; chưa phát hành v1.0.0 |
 | 5 | Release Notes | [release-notes.md](./release-notes.md) | `release-deploy` | Bản nháp |

@@ -1,10 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { loginInputSchema, type LoginInput, type MeResponse } from '@trekmate/shared';
 import { api, ApiError } from '../../lib/api-client';
-import { destination, remember } from '../../app/session';
-import { safeNextPath } from '../../lib/next-path';
-import { login } from '../../lib/session';
+import { destination } from '../../app/session';
+import { currentEmail, login } from '../../lib/session';
 import { AuthLayout } from '../../components/AuthLayout';
 import { GoogleButton } from '../../components/GoogleButton';
 import { TextField } from '../../components/TextField';
@@ -18,7 +17,6 @@ const INVALID = 'Email hoặc mật khẩu không đúng.';
 /** AUTH-01 — Đăng nhập (US-AUTH-01). Chữ hiển thị theo 02-design-system/prototype/index.html. */
 export function LoginPage() {
   const navigate = useNavigate();
-  const [params] = useSearchParams();
   const [form, setForm] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState<Errors>({});
   const [alert, setAlert] = useState<string | null>(null);
@@ -59,7 +57,6 @@ export function LoginPage() {
 
       const me = await api<MeResponse>('/me');
       if (me.status === 'pending') {
-        if (params.has('next')) remember(safeNextPath(params.get('next')));
         // AC03: chưa xác minh → AUTH-03, không vào USER-01
         navigate('/auth/verify-email', {
           replace: true,
@@ -67,9 +64,7 @@ export function LoginPage() {
         });
         return;
       }
-      navigate(params.has('next') ? safeNextPath(params.get('next')) : destination(), {
-        replace: true,
-      }); // AC01
+      navigate(destination(await currentEmail()), { replace: true }); // AC01
     } catch (error) {
       if (error instanceof ApiError && error.code === 'account-locked') {
         // SessionEvents đã xử lý đăng xuất và chuyển đến AUTH-05 cho mọi trang.

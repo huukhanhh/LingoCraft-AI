@@ -141,8 +141,23 @@ it('TC-TRIP-02-08: gửi lại không sửa gì → không gọi thêm PATCH', a
 });
 it('TC-COLLAB-01-03: chỉ quay lại đường dẫn nội bộ hợp lệ', () => {
   remember('/invite/viet-nam');
-  expect(destination()).toBe('/invite/viet-nam');
-  sessionStorage.setItem('returnTo', '//example.org');
-  expect(destination()).toBe('/app/trips');
+  expect(destination(null)).toBe('/invite/viet-nam');
+  for (const bad of ['//example.org', JSON.stringify({ path: '//example.org', at: Date.now() })]) {
+    sessionStorage.setItem('returnTo', bad);
+    expect(destination('an@example.test')).toBe('/app/trips');
+  }
+  sessionStorage.clear();
+});
+it('TC-AUTH-01-19 (DEF-37): trang đang xem khi hết phiên chỉ mở lại cho đúng tài khoản, trong 30 phút', () => {
+  const now = vi.spyOn(Date, 'now');
+  const page = '/app/trips/t1/settlement';
+  remember(page); // mở khi chưa đăng nhập
+  expect(destination('an@example.test')).toBe('/app/trips');
+  remember(page, 'an@example.test');
+  expect(destination('an@example.test')).toBe(page);
+  expect(destination('binh@example.test')).toBe('/app/trips');
+  now.mockReturnValue(Date.now() + 31 * 60_000);
+  expect(destination('an@example.test')).toBe('/app/trips');
+  now.mockRestore();
   sessionStorage.clear();
 });

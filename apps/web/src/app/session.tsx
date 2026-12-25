@@ -6,13 +6,38 @@ import { safeNextPath } from '../lib/next-path';
 import { Avatar, useScreenFocus } from '../components/ui';
 
 export const dashboard = '/app/trips';
-export function remember(path: string) {
-  if (/^\/(app|invite|admin)(\/|$)/.test(path))
-    sessionStorage.setItem('returnTo', safeNextPath(path));
+
+/** Quá chừng này thì người dùng đã sang việc khác, đăng nhập xong nên vào danh sách chuyến. */
+const RETURN_MS = 30 * 60_000;
+const isInvite = (path: string) => path.startsWith('/invite/');
+
+/**
+ * Nhớ trang để quay lại sau khi đăng nhập. Chỉ nhớ lời mời, hoặc trang đang xem khi phiên của
+ * `email` hết hạn. Mở trang khác lúc chưa đăng nhập thì đăng nhập xong vào danh sách chuyến.
+ */
+export function remember(path: string, email?: string | null) {
+  if (isInvite(path) || email)
+    sessionStorage.setItem('returnTo', JSON.stringify({ path, email, at: Date.now() }));
 }
-export function destination() {
-  return safeNextPath(sessionStorage.getItem('returnTo'));
+export const forget = () => sessionStorage.removeItem('returnTo');
+
+/** Trang mở ra sau khi `email` đăng nhập. Tài khoản khác không được đưa vào trang của người trước. */
+export function destination(email: string | null) {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('returnTo') ?? '{}');
+    const usable = isInvite(saved.path) || (!!email && saved.email === email);
+    if (usable && Date.now() - saved.at < RETURN_MS) return safeNextPath(saved.path);
+  } catch {
+    // Dữ liệu cũ hoặc hỏng: coi như chưa nhớ gì
+  }
+  return dashboard;
 }
+
+/** Email của phiên đang mở, để phiên hết hạn thì vẫn biết trang vừa xem là của ai. */
+let owner: string | null = null;
+export const setOwner = (email: string | null) => {
+  owner = email;
+};
 
 export const SessionContext = createContext<{
   profile: MeResponse | null;
@@ -31,8 +56,11 @@ export function SessionEvents() {
     }
     function stop(event: Event) {
       const locked = (event as CustomEvent).detail === 'account-locked';
-      if (locked) sessionStorage.removeItem('returnTo');
-      else remember(pathname + search);
+      const inside = /^\/(app|admin)(\/|$)/.test(pathname);
+      // Vừa bấm Đăng xuất: màn đang mở gọi API không còn phiên, không phải là hết hạn
+      if (!locked && inside && !owner) return;
+      if (locked) forget();
+      else if (inside) remember(pathname + search, owner);
       void signOut().catch(() => undefined);
       navigate('/auth/account-status?reason=' + (locked ? 'locked' : 'expired'), { replace: true });
     }
@@ -75,7 +103,8 @@ export function Workspace({ children }: { children: ReactNode }) {
             <button
               className="bare"
               onClick={async () => {
-                sessionStorage.removeItem('returnTo');
+                forget();
+                setOwner(null);
                 await signOut();
                 navigate('/auth/login', { replace: true });
               }}

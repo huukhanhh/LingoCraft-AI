@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useNavigate } from 'react-router';
 import { destination } from '../app/session';
-import { safeNextPath } from '../lib/next-path';
-import { loginWithGoogle, prepareGoogle, type GoogleResult } from '../lib/session';
+import { currentEmail, loginWithGoogle, prepareGoogle, type GoogleResult } from '../lib/session';
 
 const MESSAGE: Record<Exclude<GoogleResult, 'ok' | 'cancelled' | 'locked'>, string> = {
   blocked: 'Trình duyệt đã chặn cửa sổ Google. Hãy cho phép cửa sổ bật lên rồi thử lại.',
@@ -13,7 +12,6 @@ const MESSAGE: Record<Exclude<GoogleResult, 'ok' | 'cancelled' | 'locked'>, stri
 /** Nút dùng chung cho AUTH-01 và AUTH-02 (FR-33): lần đầu thì tạo tài khoản, lần sau thì vào thẳng. */
 export function GoogleButton({ onMessage }: { onMessage: (text: string | null) => void }) {
   const navigate = useNavigate();
-  const [params] = useSearchParams();
   const [busy, setBusy] = useState(false);
   useEffect(prepareGoogle, []);
 
@@ -22,10 +20,7 @@ export function GoogleButton({ onMessage }: { onMessage: (text: string | null) =
     setBusy(true);
     try {
       const result = await loginWithGoogle();
-      if (result === 'ok')
-        navigate(params.has('next') ? safeNextPath(params.get('next')) : destination(), {
-          replace: true,
-        });
+      if (result === 'ok') navigate(destination(await currentEmail()), { replace: true });
       else if (result === 'locked')
         navigate('/auth/account-status?reason=locked', { replace: true });
       else if (result !== 'cancelled') onMessage(MESSAGE[result]);
