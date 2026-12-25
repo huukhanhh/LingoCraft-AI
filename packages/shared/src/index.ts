@@ -6,3 +6,4 @@ export * from './mvp.js';
 export * from './budget.js';
 export * from './place.js';
 export * from './comment.js';
+export * from './stay-budget.js';

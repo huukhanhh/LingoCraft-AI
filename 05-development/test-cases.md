@@ -148,6 +148,11 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-PLACE-01-07 | FR-35 | U | 21 nơi nổi tiếng lệch dưới 2,6 km so với toạ độ thật; Mũi Né, Tràng An, Lăng Bác không lạc sang tỉnh khác | `apps/api/test/places.test.ts` | ✅ |
 | TC-PLACE-01-04 | FR-35, BR-11 | E | Organizer thêm vào lịch, vị trí lấy từ server; Member 403; sai ngày 400, sai mã 404; không gọi dịch vụ ngoài | `apps/api/test/emulator/places.emulator.test.ts` | ✅ |
 | TC-PLACE-01-05, -06 | FR-35 | C | Lọc tên không dấu, thêm vào ngày đang chọn, đổi loại và khu vực; điểm đến lạ thì mời chọn khu vực | `apps/web/test/trip-pages.test.tsx` | ✅ |
+| TC-STAY-01-01…02 | DEC-25 | U | Tính đêm qua năm nhuận, trừ đúng các khoản lưu trú, tỷ lệ tuỳ chỉnh, chia theo số người, làm tròn xuống từng mức | `packages/shared/test/stay-budget.test.ts` | ✅ |
+| TC-STAY-01-03…04 | DEC-25 | U | Chuyến trong ngày, thiếu dữ liệu, chưa đặt ngân sách, chi vừa hết hoặc vượt hạn mức | `packages/shared/test/stay-budget.test.ts` | ✅ |
+| TC-STAY-01-05…06 | DEC-25 | C | Lưu trú hiện hai mức trên danh sách, giải thích nguồn và phân biệt với giá phòng. Chuyến một ngày ẩn gợi ý | `apps/web/test/stay-budget.test.tsx` | ✅ |
+| TC-STAY-01-07…08, -12 | DEC-25 | C | Link Ngân sách khi chưa đặt hoặc tỷ lệ 0%, báo hết khi chi vượt, phân biệt mức dương dưới 1.000 ₫ | `apps/web/test/stay-budget.test.tsx` | ✅ |
+| TC-STAY-01-09…11 | DEC-25 | C | Ẩn ở ba loại khác, vẫn dùng danh sách khi ngân sách lỗi, tính lại sau khi thêm khoản chi | `apps/web/test/stay-budget.test.tsx` | ✅ |
 | TC-COLLAB-03-07, -08 | US-COLLAB-03-AC03, AC06, DEF-11, DEF-13 | C | Mobile chọn từng trạng thái; nhiều việc cùng giữ nhãn "Chưa lưu"; hạn dạng dd/mm/yyyy | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-COLLAB-04-07 | US-COLLAB-04-AC02 | C | Tên công việc trống báo tại trường, không gọi API | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-BUDGET-01-05 | US-BUDGET-01-AC04, DEF-17, DEF-25 | C | Hạn mức 0 báo tại trường; nhập số thì hiện "≈ …/người"; có Huỷ | `apps/web/test/trip-pages.test.tsx` | ✅ |
@@ -245,6 +250,7 @@ Các nhóm dưới đây trỏ tới bài kiểm thử cụ thể. Một bài t�
 | 25/12/2026 | DEC-23 sau review PR #53 | `npm ci`, lint, typecheck, test, build, format:check, test:emulator (Java 21, Firestore 18081) | Đạt 318/318 (shared 16, API 139, web 163) và 61/61 Emulator. Chrome 360 và 1280 px trên Emulator, nhập tên dạng NFD với một khoảng trắng thay cho hai, ngắt phản hồi DELETE sau 204, cả hai về danh sách. |
 | 25/12/2026 | Rời chuyến và mời thành viên ra (`feat/roi-chuyen`, DEC-24) | `npm run lint && npm run typecheck && npm test && npm run build`, `npx prettier --check .`, `npm run test:emulator` | Lint, format, typecheck, build xanh. Test: shared 16/16, api 139/139, web 154/154 (tổng 309/309); Emulator 62/62 |
 | 25/12/2026 | DEC-24 sau review PR #54 và ghép `32ad4a6` | `npm ci`, lint, typecheck, test, build, format:check, test:emulator (Java 21, cổng 18081) | Đạt 331/331 (shared 16, API 139, web 176) và 67/67 Emulator. Chrome 360 và 1280 px, tên đầy đủ, mời ra có thông báo và focus, tự rời khi phản hồi DELETE trễ 4,5 giây không hiện 403. |
+| 25/12/2026 | Task 5 (DEC-25, TC-STAY-01) | `npm ci`, lint, typecheck, test, build, format:check, test:emulator (Java 21, Firestore 18081) | Đạt 344/344 (shared 20, API 139, web 185), Emulator 67/67. Chrome 360 và 1280 px, 4 người, 2 đêm, hạn mức lưu trú 3.000.000 ₫. Sau khi nhập chi phí lưu trú 600.000 ₫ rồi quay lại, mức nhóm giảm từ 1.500.000 xuống 1.200.000 ₫ và mỗi người từ 375.000 xuống 300.000 ₫ mỗi đêm. |
 
 SMTP, Gemini, Nominatim và ảnh bản đồ dùng dữ liệu hoặc dịch vụ mô phỏng. Đã kiểm tra cả trường hợp bản đồ không tải được. Chưa gửi thư thật, đo chất lượng lịch AI thật, xác minh QR bằng ngân hàng, deploy hay UAT.
 

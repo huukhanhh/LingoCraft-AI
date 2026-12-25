@@ -10,6 +10,7 @@ import {
 } from '@trekmate/shared';
 import { Icon } from '../../components/Icon';
 import { focusLater, Loading, Notice, useAction, useLoad, write } from '../../components/ui';
+import { StayBudget } from './StayBudget';
 import { DayPicker } from './DayPicker';
 import { openingDay, useTrip } from './trip-context';
 
@@ -76,6 +77,7 @@ export function PlacesPage() {
           </select>
         </label>
       )}
+      {kind === 'stay' && <StayBudget />}
       {error ? (
         <Notice error={error} retry={retry} />
       ) : !value ? (

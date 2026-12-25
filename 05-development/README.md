@@ -71,7 +71,8 @@ Các dòng **MVP** ghi nhận phần tích hợp trên nhánh `feat/trekmate-mvp
 | US-BUDGET-05 | Done | Thông tin nhận tiền và VietQR | Đạt trên web thật từ phiên Organizer: khoản chi, quyết toán hai thành viên, quét mã bằng ứng dụng ngân hàng. Còn thử từ phiên người chuyển ở UAT-09, UAT-10 |
 | US-ADMIN-01 | Done | Tìm tài khoản, khoá, mở khoá, email | Đạt trên web thật, đã nhận email khoá và mở khoá. Còn xem phiên cũ trên máy thứ hai ở UAT-14 |
 | Task 3 (DEC-23) | Done | Organizer xác nhận bằng tên chuyến, xoá dữ liệu và vô hiệu hoá link | Kiểm tra từ phiên thành viên đang mở chuyến |
-| Task 4 (DEC-24) | In review | Tự rời hoặc mời ra, xử lý công việc, khoản chi, quyền và thông tin nhận tiền | Kiểm tra hai phiên trên môi trường triển khai |
+| Task 4 (DEC-24) | Done | Tự rời hoặc mời ra, xử lý công việc, khoản chi, quyền và thông tin nhận tiền | Kiểm tra hai phiên trên môi trường triển khai |
+| Task 5 (DEC-25, một phần F-S3-04) | In review | Gợi ý mức lưu trú mỗi đêm cho nhóm và mỗi người từ ngân sách còn lại | Kiểm tra sau khi cập nhật khoản chi trên bản triển khai |
 | US-ADMIN-02 | Done | Nhật ký chỉ đọc | Đạt trên web thật |
 | US-AUTH-04, US-TRIP-04 (sau MVP) | In review | Yêu cầu thư đặt lại mật khẩu qua Firebase và trang giới thiệu | Kiểm tra đường dẫn đặt lại mật khẩu trên domain thật |
 | Link chỉ để xem (FR-34, sau MVP) | Done | Người tổ chức bật ở tab Thành viên; khách xem lịch trình không cần đăng nhập (DEC-17) | Đạt trên web thật 25/12/2026: tạo, xem, tắt. Ghim bản đồ trên trang công khai mới đạt ở máy test |
