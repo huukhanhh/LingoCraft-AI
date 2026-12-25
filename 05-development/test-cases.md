@@ -127,6 +127,10 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-BUDGET-03-07, -08 | US-BUDGET-03-AC02, AC05, DEF-17, DEF-24 | C | Khoản chi sai báo tại trường, không gọi API; ngày chi dd/mm/yyyy | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-BUDGET-05-05…07 | US-BUDGET-05-AC01, AC03, AC04, DEF-17, DEF-23 | C | Thông tin nhận tiền sai báo tại trường; VietQR ghi "400.000 ₫", sao chép 400000; luôn có link về Quyết toán | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-SYS-01-06 | DEF-24 | C | Tab chuyến đi sáng ở mọi màn con | `apps/web/test/trip-pages.test.tsx` | ✅ |
+| TC-SYS-01-07…09 | NFR-11 | C | Bấm Sửa thì focus vào ô đầu, lưu xong về nút ⋯; menu ⋯ đóng bằng Esc hoặc khi focus ra ngoài; đổi màn thì focus vào nội dung và trang về đầu | `apps/web/test/ui.test.tsx` | ✅ |
+| TC-SYS-01-10 | US-SYSTEM-01 | C | Lỗi khi vẽ trang vẫn còn thông báo và nút tải lại | `apps/web/test/ui.test.tsx` | ✅ |
+| TC-TRIP-03-09 | US-TRIP-03 | U | Đếm ngược và ngày mở sẵn: trước, trong, sau chuyến | `apps/web/test/ui.test.tsx` | ✅ |
+| TC-PLAN-02-11 | US-PLAN-02 | U | Ngày trên URL sai thì về ngày 1; ngày qua tháng mới tính đúng | `apps/web/test/ui.test.tsx` | ✅ |
 | TC-PLAN-03-05…07 | US-PLAN-03-AC03, AC05, AC06, DEF-19, DEF-20, DEF-26 | C | Nhắc khi giờ bị ngược; tuyến đã ngắn nhất không có Áp dụng; Google từ chối khoá Maps thì báo và còn danh sách | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-AUTH-06-06 | US-AUTH-06-AC02, DEF-17, DEF-18 | C | Tên trống, số điện thoại sai báo tiếng Việt tại trường | `apps/web/test/admin.test.tsx` | ✅ |
 | TC-ADMIN-02-04 | US-ADMIN-02, DEF-27 | C | Nhật ký ghi tên và email | `apps/web/test/admin.test.tsx` | ✅ |

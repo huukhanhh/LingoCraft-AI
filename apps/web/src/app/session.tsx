@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import type { MeResponse } from '@trekmate/shared';
 import { signOut } from '../lib/session';
 import { safeNextPath } from '../lib/next-path';
+import { Avatar, useScreenFocus } from '../components/ui';
 
 export const dashboard = '/app/trips';
 export function remember(path: string) {
@@ -54,15 +55,21 @@ export function SessionEvents() {
 export function Workspace({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { profile } = useSession();
+  // Trong một chuyến, TripPage tự đưa con trỏ vào nội dung của từng mục
+  const screen = useLocation().pathname.split('/').slice(0, 4).join('/');
+  const main = useScreenFocus<HTMLElement>(screen);
   return (
     <>
+      <a className="skip" href="#noi-dung">
+        Bỏ qua tới nội dung
+      </a>
       <header>
-        <div className="wrap flex flex-wrap items-center justify-between gap-2">
+        <div className="wrap flex items-center justify-between gap-2">
           <Link className="brand" to={dashboard}>
             <img src="/favicon.svg" width="34" height="34" alt="" />
             TrekMate
           </Link>
-          <nav className="row">
+          <nav className="flex-nowrap" aria-label="Tài khoản">
             {profile?.role === 'admin' && <Link to="/admin">Quản trị</Link>}
             <Link to="/app/preferences">Sở thích</Link>
             <button
@@ -75,10 +82,15 @@ export function Workspace({ children }: { children: ReactNode }) {
             >
               Đăng xuất
             </button>
+            <Link to="/app/profile" aria-label="Hồ sơ cá nhân" className="max-tablet:hidden">
+              <Avatar name={profile?.displayName ?? ''} url={profile?.avatarUrl} />
+            </Link>
           </nav>
         </div>
       </header>
-      <main className="wrap">{children}</main>
+      <main id="noi-dung" ref={main} tabIndex={-1} className="wrap outline-none">
+        {children}
+      </main>
     </>
   );
 }

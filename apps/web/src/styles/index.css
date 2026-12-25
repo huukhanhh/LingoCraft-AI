@@ -29,8 +29,16 @@
 }
 
 @layer base {
+  html {
+    /* Thứ đang được focus không nằm dưới thanh dính trên đầu hay dưới đáy */
+    scroll-padding-block: 4rem 6rem;
+  }
   body {
     @apply bg-page text-ink font-sans antialiased;
+  }
+  /* `hidden` luôn thắng class bố cục */
+  [hidden] {
+    display: none !important;
   }
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -44,10 +52,10 @@
 
 @layer components {
   .wrap {
-    @apply mx-auto w-full max-w-[1160px] px-5 tablet:px-9;
+    @apply mx-auto w-full max-w-[1200px] px-4 tablet:px-9;
   }
   main.wrap {
-    @apply pt-7 pb-16 tablet:pt-11;
+    @apply pt-5 pb-12 tablet:pt-8;
   }
   .narrow {
     @apply mx-auto w-full max-w-2xl;
@@ -58,9 +66,6 @@
   }
   .stack {
     @apply flex min-w-0 flex-col gap-4;
-  }
-  .stack[hidden] {
-    display: none;
   }
   .pair {
     @apply grid grid-cols-1 gap-4 tablet:grid-cols-2;
@@ -76,10 +81,10 @@
     @apply px-2 py-1;
   }
   header {
-    @apply bg-surface border-line border-b py-3;
+    @apply bg-surface border-line border-b py-2;
   }
   .brand {
-    @apply text-brand inline-flex items-center gap-2 text-xl font-extrabold tracking-tight;
+    @apply text-brand inline-flex items-center gap-2 text-xl font-bold tracking-tight;
   }
   a {
     @apply text-brand font-semibold hover:underline;
@@ -91,10 +96,10 @@
     text-wrap: balance;
   }
   h1 {
-    @apply text-3xl tablet:text-4xl;
+    @apply text-[28px] tablet:text-4xl;
   }
   h2 {
-    @apply text-2xl;
+    @apply text-xl tablet:text-2xl;
   }
   h3 {
     @apply text-lg;
@@ -111,13 +116,29 @@
     @apply bg-brand hover:bg-brand-hover rounded-control inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 px-4 py-2 font-semibold text-white hover:no-underline disabled:cursor-not-allowed disabled:opacity-55;
   }
   button.bare {
-    @apply text-brand bg-transparent px-1 hover:underline;
+    @apply text-brand hover:bg-transparent bg-transparent px-1 hover:underline;
   }
   .secondary {
     @apply border-line text-brand bg-surface hover:bg-brand-soft border;
   }
   .danger {
-    @apply text-error bg-transparent hover:underline;
+    @apply text-error hover:bg-error/10 bg-transparent;
+  }
+  button.icon {
+    @apply text-ink-muted hover:bg-brand-soft hover:text-brand size-11 bg-transparent p-0;
+  }
+  /* Các mục trong nút ⋯ (components/Menu.tsx) */
+  .menu {
+    @apply rounded-control border-line bg-surface absolute right-0 z-20 flex w-44 flex-col border p-1 shadow-lg;
+  }
+  .menu button {
+    @apply hover:bg-brand-soft w-full justify-start bg-transparent px-3;
+  }
+  .menu button:not(.text-error) {
+    @apply text-ink;
+  }
+  .skip {
+    @apply bg-surface rounded-control sr-only z-50 focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:px-4 focus:py-3 focus:shadow-lg;
   }
   .sunny {
     @apply bg-accent text-ink hover:bg-surface;
@@ -134,8 +155,11 @@
   legend {
     @apply text-ink flex min-w-0 flex-col gap-2 text-sm font-semibold;
   }
+  legend {
+    @apply mb-2;
+  }
   .check {
-    @apply flex min-h-11 flex-row items-center gap-2;
+    @apply border-line bg-surface rounded-control has-checked:border-brand has-checked:bg-brand-soft flex min-h-11 cursor-pointer flex-row items-center gap-2 border px-3;
   }
   :focus-visible {
     @apply outline-brand outline-2 outline-offset-2;
@@ -143,21 +167,30 @@
   .notice {
     @apply text-error bg-surface rounded-control flex flex-wrap items-center justify-between gap-3 border border-current p-3;
   }
+  .notice-soft {
+    @apply bg-brand-soft rounded-card p-5;
+  }
   .card {
-    @apply bg-surface rounded-card border-line min-w-0 border p-5 shadow-sm;
+    @apply bg-surface rounded-card border-line min-w-0 border p-4 shadow-sm outline-none tablet:p-5;
+  }
+  .card:focus-visible {
+    @apply outline-brand outline-2 outline-offset-2;
+  }
+  .list {
+    @apply divide-line divide-y py-1 tablet:py-2;
   }
   .lift {
     @apply hover:border-brand transition hover:-translate-y-0.5 hover:no-underline hover:shadow-md;
   }
   .tag,
   .avatar {
-    @apply bg-brand-soft text-brand rounded-full px-3 py-1 text-sm font-semibold;
+    @apply bg-brand-soft text-brand rounded-full text-sm font-semibold;
   }
   .tag {
-    @apply whitespace-nowrap;
+    @apply px-3 py-1 whitespace-nowrap;
   }
   .avatar {
-    @apply inline-grid size-11 place-content-center;
+    @apply inline-grid size-11 shrink-0 place-content-center;
   }
   .empty {
     @apply flex flex-col gap-3 py-12 text-center;
@@ -165,20 +198,59 @@
   .center {
     @apply text-center;
   }
+  .trip {
+    /* Chừa chỗ cho thanh điều hướng dưới đáy trên điện thoại */
+    @apply flex min-w-0 flex-col gap-4 pb-20 tablet:gap-5 tablet:pb-0;
+  }
+  /* Các mục của chuyến: thanh dưới đáy trên điện thoại, tab trên đầu từ tablet (ui-ux-skill §2) */
   .tabs {
-    @apply border-line gap-x-4 gap-y-0 border-b tablet:gap-7;
+    @apply border-line bg-surface fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 gap-0 border-t pb-[env(safe-area-inset-bottom)] tablet:bg-page tablet:sticky tablet:top-0 tablet:flex tablet:gap-7 tablet:border-t-0 tablet:border-b tablet:pb-0;
   }
   .tabs a {
-    @apply text-ink-muted flex min-h-11 items-center border-b-2 border-transparent text-sm hover:no-underline tablet:text-base;
+    @apply text-ink-muted flex min-h-14 flex-col items-center justify-center gap-1 text-xs hover:no-underline tablet:min-h-12 tablet:flex-row tablet:gap-2 tablet:border-b-2 tablet:border-transparent tablet:text-base;
   }
   .tabs a.active {
     @apply border-brand text-brand;
   }
-  .trip-title {
-    @apply flex flex-wrap items-center justify-between gap-5;
+  /* Chuyển giữa các màn cùng nhóm: ngân sách, quản trị */
+  .pills {
+    @apply bg-brand-soft rounded-control max-w-full flex-nowrap gap-1 self-stretch p-1 tablet:self-start;
   }
-  .trip-title h1 {
-    @apply my-2;
+  .pills a {
+    @apply text-ink-muted flex min-h-11 flex-1 items-center justify-center rounded-lg px-3 text-center text-sm whitespace-nowrap hover:no-underline tablet:px-5 tablet:text-base;
+  }
+  .pills a.active {
+    @apply bg-surface text-brand shadow-sm;
+  }
+  .days {
+    @apply -mx-4 flex gap-2 overflow-x-auto px-4 py-1 tablet:mx-0 tablet:px-1;
+    position: relative;
+    scrollbar-width: thin;
+  }
+  .days button {
+    @apply shrink-0 flex-col gap-0 px-4 leading-tight;
+  }
+  .timeline {
+    @apply flex flex-col gap-3;
+  }
+  .timeline > li {
+    @apply relative pl-6;
+  }
+  .timeline > li::before {
+    @apply bg-line absolute top-6 -bottom-9 left-[5px] w-0.5;
+    content: '';
+  }
+  .timeline > li:last-child::before {
+    @apply hidden;
+  }
+  .timeline > li::after {
+    @apply bg-brand border-page absolute top-[1.35rem] left-0 size-3 rounded-full ring-2 ring-current;
+    @apply text-brand-soft;
+    content: '';
+  }
+  /* Nút quyết định của màn dài (áp dụng lịch AI): luôn thấy khi cuộn */
+  .actions {
+    @apply bg-surface border-line rounded-card sticky bottom-20 z-20 border p-3 shadow-lg tablet:bottom-4;
   }
   progress {
     @apply bg-line text-brand h-2 w-full appearance-none overflow-hidden rounded-full;
@@ -195,45 +267,27 @@
   .postcard {
     @apply rounded-panel bg-brand flex flex-col items-start gap-4 p-6 text-white tablet:p-10;
     background-image:
-      linear-gradient(90deg, var(--color-brand-hover) 5%, transparent 130%), url('/bay.svg');
+      linear-gradient(90deg, var(--color-brand-hover) 15%, transparent 120%),
+      url('/auth-hero-800.webp');
     background-size: cover;
     background-position: center;
   }
-  .postcard :is(h1, h2, p, small) {
+  .postcard :is(h1, p) {
     @apply text-white;
   }
-  .postcard small,
-  .eyebrow {
-    @apply text-xs font-bold tracking-widest;
-  }
   .welcome {
-    @apply grid items-center gap-8 tablet:min-h-[78dvh] tablet:grid-cols-2 tablet:gap-14;
-  }
-  .welcome .stack {
-    @apply items-start gap-6;
-  }
-  .eyebrow {
-    @apply text-brand;
+    @apply grid items-center gap-8 pt-2 tablet:min-h-[70dvh] tablet:grid-cols-2 tablet:gap-14;
   }
   .welcome h1 {
-    @apply text-[clamp(2.35rem,4.6vw,4rem)] leading-[1.14] tracking-[-0.045em];
-  }
-  .welcome em {
-    @apply text-brand font-serif;
-  }
-  .welcome .stack > p:first-of-type {
-    @apply max-w-md text-lg leading-relaxed;
-  }
-  .welcome .btn {
-    @apply min-h-13 px-6;
+    @apply text-4xl tablet:text-5xl;
   }
   figure {
-    @apply rounded-panel relative overflow-hidden;
+    @apply rounded-panel bg-brand relative overflow-hidden;
   }
   figure img {
-    @apply aspect-[4/3] w-full object-cover tablet:aspect-[10/11];
+    @apply aspect-[4/3] w-full object-cover tablet:aspect-square;
   }
   figcaption {
-    @apply absolute right-5 bottom-5 rounded-full bg-white/90 px-4 py-2 text-xs font-semibold;
+    @apply from-ink/80 absolute inset-x-0 bottom-0 bg-linear-to-t to-transparent px-4 pt-10 pb-3 text-xs text-white;
   }
 }

@@ -26,7 +26,7 @@
 | ☐ | API đủ biến bắt buộc: `WEB_ORIGIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_SERVICE_ACCOUNT`, `SMTP_*`, `MAIL_FROM` | Đủ, API khởi động được |
 | ☐ | API có `GEMINI_API_KEY`, `GEMINI_MODEL`, `PLACES_API_KEY` riêng cho Production, có giới hạn chi tiêu và cảnh báo 80% | Hai biến Gemini đã chạy được, tạo được lịch; **thiếu** `PLACES_API_KEY`, [cách tạo](../05-development/deploy-vercel.md#tạo-khoá-places-và-maps) |
 | ☐ | Web có `VITE_MAPS_BROWSER_KEY`, chỉ cho phép domain Production | **Thiếu** |
-| ☐ | Không có biến Emulator trên hai project | [TBD: xem trên Vercel] |
+| ☐ | Không có biến Emulator trên hai project | Đã xem trên Vercel ngày 25/12/2026: không có trên cả hai project |
 | ☐ | Tài khoản Admin đầu tiên có claim `role: admin`, đặt bằng script | Có script, cách chạy ở [deploy-vercel.md](../05-development/deploy-vercel.md) §5 |
 
 ## Deploy

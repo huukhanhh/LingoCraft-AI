@@ -1,13 +1,18 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router';
 import { expect, it, vi } from 'vitest';
-import { BudgetPage, ExpensesPage, QRPage, SettlementPage } from '../src/pages/trip/BudgetPage';
+import { BudgetPage } from '../src/pages/trip/BudgetPage';
+import { ExpensesPage } from '../src/pages/trip/ExpensesPage';
+import { QRPage } from '../src/pages/trip/QRPage';
+import { SettlementPage } from '../src/pages/trip/SettlementPage';
 import { defaultRatios, type Expense, type Item, type TripView } from '@trekmate/shared';
 import { MapPage } from '../src/pages/trip/MapPage';
 import { ItineraryPage } from '../src/pages/trip/ItineraryPage';
 import { TasksPage } from '../src/pages/trip/TasksPage';
-import { MembersPage, OverviewPage, TripPage } from '../src/pages/trip/TripPage';
-import { InvitePage } from '../src/pages/user/TripsPage';
+import { MembersPage } from '../src/pages/trip/MembersPage';
+import { OverviewPage } from '../src/pages/trip/OverviewPage';
+import { TripPage } from '../src/pages/trip/TripPage';
+import { InvitePage } from '../src/pages/user/InvitePage';
 
 vi.mock('../src/lib/firestore', () => ({ db: {} }));
 vi.mock('firebase/firestore', () => ({

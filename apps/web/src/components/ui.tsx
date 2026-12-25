@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode, type InputHTMLAttributes } from 'react';
+import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useNavigationType } from 'react-router';
 import { ApiError, api } from '../lib/api-client';
 /** 2026-12-27 → 27/12/2026 */
 export const date = (value: string) => value.split('-').reverse().join('/');
@@ -117,13 +118,107 @@ export function Field({
     </label>
   );
 }
+/** Khung xám giữ chỗ khi tải, để trang không nhảy lúc có dữ liệu. Trình đọc màn hình nghe chữ. */
 export function Loading({ children = 'Đang tải…' }: { children?: ReactNode }) {
   return (
-    <p role="status" className="muted py-6">
-      {children}
-    </p>
+    <div role="status" className="stack animate-pulse">
+      <span className="sr-only">{children}</span>
+      <span className="bg-line rounded-control h-8 w-1/2 max-w-xs" />
+      <span className="bg-line rounded-card h-28" />
+      <span className="bg-line rounded-card h-28" />
+    </div>
   );
 }
-export function values(form: HTMLFormElement) {
-  return Object.fromEntries(new FormData(form)) as Record<string, string>;
+export function Avatar({
+  name,
+  url,
+  className = '',
+}: {
+  name: string;
+  url?: string;
+  className?: string;
+}) {
+  return url ? (
+    <img alt="" className={'avatar object-cover ' + className} src={url} />
+  ) : (
+    <span aria-hidden className={'avatar ' + className}>
+      {name.slice(0, 1).toUpperCase()}
+    </span>
+  );
+}
+/** Giá trị các ô của form. Ô có nhiều giá trị thì đọc bằng `data.getAll`. */
+export const values = (data: FormData) => Object.fromEntries(data) as Record<string, string>;
+/**
+ * Form lưu qua API: chặn gửi lặp (`useAction`), sửa ô nào thì xoá lỗi của ô đó.
+ * `inline`: form mở ngay trong trang. Con trỏ vào ô đầu tiên, đóng form thì về nút đã mở.
+ */
+export function ActionForm({
+  action,
+  onSave,
+  onEdit,
+  inline,
+  className = 'card stack',
+  children,
+}: {
+  action: ReturnType<typeof useAction>;
+  onSave: (data: FormData) => Promise<void>;
+  onEdit?: (data: FormData, name: string) => void;
+  inline?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  const form = useRef<HTMLFormElement>(null);
+  const opener = useRef<HTMLElement>(undefined);
+  useEffect(() => {
+    if (!inline) return;
+    opener.current ??= document.activeElement as HTMLElement;
+    form.current?.querySelector<HTMLElement>('input, select, textarea')?.focus();
+    return () => {
+      if (document.activeElement === document.body && opener.current?.isConnected)
+        opener.current.focus();
+    };
+  }, [inline]);
+  return (
+    <form
+      ref={form}
+      noValidate
+      className={className}
+      onChange={(e) => {
+        const { name } = e.target as unknown as HTMLInputElement;
+        action.clearField(name);
+        onEdit?.(new FormData(e.currentTarget), name);
+      }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        void action.run(() => onSave(data));
+      }}
+    >
+      {children}
+    </form>
+  );
+}
+/** Đưa con trỏ về một thẻ sau khi danh sách đã vẽ lại, để người dùng bàn phím không phải Tab từ đầu trang. */
+export function focusLater(...ids: string[]) {
+  requestAnimationFrame(() => {
+    // Thẻ đang ẩn (vd danh sách trạng thái khác trên điện thoại) không nhận focus, thử id kế tiếp
+    for (const id of ids) {
+      const target = document.getElementById(id);
+      target?.focus({ preventScroll: true });
+      if (target && document.activeElement === target) return;
+    }
+  });
+}
+/** Đổi màn: cuộn lên đầu và đưa con trỏ vào vùng nội dung. Bấm Back thì giữ vị trí cuộn của trình duyệt. */
+export function useScreenFocus<T extends HTMLElement>(screen: string) {
+  const target = useRef<T>(null);
+  const last = useRef(screen);
+  const back = useNavigationType() === 'POP';
+  useEffect(() => {
+    if (last.current === screen) return;
+    last.current = screen;
+    if (!back) window.scrollTo(0, 0);
+    target.current?.focus({ preventScroll: true });
+  }, [screen, back]);
+  return target;
 }

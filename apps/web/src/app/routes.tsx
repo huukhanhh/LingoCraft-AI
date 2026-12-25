@@ -1,33 +1,50 @@
-import { ProfilePage, AdminPage } from '../pages/user/AccountPage';
 import { Route, Routes } from 'react-router';
+import { lazyPage } from '../components/lazy-page';
 import { AccountStatusPage } from '../pages/auth/AccountStatusPage';
 import { LoginPage } from '../pages/auth/LoginPage';
 import { RegisterPage } from '../pages/auth/RegisterPage';
 import { VerifyEmailPage } from '../pages/auth/VerifyEmailPage';
 import { HomePage } from '../pages/home/HomePage';
-import { RequireActive } from './RequireActive';
 import { NotFoundPage } from '../pages/sys/NotFoundPage';
+import { TripsPage } from '../pages/user/TripsPage';
+import { RequireActive } from './RequireActive';
 import { SessionEvents } from './session';
-import { NewTripPage, InvitePage, PreferencesPage, TripsPage } from '../pages/user/TripsPage';
-import { lazyPage } from '../components/lazy-page';
+
+// Tải ngay: màn đầu tiên người dùng gặp (trang chủ, đăng nhập, đăng ký, danh sách chuyến). Còn lại tải khi mở.
 const RecoveryPage = lazyPage(() =>
   import('../pages/auth/RecoveryPage').then((m) => m.RecoveryPage),
 );
-const TripPage = lazyPage(() => import('../pages/trip/TripPage').then((m) => m.TripPage));
-const OverviewPage = lazyPage(() => import('../pages/trip/TripPage').then((m) => m.OverviewPage));
-const MembersPage = lazyPage(() => import('../pages/trip/TripPage').then((m) => m.MembersPage));
+const InvitePage = lazyPage(() => import('../pages/user/InvitePage').then((m) => m.InvitePage));
+const ProfilePage = lazyPage(() => import('../pages/user/ProfilePage').then((m) => m.ProfilePage));
+const PreferencesPage = lazyPage(() =>
+  import('../pages/user/PreferencesPage').then((m) => m.PreferencesPage),
+);
+const NewTripPage = lazyPage(() => import('../pages/user/NewTripPage').then((m) => m.NewTripPage));
+const AdminPage = lazyPage(() => import('../pages/user/AdminPage').then((m) => m.AdminPage));
+
+const overview = () => import('../pages/trip/OverviewPage');
+const TripPage = lazyPage(() => {
+  // Tải song song với khung chuyến, vì hầu như luôn mở Tổng quan trước
+  overview().catch(() => {});
+  return import('../pages/trip/TripPage').then((m) => m.TripPage);
+});
+const OverviewPage = lazyPage(() => overview().then((m) => m.OverviewPage));
+const MembersPage = lazyPage(() => import('../pages/trip/MembersPage').then((m) => m.MembersPage));
 const TasksPage = lazyPage(() => import('../pages/trip/TasksPage').then((m) => m.TasksPage));
-const AIPage = lazyPage(() => import('../pages/trip/ItineraryPage').then((m) => m.AIPage));
+const AIPage = lazyPage(() => import('../pages/trip/AIPage').then((m) => m.AIPage));
 const ItineraryPage = lazyPage(() =>
   import('../pages/trip/ItineraryPage').then((m) => m.ItineraryPage),
 );
-const BudgetPage = lazyPage(() => import('../pages/trip/BudgetPage').then((m) => m.BudgetPage));
-const ExpensesPage = lazyPage(() => import('../pages/trip/BudgetPage').then((m) => m.ExpensesPage));
-const SettlementPage = lazyPage(() =>
-  import('../pages/trip/BudgetPage').then((m) => m.SettlementPage),
-);
-const QRPage = lazyPage(() => import('../pages/trip/BudgetPage').then((m) => m.QRPage));
 const MapPage = lazyPage(() => import('../pages/trip/MapPage').then((m) => m.MapPage));
+const BudgetPage = lazyPage(() => import('../pages/trip/BudgetPage').then((m) => m.BudgetPage));
+const ExpensesPage = lazyPage(() =>
+  import('../pages/trip/ExpensesPage').then((m) => m.ExpensesPage),
+);
+const SettlementPage = lazyPage(() =>
+  import('../pages/trip/SettlementPage').then((m) => m.SettlementPage),
+);
+const QRPage = lazyPage(() => import('../pages/trip/QRPage').then((m) => m.QRPage));
+
 export function AppRoutes() {
   return (
     <>

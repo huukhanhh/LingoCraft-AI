@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { it, expect, vi } from 'vitest';
-import { AdminPage, ProfilePage } from '../src/pages/user/AccountPage';
+import { AdminPage } from '../src/pages/user/AdminPage';
+import { ProfilePage } from '../src/pages/user/ProfilePage';
 
 const session = vi.hoisted(() => ({ profile: { role: 'user' } }));
 vi.mock('../src/app/session', () => ({ useSession: () => session }));

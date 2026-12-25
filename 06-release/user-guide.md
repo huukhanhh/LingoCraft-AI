@@ -26,6 +26,8 @@ Lần sau, mở trang đăng nhập, nhập email và mật khẩu rồi bấm *
 
 Lưu ý: mã có hiệu lực 10 phút và nhập sai tối đa 5 lần. Muốn nhận mã khác, chờ 60 giây rồi bấm **Gửi lại mã**.
 
+Trong một chuyến, các mục **Tổng quan**, **Lịch trình**, **Công việc**, **Thành viên**, **Ngân sách** nằm ở thanh dưới đáy trên điện thoại và ở đầu trang trên máy tính.
+
 ## Tạo chuyến đi
 
 Người tạo chuyến là người tổ chức của chuyến đó (UAT-02).
@@ -61,6 +63,8 @@ Dùng khi bạn đã biết mình muốn đi đâu (UAT-04). Chỉ người tổ
 2. Bấm **＋ Thêm hoạt động**.
 3. Điền tên, địa điểm, giờ và chi phí ước tính.
 4. Bấm **Lưu hoạt động**.
+
+Muốn sửa, xoá hoặc đổi thứ tự, bấm nút **⋯** ở góc thẻ hoạt động rồi chọn **Sửa**, **Xoá**, **Đưa lên** hoặc **Đưa xuống**.
 
 <img src="./screenshots/TRIP-04-mobile.png" width="260" alt="Lịch trình một ngày, các hoạt động xếp theo giờ">
 
@@ -99,6 +103,8 @@ Mọi thành viên đều tạo được việc, và thấy thay đổi của nh
 
 <img src="./screenshots/TRIP-09-mobile.png" width="260" alt="Danh sách công việc với người phụ trách, hạn và trạng thái">
 
+Muốn sửa hoặc xoá việc, bấm nút **⋯** ở góc thẻ. Việc quá hạn mà chưa xong có chữ **Quá hạn** màu đỏ.
+
 Lưu ý: việc có nhãn "Chưa lưu" là do mất mạng. Có mạng lại thì kiểm tra và lưu lại.
 
 ## Theo dõi ngân sách
@@ -124,6 +130,8 @@ Ghi ngay khi ai đó trả tiền cho nhóm (UAT-09). Mọi thành viên đều 
 3. Chọn người trả và những người cùng chịu.
 4. Bấm **Lưu khoản chi**.
 
+Sửa hoặc xoá bằng nút **⋯** ở cuối dòng.
+
 <img src="./screenshots/BUD-04-mobile.png" width="260" alt="Form thêm khoản chi với người trả và người cùng chịu">
 
 ## Quyết toán
@@ -144,7 +152,7 @@ Lưu ý: TrekMate không chuyển tiền và không biết bạn đã chuyển h
 Đổi tên, số điện thoại hoặc ảnh đại diện mà cả nhóm nhìn thấy (UAT-11).
 
 1. Bấm **Sở thích** ở đầu trang, rồi bấm **Sửa hồ sơ**.
-2. Sửa thông tin hoặc chọn ảnh mới.
+2. Sửa thông tin hoặc bấm **Chọn ảnh đại diện**.
 3. Bấm **Lưu hồ sơ**.
 
 Lưu ý: ảnh JPG, PNG hoặc WebP, tối đa 2 MB. Email không đổi được.

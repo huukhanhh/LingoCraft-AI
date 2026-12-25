@@ -162,7 +162,14 @@ async function session(size, who) {
     await page.getByText(ready).filter({ visible: true }).first().waitFor();
     await page.evaluate(() => document.fonts.ready);
     await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
-    await page.screenshot({ path: `${OUT}/${screen}-${size}.png`, fullPage });
+    // Kéo khung nhìn bằng cả trang, để thanh điều hướng dưới đáy nằm cuối ảnh thay vì giữa ảnh
+    const { viewport } = sizes[size];
+    if (fullPage) {
+      const height = await page.evaluate(() => document.documentElement.scrollHeight);
+      await page.setViewportSize({ ...viewport, height: Math.max(viewport.height, height) });
+    }
+    await page.screenshot({ path: `${OUT}/${screen}-${size}.png` });
+    await page.setViewportSize(viewport);
     console.info(`${screen}-${size}.png`);
   };
   return { page, shot, close: () => context.close() };

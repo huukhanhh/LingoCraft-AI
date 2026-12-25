@@ -2,7 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { it, vi, expect } from 'vitest';
 import { RegisterPage } from '../src/pages/auth/RegisterPage';
-import { TripForm, TripsPage } from '../src/pages/user/TripsPage';
+import { TripForm } from '../src/pages/user/TripForm';
+import { TripsPage } from '../src/pages/user/TripsPage';
 import { destination, remember } from '../src/app/session';
 import { ApiError } from '../src/lib/api-client';
 

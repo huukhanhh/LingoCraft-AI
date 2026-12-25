@@ -41,7 +41,7 @@ export function RecoveryPage() {
             className="stack"
             onSubmit={(e) => {
               e.preventDefault();
-              const { email = '' } = values(e.currentTarget);
+              const { email = '' } = values(new FormData(e.currentTarget));
               void action.run(() => request(check(emailInput, { email }).email));
             }}
           >

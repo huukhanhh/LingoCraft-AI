@@ -72,6 +72,18 @@ Phân biệt bản nháp, đang tạo, đã lưu và lỗi. Khi AI/API lỗi, th
 
 Hiển thị nguồn và thời điểm cập nhật bên cạnh dữ liệu giá/giờ/đường đi. Nếu thiếu nguồn hoặc quá cũ, hiện rõ “Chưa xác minh” thay vì tự tạo giá trị hoặc độ tin cậy.
 
+### Component đã có trong code
+
+| Component | File trong `apps/web/src/` | Dùng khi |
+|---|---|---|
+| `ActionForm` | `components/ui.tsx` | Mọi form lưu qua API. `inline` cho form mở ngay tại thẻ: focus vào ô đầu, đóng thì về nút đã mở |
+| `Menu` | `components/Menu.tsx` | Thao tác phụ của một thẻ (nút ⋯) |
+| `Icon`, `Avatar`, `Loading`, `Notice`, `Field` | `components/Icon.tsx`, `components/ui.tsx` | Thành phần nhỏ dùng chung |
+| `BudgetLevel` | `components/BudgetLevel.tsx` | Mức đã chi so với hạn mức, đổi màu theo BR-02 |
+| `DayPicker`, `DayMap`, `ActivityDetails` | `pages/trip/` | Chọn ngày, bản đồ một ngày, nội dung một hoạt động |
+
+Class dùng chung (`.card`, `.list`, `.timeline`, `.tabs`, `.pills`) nằm ở `styles/index.css`.
+
 ## 4. Responsive và accessibility
 
 - Desktop: có thể đặt form và bản xem trước hai cột; giữ nội dung trong chiều rộng đọc hợp lý.
