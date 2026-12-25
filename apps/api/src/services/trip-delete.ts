@@ -1,16 +1,17 @@
-import type { Firestore } from 'firebase-admin/firestore';
+import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 
 const BATCH_SIZE = 400;
 
 /** DEC-23. Thu hồi quyền trước khi dọn dữ liệu, chỉ đọc mã document từng đợt. */
-export async function deleteTrip(db: Firestore, tripId: string): Promise<void> {
+export async function deleteTrip(
+  db: Firestore,
+  tripId: string,
+  organizerId: string,
+): Promise<void> {
   const trip = db.collection('trips').doc(tripId);
   const related = (name: 'invites' | 'aiRequests') =>
     db.collection(name).where('tripId', '==', tripId).select().limit(BATCH_SIZE);
 
-  // Các thao tác tạo lời mời đọc chuyến trong transaction. Sau khi xoá chuyến
-  // không thể phát sinh lời mời mới, kể cả khi request đã qua middleware.
-  await trip.delete();
   async function clear(name: 'invites' | 'aiRequests') {
     const query = related(name);
     for (;;) {
@@ -22,7 +23,16 @@ export async function deleteTrip(db: Firestore, tripId: string): Promise<void> {
       if (page.size < BATCH_SIZE) return;
     }
   }
-  await clear('invites');
-  await db.recursiveDelete(trip);
-  await clear('aiRequests');
+  async function cleanUp() {
+    await clear('invites');
+    await clear('aiRequests');
+    for (const collection of await trip.listCollections()) await db.recursiveDelete(collection);
+  }
+
+  // Giữ quyền cho Organizer để có thể thử lại nếu dọn dữ liệu thất bại.
+  await trip.update({ memberIds: [organizerId], shareCode: FieldValue.delete(), deleting: true });
+  await cleanUp();
+  await trip.delete();
+  // Một transaction có thể vừa ghi sau khi collection tương ứng đã được dọn.
+  await cleanUp();
 }

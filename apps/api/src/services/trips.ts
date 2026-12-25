@@ -147,7 +147,9 @@ export function tripService(db: Firestore, uid: string) {
     async share(tripId: string) {
       const ref = trips.doc(tripId);
       return db.runTransaction(async (tx) => {
-        const { shareCode } = requireData<Trip>(await tx.get(ref));
+        const snapshot = await tx.get(ref);
+        if (snapshot.get('deleting')) throw new AppError('not-found', 'Chuyến đang được xoá.');
+        const { shareCode } = requireData<Trip>(snapshot);
         const code = shareCode ?? randomBytes(24).toString('base64url');
         if (!shareCode) tx.update(ref, { shareCode: code });
         return { code };
@@ -160,7 +162,9 @@ export function tripService(db: Firestore, uid: string) {
       const code = randomBytes(24).toString('base64url');
       const expiresAt = Timestamp.fromMillis(Date.now() + 7 * 86400000);
       await db.runTransaction(async (tx) => {
-        requireData<Trip>(await tx.get(trips.doc(tripId)));
+        const snapshot = await tx.get(trips.doc(tripId));
+        requireData<Trip>(snapshot);
+        if (snapshot.get('deleting')) throw new AppError('not-found', 'Chuyến đang được xoá.');
         tx.create(invites.doc(code), {
           tripId,
           createdBy: uid,
@@ -189,7 +193,10 @@ export function tripService(db: Firestore, uid: string) {
         if (invite.status !== 'active' || invite.expiresAt.toMillis() <= Date.now())
           throw new AppError('invite-expired', 'Lời mời đã hết hạn.');
         const ref = trips.doc(invite.tripId);
-        const trip = requireData<Trip>(await tx.get(ref));
+        const snapshot = await tx.get(ref);
+        if (snapshot.get('deleting'))
+          throw new AppError('invite-not-found', 'Không tìm thấy lời mời.');
+        const trip = requireData<Trip>(snapshot);
         const joined = trip.memberIds.includes(uid);
         if (!accept) {
           const invitedBy = (await tx.get(ref.collection('members').doc(invite.createdBy))).get(

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, Outlet, useLocation, useParams } from 'react-router';
+import { Link, Navigate, Outlet, useLocation, useParams } from 'react-router';
 import type { TripView } from '@trekmate/shared';
 import { dashboard, useSession } from '../../app/session';
 import { Icon, type IconName } from '../../components/Icon';
 import { dates, Loading, Notice, useScreenFocus } from '../../components/ui';
 import { api, ApiError } from '../../lib/api-client';
-import { countdown, type TripWorkspace } from './trip-context';
+import { countdown, tripGone, type TripWorkspace } from './trip-context';
 
 export function TripPage() {
   const { tripId = '' } = useParams();
@@ -29,6 +29,7 @@ function WorkspacePage({ id }: { id: string }) {
   const { profile } = useSession();
   const [trip, set] = useState<TripView>();
   const [error, fail] = useState<ApiError>();
+  const [deleteSent, setDeleteSent] = useState(false);
   const [message, announce] = useState('');
   const path = '/trips/' + encodeURIComponent(id);
   // /app/trips/:tripId/<màn>: tab sáng ở cả các màn con
@@ -109,6 +110,7 @@ function WorkspacePage({ id }: { id: string }) {
       clearTimeout(timer);
     };
   }, [ready, id, profile?.uid, refresh]);
+  if (!trip && deleteSent && tripGone(error)) return <Navigate to={dashboard} replace />;
   if (!trip)
     return error ? (
       <section className="stack">
@@ -170,7 +172,17 @@ function WorkspacePage({ id }: { id: string }) {
         </div>
       )}
       <div ref={content} tabIndex={-1} className="stack gap-5 outline-none">
-        <Outlet context={{ trip, owner, path, refresh } satisfies TripWorkspace} />
+        <Outlet
+          context={
+            {
+              trip,
+              owner,
+              path,
+              refresh,
+              onDeleteSent: () => setDeleteSent(true),
+            } satisfies TripWorkspace
+          }
+        />
       </div>
     </section>
   );

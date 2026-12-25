@@ -406,7 +406,7 @@ match /trips/{tripId} {
 
 ## 7. Vòng đời và xoá dữ liệu
 
-- Xoá chuyến (Organizer, DEC-23): `DELETE /trips/:tripId` xoá `trips/{tripId}` (tắt link chỉ để xem) và mọi `invites` của chuyến trước, sau đó dùng `recursiveDelete` xoá sạch toàn bộ collection con (`members`, `items`, `tasks`, `comments`, `budget`, `expenses`, `settlements`, `payees`) và xoá mọi `aiRequests` có cùng `tripId`.
+- Xoá chuyến (Organizer, DEC-23): `DELETE /trips/:tripId` thực hiện theo thứ tự sau. Giữ document chuyến với `memberIds = [organizerId]`, bỏ `shareCode` và đặt `deleting: true` để chặn mở lại link hoặc tham gia bằng lời mời. Dọn `invites`, `aiRequests` theo `tripId` rồi dùng `listCollections()` và `recursiveDelete` cho từng collection con. Nếu lỗi ở bước này, Organizer có thể xoá lại. Khi dọn thành công, xoá document chuyến rồi dọn thêm một lượt để xử lý ghi muộn. Các collection con hiện có gồm `members`, `items`, `tasks`, `comments`, `budget`, `expenses`, `settlements`, `payees`.
 - Khoá tài khoản không xoá dữ liệu; mở khoá trả lại quyền như cũ.
 - `otpCodes/{uid}` xoá ngay sau khi xác minh thành công.
 - `aiRequests` giữ 30 ngày cho thống kê NFR-01, NFR-06 `[PROP]`.

@@ -5,6 +5,10 @@ import type { TripView } from '@trekmate/shared';
 import { DeleteTrip } from '../src/pages/trip/DeleteTrip';
 import { OverviewPage } from '../src/pages/trip/OverviewPage';
 
+import { TripPage } from '../src/pages/trip/TripPage';
+import { useTrip } from '../src/pages/trip/trip-context';
+
+vi.mock('../src/lib/live-trip', () => ({ LIVE_SOURCES: 4, watchTrip: () => () => {} }));
 vi.mock('../src/app/session', async (original) => ({
   ...(await original<typeof import('../src/app/session')>()),
   useSession: () => ({ profile: { uid: 'u1' }, reload: async () => {} }),
@@ -30,14 +34,14 @@ const trip: TripView = {
   budget: null,
 };
 
-function renderPage(page: React.ReactNode, owner = true) {
+function renderPage(page: React.ReactNode, owner = true, value = trip) {
   const refresh = vi.fn(async () => {});
   render(
     <MemoryRouter initialEntries={['/app/trips/t1']}>
       <Routes>
         <Route
           path="/app/trips/:tripId"
-          element={<Outlet context={{ trip, owner, path: '/trips/t1', refresh }} />}
+          element={<Outlet context={{ trip: value, owner, path: '/trips/t1', refresh }} />}
         >
           <Route index element={page} />
         </Route>
@@ -129,4 +133,91 @@ describe('Task 3: Xoá chuyến trên giao diện (DEC-23)', () => {
     expect(screen.getByRole('button', { name: 'Xoá chuyến' })).toBeVisible();
     expect(send).not.toHaveBeenCalled();
   });
+});
+
+function confirmDelete() {
+  fireEvent.click(screen.getByRole('button', { name: 'Xoá chuyến' }));
+  fireEvent.change(screen.getByLabelText(/Nhập tên chuyến/), { target: { value: trip.name } });
+  fireEvent.click(screen.getByRole('button', { name: 'Xác nhận xoá' }));
+}
+
+function missing(status: number, code: string) {
+  return Response.json({ error: { code, message: 'Không thể truy cập chuyến' } }, { status });
+}
+
+function WithRefresh() {
+  const { refresh } = useTrip();
+  return (
+    <>
+      <DeleteTrip />
+      <button onClick={refresh}>Tải lại chuyến</button>
+    </>
+  );
+}
+
+async function openWorkspace() {
+  render(
+    <MemoryRouter initialEntries={['/app/trips/t1']}>
+      <Routes>
+        <Route path="/app/trips/:tripId" element={<TripPage />}>
+          <Route index element={<WithRefresh />} />
+        </Route>
+        <Route path="/app/trips" element={<h1>Chuyến đi của tôi</h1>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+  return screen.findByRole('button', { name: 'Tải lại chuyến' });
+}
+
+it.each([
+  [403, 'not-trip-member'],
+  [404, 'not-found'],
+] as const)('TC-TRIP-DELETE-01-12: DELETE trả %i %s → về danh sách', async (status, code) => {
+  vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(missing(status, code));
+  renderPage(<DeleteTrip />);
+  confirmDelete();
+  expect(await screen.findByRole('heading', { name: 'Chuyến đi của tôi' })).toBeVisible();
+});
+
+it.each([
+  [403, 'not-trip-member'],
+  [404, 'not-found'],
+] as const)(
+  'TC-TRIP-DELETE-01-13: mất phản hồi DELETE, tải lại trả %i %s → về danh sách',
+  async (status, code) => {
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(Response.json(trip))
+      .mockRejectedValueOnce(new TypeError('offline'))
+      .mockResolvedValueOnce(missing(status, code));
+    const reload = await openWorkspace();
+    confirmDelete();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Không kết nối được');
+    fireEvent.click(reload);
+    expect(await screen.findByRole('heading', { name: 'Chuyến đi của tôi' })).toBeVisible();
+  },
+);
+
+it('TC-TRIP-DELETE-01-14: giữ lỗi 403 khác khi xoá và khi tải lại', async () => {
+  vi.spyOn(globalThis, 'fetch')
+    .mockResolvedValueOnce(Response.json(trip))
+    .mockResolvedValueOnce(missing(403, 'not-trip-organizer'))
+    .mockResolvedValueOnce(missing(403, 'forbidden'));
+  const reload = await openWorkspace();
+  confirmDelete();
+  expect(await screen.findByRole('alert')).toHaveTextContent('Không thể truy cập chuyến');
+  fireEvent.click(reload);
+  expect(await screen.findByRole('heading', { name: /403/ })).toBeVisible();
+});
+
+it('TC-TRIP-DELETE-01-15: gộp khoảng trắng và chuẩn hoá NFC, giữ phân biệt hoa thường', () => {
+  renderPage(<DeleteTrip />, true, { ...trip, name: 'Nhà  mình' });
+  fireEvent.click(screen.getByRole('button', { name: 'Xoá chuyến' }));
+  const field = screen.getByLabelText(/Nhập tên chuyến/);
+  const submit = screen.getByRole('button', { name: 'Xác nhận xoá' });
+  fireEvent.change(field, { target: { value: 'nhà mình' } });
+  expect(submit).toBeDisabled();
+  fireEvent.change(field, { target: { value: '   Nhà   mình  '.normalize('NFD') } });
+  expect(submit).toBeEnabled();
+  fireEvent.change(field, { target: { value: 'Nhà mình' } });
+  expect(submit).toBeEnabled();
 });

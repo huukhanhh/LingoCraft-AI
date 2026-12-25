@@ -182,6 +182,9 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-TRIP-DELETE-01-01…04 | DEC-23 | E | Chưa đăng nhập 401, thành viên thường/người ngoài 403 giữ nguyên dữ liệu; Organizer xoá trả 204, mất khỏi danh sách mọi thành viên, link mời và link chia sẻ hết dùng, dọn sạch 8 collection con, `invites` và `aiRequests` mà không ảnh hưởng chuyến khác | `apps/api/test/emulator/trip-delete.emulator.test.ts` | ✅ |
 | TC-TRIP-DELETE-01-05…09 | DEC-23 | C | Chỉ Organizer thấy nút Xoá chuyến; hộp xác nhận cảnh báo đầy đủ, phải gõ đúng tên chuyến mới bấm được; xoá xong về Chuyến đi của tôi; mất mạng báo lỗi và bấm lại được; Huỷ đóng hộp không gọi API | `apps/web/test/delete-trip.test.tsx` | ✅ |
 | TC-TRIP-DELETE-01-10 | DEC-23 | E | Xoá 402 lời mời qua nhiều batch, xoá lần nữa nhận 403, chặn ghi muộn lời mời, bình luận và thông tin nhận tiền | `apps/api/test/emulator/trip-delete.emulator.test.ts` | ✅ |
+| TC-TRIP-DELETE-01-11 | DEC-23 | E | Giả lỗi recursiveDelete, Member mất quyền, link chia sẻ và lời mời hết dùng. Organizer xoá lại được và không sót dữ liệu | `apps/api/test/emulator/trip-delete.emulator.test.ts` | ✅ |
+| TC-TRIP-DELETE-01-12…14 | DEC-23 | C | DELETE hoặc tải lại sau khi mất phản hồi nhận 403 not-trip-member hoặc 404 thì về danh sách. Giữ lỗi 403 khác | `apps/web/test/delete-trip.test.tsx` | ✅ |
+| TC-TRIP-DELETE-01-15 | DEC-23 | C | So tên theo NFC, gộp khoảng trắng, trim, phân biệt hoa thường | `apps/web/test/delete-trip.test.tsx` | ✅ |
 
 ### 2.1. Đối chiếu các luồng trên nhánh feat/trekmate-mvp-integration
 
@@ -232,6 +235,7 @@ Các nhóm dưới đây trỏ tới bài kiểm thử cụ thể. Một bài t�
 | 25/12/2026 | Lịch mẫu (F-S2-04, DEC-22) | như trên, Chromium 360 và 1280 px | Lint, typecheck, build xanh. Test: shared 16/16, api 139/139, web 141/141 (tổng 296), Emulator 57/57. Đi tay với AI giả: chuyến thứ hai mở lịch mẫu và áp dụng |
 | 25/12/2026 | Xoá chuyến (`feat/xoa-chuyen`, DEC-23) | `npm run lint && npm run typecheck && npm test && npm run build`, `npx prettier --check .`, `npm run test:emulator` | Lint, format, typecheck, build xanh. Test: shared 16/16, api 139/139, web 153/153 (tổng 308/308); Emulator 59/59 |
 | 25/12/2026 | DEC-23 sau khi ghép `eb201cd` | `npm ci`, lint, typecheck, test, build, format:check, test:emulator | Đạt 312/312 (shared 16, API 139, web 157) và 60/60 Emulator. Bản sao sạch, Java 21, Firestore cổng 18081 do 8080 đang dùng. |
+| 25/12/2026 | DEC-23 sau review PR #53 | `npm ci`, lint, typecheck, test, build, format:check, test:emulator (Java 21, Firestore 18081) | Đạt 318/318 (shared 16, API 139, web 163) và 61/61 Emulator. Chrome 360 và 1280 px trên Emulator, nhập tên dạng NFD với một khoảng trắng thay cho hai, ngắt phản hồi DELETE sau 204, cả hai về danh sách. |
 
 SMTP, Gemini, Nominatim và ảnh bản đồ dùng dữ liệu hoặc dịch vụ mô phỏng. Đã kiểm tra cả trường hợp bản đồ không tải được. Chưa gửi thư thật, đo chất lượng lịch AI thật, xác minh QR bằng ngân hàng, deploy hay UAT.
 

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { Timestamp } from 'firebase-admin/firestore';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../src/create-app.js';
 import { createFirebaseDeps } from '../../src/lib/deps.js';
 import { firebaseAuth, firestore } from '../../src/lib/firebase-admin.js';
@@ -235,5 +235,45 @@ describe('Task 3: Xoá chuyến (DEC-23)', () => {
     expect((await db.collection('invites').where('tripId', '==', id).get()).empty).toBe(true);
     expect((await trip.collection('payees').get()).empty).toBe(true);
     expect((await trip.collection('comments').get()).empty).toBe(true);
+  });
+
+  it('TC-TRIP-DELETE-01-11: lỗi giữa lúc dọn vẫn thu hồi quyền và cho Organizer xoá lại', async () => {
+    const { id, path, owner, member, shareCode } = await createRichTrip();
+    const trip = db.collection('trips').doc(id);
+    const failure = vi
+      .spyOn(db, 'recursiveDelete')
+      .mockRejectedValueOnce(new Error('Giả lập lỗi dọn dữ liệu'));
+    try {
+      await request(app).delete(path).set(owner.auth).expect(500);
+      expect(failure).toHaveBeenCalledOnce();
+    } finally {
+      failure.mockRestore();
+    }
+    expect((await trip.get()).get('memberIds')).toEqual([owner.uid]);
+    await request(app).get(path).set(member.auth).expect(403);
+    await request(app).get(path).set(owner.auth).expect(200);
+    await request(app)
+      .get(base + '/shared/' + shareCode)
+      .expect(404);
+    await request(app)
+      .post(path + '/share')
+      .set(owner.auth)
+      .expect(404);
+    const late = db.collection('invites').doc();
+    await late.set({
+      tripId: id,
+      status: 'active',
+      expiresAt: Timestamp.fromMillis(Date.now() + 60000),
+    });
+    await request(app)
+      .post(base + '/invites/' + late.id + '/accept')
+      .set(member.auth)
+      .expect(404);
+
+    await request(app).delete(path).set(owner.auth).expect(204);
+    expect((await trip.get()).exists).toBe(false);
+    expect(await trip.listCollections()).toHaveLength(0);
+    for (const name of ['invites', 'aiRequests'])
+      expect((await db.collection(name).where('tripId', '==', id).get()).empty).toBe(true);
   });
 });

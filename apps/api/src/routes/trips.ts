@@ -29,7 +29,7 @@ export function tripRoutes(api: Router, { env, guards }: RouteContext) {
     },
   );
   api.delete('/trips/:tripId', ...tripOrganizer, async (req, res) => {
-    await deleteTrip(firestore(env), req.params.tripId);
+    await deleteTrip(firestore(env), req.params.tripId, currentUser(res.locals).uid);
     res.sendStatus(204);
   });
   api.post('/trips/:tripId/invites', ...tripOrganizer, async (req, res) => {
