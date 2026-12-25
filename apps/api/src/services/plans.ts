@@ -95,17 +95,24 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
           );
         }
 
-        const matches = history.filter(
-          (old) =>
-            old.inputHash === inputHash &&
-            old.preview &&
-            // Đổi prompt hoặc model thì lịch cũ không còn đại diện cho kết quả sẽ nhận được.
-            old.promptVersion === promptVersion &&
-            old.model === model &&
-            // Vừa có khoá Places, hoặc vừa sửa khoá sai, thì tạo lại để địa điểm có vị trí trên bản đồ.
-            (!hasPlaces || old.placesChecked) &&
-            start - (old.cacheOriginAt ?? old.createdAt).toMillis() < 86400000,
-        );
+        const matches = history
+          .filter(
+            (old) =>
+              old.inputHash === inputHash &&
+              old.preview &&
+              // Đổi prompt hoặc model thì lịch cũ không còn đại diện cho kết quả sẽ nhận được.
+              old.promptVersion === promptVersion &&
+              old.model === model &&
+              // Vừa có khoá Places, hoặc vừa sửa khoá sai, thì tạo lại để địa điểm có vị trí trên bản đồ.
+              (!hasPlaces || old.placesChecked) &&
+              start - (old.cacheOriginAt ?? old.createdAt).toMillis() < 86400000,
+          )
+          // Ưu tiên lịch có đủ vị trí, rồi tới lịch mới nhất: đúng lịch người dùng vừa xem.
+          .sort(
+            (a, b) =>
+              Number(b.placesChecked ?? false) - Number(a.placesChecked ?? false) ||
+              b.createdAt.toMillis() - a.createdAt.toMillis(),
+          );
         const preview = matches.find((old) => old.status === 'succeeded');
         if (preview) return { cached: response(preview) };
         const applied = matches.find((old) => old.status === 'applied');
