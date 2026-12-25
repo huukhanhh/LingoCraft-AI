@@ -7,7 +7,7 @@
 ## TL;DR
 
 - **Chưa đủ điều kiện phát hành v1.0.0.** Chưa chạy UAT.
-- Lịch AI đã chạy với Gemini thật: 7 lịch từ 2 đến 7 ngày, mỗi lịch mất 2,8–10,9 giây.
+- Lịch AI đã chạy với Gemini thật: 8 lịch từ 2 đến 7 ngày, mỗi lịch mất 2,8–10,9 giây.
 - Bản kiểm: commit [6450582](https://github.com/huukhanhh/LingoCraft-AI/commit/6450582), ngày 25/12/2026.
 - Test tự động: 262/262 đạt, thêm 40/40 trên Firebase Emulator.
 - 136/137 AC trong phạm vi đạt trên môi trường giả lập. AC còn lại chờ PO chọn kênh hỗ trợ.
@@ -92,7 +92,7 @@ Luồng lấy từ [prototype-screens.md](../02-design-system/prototype-screens.
 
 | Mã | Ngưỡng | Giá trị đo | Cách đo | Đạt? |
 |---|---|---|---|---|
-| NFR-01 | 95% yêu cầu lịch AI trả kết quả hoặc lỗi trong 30 giây | Web thật, 24–25/12/2026: 10/10 yêu cầu trả lời trong 30 giây. Flash-Lite 7 lịch trong 2,8–10,9 giây; Flash dòng 3.8 cả 3 lần báo lỗi sau 2,9–21 giây. [TBD: thêm mẫu để kết luận 95%] | Log `ai-plan` | Đạt trên 10 mẫu |
+| NFR-01 | 95% yêu cầu lịch AI trả kết quả hoặc lỗi trong 30 giây | Web thật, 24–25/12/2026: 11/11 yêu cầu trả lời trong 30 giây. Flash-Lite 8 lịch trong 2,8–10,9 giây; Flash dòng 3.8 cả 3 lần báo lỗi sau 2,9–21 giây. [TBD: thêm mẫu để kết luận 95%] | Log `ai-plan` | Đạt trên 11 mẫu |
 | NFR-02 | Uptime ≥ 99,5% | [TBD: đo ở dịch vụ giám sát, chưa cài] | Gọi trang chủ và API mỗi 5 phút | Chưa đo |
 | NFR-03 | 100% marker có toạ độ từ dịch vụ bản đồ | Web thật, 25/12/2026, 2 chuyến Đà Nẵng: 17 địa điểm, 13 nơi có toạ độ, tất cả lấy từ OpenStreetMap. 12 nơi đối chiếu đúng chỗ, 1 nơi chưa xác minh được. 4 nơi không thấy nên không có ghim. [TBD: đủ 10 chuyến mẫu] | Đi tay, TC-PLAN-01 T1, T2 | Đạt trên 2 chuyến |
 | NFR-04 | Chênh lệch dự toán và thực chi ≤ 10% | [TBD: đo ở chuyến thử có ghi đủ chi phí] | So sánh theo chuyến | Chưa đo |
