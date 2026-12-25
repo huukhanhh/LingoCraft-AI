@@ -22,6 +22,8 @@ Bạn cần một tài khoản để tạo hoặc tham gia chuyến đi (UAT-01)
 
 Lần sau, mở trang đăng nhập, nhập email và mật khẩu rồi bấm **Đăng nhập**.
 
+Có tài khoản Google thì nhanh hơn: ở trang đăng ký hoặc đăng nhập, bấm **Tiếp tục với Google** và chọn tài khoản. Bạn không cần nhập mã. Nếu email đó đã có tài khoản TrekMate, bạn vào đúng tài khoản cũ.
+
 <img src="./screenshots/AUTH-02-mobile.png" width="260" alt="Màn đăng ký với ô tên, email, mật khẩu và nút Đăng ký"> <img src="./screenshots/AUTH-03-mobile.png" width="260" alt="Màn nhập mã xác minh gồm 6 ô số và nút Xác thực">
 
 Lưu ý: mã có hiệu lực 10 phút và nhập sai tối đa 5 lần. Muốn nhận mã khác, chờ 60 giây rồi bấm **Gửi lại mã**.
@@ -197,7 +199,8 @@ Chưa có câu hỏi từ người dùng; nhóm sẽ bổ sung sau UAT.
 | Tôi không nhận được mã? | Xem thư mục thư rác. Sau 60 giây, bấm **Gửi lại mã** và dùng mã mới nhất. |
 | Tôi quên mật khẩu? | Ở trang đăng nhập, bấm **Quên mật khẩu?** và làm theo email. |
 | Tôi hết lượt tạo lịch AI? | Lượt mới có từ 0 giờ hôm sau. Trong lúc chờ, tự thêm hoạt động. |
-| Có link chỉ để xem, không cần tham gia? | Chưa có trong bản này. |
+| Có link chỉ để xem, không cần tham gia? | Có. Người tổ chức tạo ở mục **Thành viên**, phần **Link chỉ để xem**. |
+| Bấm **Tiếp tục với Google** mà không thấy gì? | Cho phép trình duyệt mở cửa sổ bật lên rồi bấm lại. Nếu đang mở link trong Zalo hay Facebook, hãy mở bằng Chrome hoặc Safari. |
 
 ## Khi gặp lỗi
 

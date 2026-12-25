@@ -90,6 +90,11 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-AUTH-01-17 | US-AUTH-01, FR-03 | Tay | Chromium 390 px với Emulator: mở `/app/trips` chưa đăng nhập → AUTH-01; pending mở `/app/trips` → AUTH-03; xác minh → USER-01; Đăng xuất; sai mật khẩu báo chung; đăng nhập lại → USER-01 (23/12/2026, Claude Code thay Thành viên 1) | — | ✅ |
 | TC-AUTH-01-18 | AUTH-01 | C | Mật khẩu ẩn sẵn; Hiện / Ẩn không gửi form, không mất dữ liệu | `apps/web/test/login-page.test.tsx` | ✅ |
 | TC-AUTH-05-04 | US-AUTH-05-AC01, DEF-07 | C | Mở thẳng AUTH-05 không có lý do → AUTH-01, không báo nhầm đã bị khoá | `apps/web/test/login-page.test.tsx` | ✅ |
+| TC-AUTH-08-01…04 | FR-33, DEC-18 | I, U | `POST /auth/google`: phiên Google lần đầu thì kích hoạt; phiên mật khẩu 403; đã active không ghi; không xin được OTP; chỉ tin email Google đã xác minh | `apps/api/test/google.test.ts` | ✅ |
+| TC-AUTH-08-05 | DEC-18 | I | `GET /me` đánh dấu email đã xác minh cho tài khoản cũ; lỗi thì vẫn trả hồ sơ | `apps/api/test/me.test.ts` | ✅ |
+| TC-AUTH-08-06…08 | FR-33, DEC-18 | E | Email mới có hồ sơ, claim active, không đổi vai trò Admin; tài khoản dở dang mất mật khẩu và phiên cũ; tài khoản đã xác minh vào đúng chỗ và giữ mật khẩu | `apps/api/test/emulator/google.emulator.test.ts` | ✅ |
+| TC-AUTH-08-09, -10 | FR-33 | C | Nút Google vào danh sách chuyến; đóng cửa sổ thì im lặng, bị chặn thì báo, bị khoá → AUTH-05 | `apps/web/test/login-page.test.tsx` | ✅ |
+| TC-AUTH-08-11 | FR-33 | Tay | Chromium 1280 px với Emulator, thay cửa sổ Google bằng tài khoản giả: lần đầu, lần sau, `next`, link mời, đăng ký dở dang, bị khoá, API lỗi không để lại phiên. Cửa sổ Google thật chưa thử | — | ✅ |
 | TC-AUTH-04-03 | US-AUTH-04-AC01 | C | Email trống hoặc sai dạng → lỗi tiếng Việt tại ô, không gửi | `apps/web/test/recovery.test.tsx` | ✅ |
 | TC-SYS-01-03, -04 | US-SYSTEM-01-AC03, DEF-01 | C | Tải trang lỗi vì mất mạng: còn khung ngoài, có mạng thì tự tải tiếp; chỉ tải lại cả web khi có mạng mà vẫn lỗi | `apps/web/test/lazy-page.test.tsx` | ✅ |
 | TC-SYS-01-05 | US-SYSTEM-01-AC03, DEF-01, DEF-02 | Tay | Bản build, Chromium 390 px: cuộn xuống rồi tắt mạng → banner ở đầu khung nhìn; mở trang chưa tải → báo lỗi; có mạng lại → trang tự hiện (24/12/2026, Claude Code) | — | ✅ |

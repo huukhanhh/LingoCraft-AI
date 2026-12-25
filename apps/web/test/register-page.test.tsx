@@ -8,6 +8,8 @@ vi.mock('../src/lib/session', () => ({
   signInWithPassword: vi.fn(async () => {}),
   currentEmail: vi.fn(async () => 'an.sv@example.test'),
   refreshToken: vi.fn(async () => {}),
+  prepareGoogle: vi.fn(),
+  loginWithGoogle: vi.fn(async () => 'ok'),
 }));
 
 /** AUTH-02 (US-AUTH-02): trạng thái form và xử lý mã lỗi theo api-spec.md §5. */

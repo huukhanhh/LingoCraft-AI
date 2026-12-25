@@ -6,6 +6,7 @@ import { destination, remember } from '../../app/session';
 import { safeNextPath } from '../../lib/next-path';
 import { login } from '../../lib/session';
 import { AuthLayout } from '../../components/AuthLayout';
+import { GoogleButton } from '../../components/GoogleButton';
 import { TextField } from '../../components/TextField';
 import type { VerifyEmailState } from './RegisterPage';
 
@@ -126,6 +127,7 @@ export function LoginPage() {
           {submitting ? 'Đang đăng nhập…' : 'Đăng nhập'}
         </button>
       </form>
+      <GoogleButton onMessage={setAlert} />
 
       <p className="mt-5 text-center">
         Chưa có tài khoản?{' '}

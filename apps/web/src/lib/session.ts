@@ -1,4 +1,5 @@
-import { ApiError, setTokenGetter } from './api-client';
+import type { GoogleSignInResponse } from '@trekmate/shared';
+import { api, ApiError, setTokenGetter } from './api-client';
 
 /**
  * Phiên đăng nhập của SPA. Màn hình gọi các hàm ở đây, không import Firebase trực tiếp.
@@ -63,6 +64,48 @@ export async function login(email: string, password: string): Promise<LoginResul
         return 'network';
       default:
         return 'invalid';
+    }
+  }
+}
+
+/** Tải sẵn SDK để cửa sổ Google mở ngay khi bấm; chờ tải lâu thì trình duyệt chặn cửa sổ. */
+export function prepareGoogle(): void {
+  void Promise.all([import('firebase/auth'), loadAuth()]).catch(() => undefined);
+}
+
+export type GoogleResult = 'ok' | 'cancelled' | 'blocked' | 'locked' | 'network' | 'failed';
+
+/** Đăng nhập bằng Google (FR-33). Lần đầu thì API kích hoạt tài khoản, không cần OTP. */
+export async function loginWithGoogle(): Promise<GoogleResult> {
+  const sdk = await import('firebase/auth');
+  const auth = await loadAuth();
+  const provider = new sdk.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  auth.languageCode = 'vi';
+  try {
+    const { user } = await sdk.signInWithPopup(auth, provider);
+    if ((await user.getIdTokenResult()).claims.status === 'active') return 'ok';
+    const { customToken } = await api<GoogleSignInResponse>('/auth/google', { method: 'POST' });
+    if (customToken) await sdk.signInWithCustomToken(auth, customToken);
+    else await user.getIdToken(true);
+    return 'ok';
+  } catch (error) {
+    switch ((error as { code?: unknown } | null)?.code) {
+      case 'auth/popup-closed-by-user':
+      case 'auth/cancelled-popup-request':
+      case 'auth/user-cancelled':
+        return 'cancelled';
+      case 'auth/popup-blocked':
+        return 'blocked';
+      case 'auth/user-disabled':
+      case 'account-locked':
+        return 'locked';
+      case 'auth/network-request-failed':
+        return 'network';
+      default:
+        // Không giữ phiên chưa kích hoạt xong, để bấm lại là làm từ đầu
+        await auth.signOut().catch(() => undefined);
+        return 'failed';
     }
   }
 }

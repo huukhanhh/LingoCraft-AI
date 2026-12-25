@@ -66,14 +66,14 @@ flowchart TB
 | API | Node.js, Express, TypeScript, Zod, Firebase Admin SDK, `@google/genai`, Nodemailer | Kiểm quyền, kiểm BR, ghi dữ liệu, gọi dịch vụ ngoài, giới hạn lượt, log |
 | Shared | TypeScript, Zod | Kiểu và schema trong `db-schema.md`, mã lỗi trong `api-spec.md` §5 |
 | Firestore | Cloud Firestore | Dữ liệu theo `db-schema.md`; Rules chỉ cho đọc |
-| Auth | Firebase Authentication (email + mật khẩu) | Phiên đăng nhập, custom claim `status`, `role` |
+| Auth | Firebase Authentication (email + mật khẩu, Google) | Phiên đăng nhập, custom claim `status`, `role` |
 
 ## 3. Ranh giới FE ↔ BE
 
 | Việc | Ở đâu | Lý do |
 |---|---|---|
 | Đăng nhập, đăng xuất, giữ phiên | FE (Firebase Auth SDK) | Không cần BE; SDK tự làm mới token |
-| Đăng ký, OTP | API | Cần đặt claim, gửi email, lưu OTP băm |
+| Đăng ký, OTP, kích hoạt tài khoản Google | API | Cần đặt claim, gửi email, lưu OTP băm |
 | Mọi thao tác ghi (chuyến, lịch, task, chi, ngân sách, lời mời) | API | Kiểm BR và quyền một chỗ; Rules chặn ghi từ client |
 | Đọc tổng quan, danh sách chuyến, lời mời | API | Cần ghép nhiều collection, ẩn dữ liệu không thuộc quyền |
 | Đọc checklist, lịch trình, khoản chi | FE đọc Firestore | Realtime ≤ 5 giây (NFR-09) mà không cần WebSocket ở API |

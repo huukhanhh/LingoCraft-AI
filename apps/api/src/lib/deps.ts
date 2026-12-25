@@ -13,6 +13,10 @@ export interface AuthUser {
   status: AccountStatus;
   /** Thiếu claim thì coi là `user`. */
   role: AccountRole;
+  /** Firebase đã ghi nhận email là thật chưa. Dùng để đồng bộ tài khoản cũ (DEC-18). */
+  emailVerified?: boolean;
+  /** Có khi phiên này đăng nhập bằng Google và Google đã xác minh email (FR-33). */
+  google?: { name: string };
 }
 
 /** Lý do token không dùng được, để middleware `auth` chọn mã lỗi. */
@@ -81,6 +85,19 @@ export interface AccountStore {
   getDisplayName(uid: string): Promise<string | null>;
   /** Claim `status: active` + `users.status = active` (api-spec §4 #3). */
   activate(uid: string): Promise<void>;
+  /**
+   * Kích hoạt tài khoản đăng nhập bằng Google, không cần OTP (FR-33, DEC-18). Trả custom token khi
+   * phải thu hồi các phiên cũ của một tài khoản đăng ký dở dang, `null` khi không cần đăng nhập lại.
+   */
+  activateGoogle(
+    uid: string,
+    profile: { email: string; displayName: string },
+  ): Promise<string | null>;
+  /**
+   * Báo cho Firebase biết email đã xác minh bằng OTP. Thiếu bước này, lần đầu đăng nhập Google
+   * Firebase sẽ xoá mật khẩu của tài khoản.
+   */
+  markEmailVerified(uid: string): Promise<void>;
   /** Dọn tài khoản dở dang khi một bước sau createAuthUser lỗi. */
   deleteAccount(uid: string): Promise<void>;
 }
@@ -146,11 +163,18 @@ export function toAuthUser(claims: Record<string, unknown> & { uid: string }): A
     typeof claims.status === 'string' && STATUSES.includes(claims.status)
       ? (claims.status as AccountStatus)
       : 'pending';
+  const provider = (claims.firebase as { sign_in_provider?: unknown } | undefined)
+    ?.sign_in_provider;
   return {
     uid: claims.uid,
     email: typeof claims.email === 'string' ? claims.email : null,
     status,
     role: claims.role === 'admin' ? 'admin' : 'user',
+    ...(typeof claims.email_verified === 'boolean' && { emailVerified: claims.email_verified }),
+    ...(provider === 'google.com' &&
+      claims.email_verified === true && {
+        google: { name: typeof claims.name === 'string' ? claims.name : '' },
+      }),
   };
 }
 
@@ -220,9 +244,46 @@ export function createFirebaseDeps(env: Env): AppDeps {
       async activate(uid) {
         // Claim trước: claim là nguồn sự thật khi kiểm quyền; document chỉ để hiển thị (db-schema §3)
         await firebaseAuth(env).setCustomUserClaims(uid, { status: 'active', role: 'user' });
+        await firebaseAuth(env).updateUser(uid, { emailVerified: true });
         await users()
           .doc(uid)
           .set({ status: 'active', updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      },
+      async markEmailVerified(uid) {
+        await firebaseAuth(env).updateUser(uid, { emailVerified: true });
+      },
+      async activateGoogle(uid, { email, displayName }) {
+        const auth = firebaseAuth(env);
+        const record = await auth.getUser(uid);
+        // Token gửi lên có thể cũ hơn claim: không ghi đè vai trò của tài khoản đã có trạng thái
+        if (record.customClaims?.status && record.customClaims.status !== 'pending') return null;
+
+        const ref = users().doc(uid);
+        const existed = (await ref.get()).exists;
+        if (existed) {
+          // Có người đăng ký email này bằng mật khẩu mà chưa xác minh, có thể không phải chủ email:
+          // bỏ mật khẩu đó và thu hồi mọi phiên cũ trước khi mở tài khoản.
+          if (record.providerData.some((p) => p.providerId === 'password'))
+            await auth.updateUser(uid, { providersToUnlink: ['password'] });
+          await auth.revokeRefreshTokens(uid);
+        }
+        const now = FieldValue.serverTimestamp();
+        await ref.set(
+          {
+            uid,
+            email,
+            displayName,
+            status: 'active',
+            role: 'user',
+            updatedAt: now,
+            ...(existed ? {} : { interests: [], createdAt: now }),
+          },
+          { merge: true },
+        );
+        // Claim ghi sau hồ sơ: lỗi giữa chừng thì tài khoản vẫn pending và lần sau làm lại được
+        await auth.setCustomUserClaims(uid, { status: 'active', role: 'user' });
+        await otpCodes().doc(uid).delete();
+        return existed ? auth.createCustomToken(uid) : null;
       },
       async deleteOtp(uid) {
         await otpCodes().doc(uid).delete();

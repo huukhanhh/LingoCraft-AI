@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '../src/app/routes';
 import { safeNextPath } from '../src/lib/next-path';
-import { currentEmail, login, signOut } from '../src/lib/session';
+import { currentEmail, login, loginWithGoogle, signOut } from '../src/lib/session';
 
 vi.mock('../src/lib/session', () => ({
   login: vi.fn(async () => 'ok'),
@@ -11,6 +11,8 @@ vi.mock('../src/lib/session', () => ({
   signInWithPassword: vi.fn(async () => {}),
   currentEmail: vi.fn(async () => 'an.sv@example.test'),
   refreshToken: vi.fn(async () => {}),
+  prepareGoogle: vi.fn(),
+  loginWithGoogle: vi.fn(async () => 'ok'),
 }));
 
 /** AUTH-01 (US-AUTH-01) và chặn route /app/* theo trạng thái tài khoản. */
@@ -198,4 +200,27 @@ it('TC-AUTH-05-04 (DEF-07): mở thẳng AUTH-05 không có lý do → AUTH-01, 
   renderAt('/auth/account-status');
   expect(await screen.findByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument();
   expect(screen.queryByText('Tài khoản đã bị khoá')).not.toBeInTheDocument();
+});
+
+it('TC-AUTH-08-09 (FR-33): Tiếp tục với Google → vào danh sách chuyến', async () => {
+  mockApi([200, me('active')], [200, []]);
+  renderAt('/auth/login');
+  fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục với Google' }));
+  expect(await screen.findByText('Bạn chưa có chuyến nào')).toBeInTheDocument();
+});
+
+it('TC-AUTH-08-10 (FR-33): đóng cửa sổ Google thì im lặng; bị chặn thì báo cách sửa; bị khoá → AUTH-05', async () => {
+  renderAt('/auth/register');
+  const button = screen.getByRole('button', { name: 'Tiếp tục với Google' });
+  vi.mocked(loginWithGoogle).mockResolvedValueOnce('cancelled');
+  fireEvent.click(button);
+  await vi.waitFor(() => expect(button).toBeEnabled());
+  expect(screen.queryByRole('alert')).toBeNull();
+  vi.mocked(loginWithGoogle).mockResolvedValueOnce('blocked');
+  fireEvent.click(button);
+  expect(await screen.findByRole('alert')).toHaveTextContent('cho phép cửa sổ bật lên');
+  await vi.waitFor(() => expect(button).toBeEnabled());
+  vi.mocked(loginWithGoogle).mockResolvedValueOnce('locked');
+  fireEvent.click(button);
+  expect(await screen.findByRole('heading', { name: 'Tài khoản đã bị khoá' })).toBeVisible();
 });

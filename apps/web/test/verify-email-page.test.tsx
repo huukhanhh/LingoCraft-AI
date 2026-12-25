@@ -8,6 +8,8 @@ vi.mock('../src/lib/session', () => ({
   signInWithPassword: vi.fn(async () => {}),
   currentEmail: vi.fn(async () => 'an.sv@example.test'),
   refreshToken: vi.fn(async () => {}),
+  prepareGoogle: vi.fn(),
+  loginWithGoogle: vi.fn(async () => 'ok'),
 }));
 
 /** AUTH-03 (US-AUTH-03): xử lý mã lỗi otp-* theo api-spec §5, đếm ngược Gửi lại. */

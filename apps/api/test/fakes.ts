@@ -15,6 +15,21 @@ export const USERS = {
   outsider: { uid: 'u-out', email: 'tuan.it@example.test', status: 'active', role: 'user' },
   pending: { uid: 'u-pen', email: 'moi.dk@example.test', status: 'pending', role: 'user' },
   lockedClaim: { uid: 'u-lck', email: 'khoa@example.test', status: 'locked', role: 'user' },
+  google: {
+    uid: 'u-goo',
+    email: 'Google.Moi@example.test',
+    status: 'pending',
+    role: 'user',
+    emailVerified: true,
+    google: { name: 'Nguyễn Hà' },
+  },
+  unsynced: {
+    uid: 'u-old',
+    email: 'cu@example.test',
+    status: 'active',
+    role: 'user',
+    emailVerified: false,
+  },
   admin: { uid: 'u-adm', email: 'admin@example.test', status: 'active', role: 'admin' },
 } satisfies Record<string, AuthUser>;
 
@@ -46,7 +61,8 @@ export interface FakeAccount {
 }
 
 /** Bước của AccountStore / Mailer có thể cho lỗi để test nhánh lỗi. */
-export type FailStep = 'setClaims' | 'createProfile' | 'saveOtp' | 'sendOtp' | 'activate';
+export type FailStep =
+  'setClaims' | 'createProfile' | 'saveOtp' | 'sendOtp' | 'activate' | 'markEmailVerified';
 
 export function fakeDeps() {
   const tripReads: string[] = [];
@@ -55,6 +71,8 @@ export function fakeDeps() {
   const sentMails: { to: string; displayName: string; code: string }[] = [];
   const fail = new Set<FailStep>();
   const activated: string[] = [];
+  const googleActivated: { uid: string; email: string; displayName: string }[] = [];
+  const emailVerified: string[] = [];
   let seq = 0;
   const check = (step: FailStep) => {
     if (fail.has(step)) throw new Error(`fake ${step} failed`);
@@ -66,6 +84,8 @@ export function fakeDeps() {
     sentMails,
     fail,
     activated,
+    googleActivated,
+    emailVerified,
     mailer: {
       async sendOtp(to: string, displayName: string, code: string) {
         check('sendOtp');
@@ -120,6 +140,14 @@ export function fakeDeps() {
       async activate(uid: string) {
         check('activate');
         activated.push(uid);
+      },
+      async activateGoogle(uid: string, profile: { email: string; displayName: string }) {
+        googleActivated.push({ uid, ...profile });
+        return null;
+      },
+      async markEmailVerified(uid: string) {
+        check('markEmailVerified');
+        emailVerified.push(uid);
       },
       async deleteAccount(uid: string) {
         accounts.delete(uid);

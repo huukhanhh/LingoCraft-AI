@@ -27,7 +27,7 @@ Vercel chỉ cho **chủ** repo thuộc tài khoản GitHub cá nhân import rep
 ## 1. Firebase
 
 1. Vào <https://console.firebase.google.com> → **Add project**, đặt tên `trekmate-prod` (không cần Google Analytics).
-2. **Build → Authentication → Get started → Sign-in method → Email/Password → Enable** (chỉ bật dòng đầu, không bật Email link).
+2. **Build → Authentication → Get started → Sign-in method → Email/Password → Enable** (chỉ bật dòng đầu, không bật Email link). Bật thêm **Google**: đặt tên hiển thị `TrekMate`, chọn email hỗ trợ (người dùng sẽ thấy email này ở màn đăng nhập Google). Có domain web rồi thì thêm vào **Settings → Authorised domains**, thiếu bước này cửa sổ Google báo lỗi.
 3. **Build → Firestore Database → Create database**, chọn vùng `asia-southeast1` (Singapore), chế độ **production**. Chọn vùng khác thì đổi `regions` trong `apps/api/vercel.json` theo vùng Vercel gần nhất.
 4. Deploy Rules và index từ máy (ở gốc repo):
 

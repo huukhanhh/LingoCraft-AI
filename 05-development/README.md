@@ -72,7 +72,8 @@ Các dòng **MVP** ghi nhận phần tích hợp trên nhánh `feat/trekmate-mvp
 | US-ADMIN-01 | Done | Tìm tài khoản, khoá, mở khoá, email | Đạt trên web thật, đã nhận email khoá và mở khoá. Còn xem phiên cũ trên máy thứ hai ở UAT-14 |
 | US-ADMIN-02 | Done | Nhật ký chỉ đọc | Đạt trên web thật |
 | US-AUTH-04, US-TRIP-04 (sau MVP) | In review | Yêu cầu thư đặt lại mật khẩu qua Firebase và trang giới thiệu | Kiểm tra đường dẫn đặt lại mật khẩu trên domain thật |
-| Link chỉ để xem (FR-34, sau MVP) | In review | Người tổ chức bật ở tab Thành viên; khách xem lịch trình không cần đăng nhập (DEC-17) | Kiểm tra trên web thật |
+| Link chỉ để xem (FR-34, sau MVP) | Done | Người tổ chức bật ở tab Thành viên; khách xem lịch trình không cần đăng nhập (DEC-17) | Đạt trên web thật 25/12/2026: tạo, xem, tắt. Ghim bản đồ trên trang công khai mới đạt ở máy test |
+| Đăng nhập bằng Google (FR-33, sau MVP) | In review | Nút **Tiếp tục với Google** ở đăng nhập và đăng ký (DEC-18) | Đăng nhập bằng tài khoản Google thật trên web thật |
 
 ## 3. Velocity
 
@@ -90,4 +91,4 @@ Các dòng **MVP** ghi nhận phần tích hợp trên nhánh `feat/trekmate-mvp
 | DEV-R3 | `02-design-system/prototype/index.html` AUTH-01…05 | Chữ nút đã đổi thành "Đăng ký"; bố cục trong prototype chưa có ảnh | Cập nhật prototype theo DEC-13 khi chạy lại GĐ2 |
 | DEV-R4 | `01-discovery/`, `03-requirements/prd.md` (F-S2-02, NFR-03, NFR-07), `us-02`, `us-03` | Còn ghi Google Maps, Google Places | Đổi thành OpenStreetMap theo DEC-15 khi chạy lại GĐ1, GĐ3; ý nghĩa các AC không đổi |
 | DEV-R5 | `03-requirements/user-stories/us-02-ai-itinerary-generator.md` US-PLAN-01 | Chưa có AC cho danh sách lịch AI đã tạo (DEC-16) | Thêm AC: xem lại và áp dụng lịch đã tạo không tốn lượt, hết lượt vẫn dùng được |
-| DEV-R6 | `03-requirements/prd.md` FR-34, `product-backlog.md` | FR-34 đã làm nhưng chưa có User Story và AC | Viết story theo DEC-17: tạo và tắt link, dữ liệu được xem, link đã tắt |
+| DEV-R6 | `03-requirements/prd.md` FR-33, FR-34, `product-backlog.md` | Đã làm nhưng chưa có User Story và AC | Viết story theo DEC-17 (tạo và tắt link, dữ liệu được xem, link đã tắt) và DEC-18 (Google lần đầu, cùng email, đăng ký dở dang) |

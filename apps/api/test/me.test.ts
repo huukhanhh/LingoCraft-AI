@@ -47,4 +47,19 @@ describe('GET /me (US-AUTH-01)', () => {
   it('TC-AUTH-01-06: role admin lấy từ claim', async () => {
     expect((await get('admin')).body.role).toBe('admin');
   });
+
+  it('TC-AUTH-08-05 (DEC-18): active nhưng Firebase chưa ghi nhận email → đồng bộ; lỗi vẫn trả hồ sơ', async () => {
+    const deps = fakeDeps();
+    const app = testApp({}, deps);
+    const call = (who: TokenName) =>
+      request(app)
+        .get('/api/v1/me')
+        .set('Authorization', `Bearer ${token(who)}`);
+    await call('member');
+    expect(deps.emailVerified).toEqual([]);
+    await call('unsynced');
+    expect(deps.emailVerified).toEqual([USERS.unsynced.uid]);
+    deps.fail.add('markEmailVerified');
+    expect((await call('unsynced')).status).toBe(200);
+  });
 });

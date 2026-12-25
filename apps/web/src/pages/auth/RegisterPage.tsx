@@ -9,6 +9,7 @@ import {
 import { api, ApiError } from '../../lib/api-client';
 import { signInWithPassword } from '../../lib/session';
 import { AuthLayout } from '../../components/AuthLayout';
+import { GoogleButton } from '../../components/GoogleButton';
 import { TextField } from '../../components/TextField';
 
 type Field = keyof RegisterInput | 'confirm';
@@ -152,6 +153,7 @@ export function RegisterPage() {
           {submitting ? 'Đang đăng ký…' : 'Đăng ký'}
         </button>
       </form>
+      <GoogleButton onMessage={setAlert} />
 
       <p className="mt-5 text-center">
         Đã có tài khoản?{' '}

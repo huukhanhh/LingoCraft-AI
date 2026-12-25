@@ -55,6 +55,7 @@ flowchart LR
 | 2 | POST | `/auth/register` | Tạo tài khoản pending, gửi OTP | Công khai | US-AUTH-02 | T3 |
 | 3 | POST | `/auth/otp/verify` | Xác minh OTP, kích hoạt tài khoản | Pending | US-AUTH-03 | T3 |
 | 4 | POST | `/auth/otp/resend` | Gửi lại OTP (sau 60 giây) | Pending | US-AUTH-03 | T3 |
+| 4b | POST | `/auth/google` | Kích hoạt tài khoản đăng nhập bằng Google, không cần OTP | Pending, phiên Google | FR-33 | T5 |
 | 5 | GET | `/me` | Hồ sơ, trạng thái, vai trò của tôi | Pending, User | US-AUTH-01, US-AUTH-05 | T3 |
 | 6 | PUT | `/me/preferences` | Lưu sở thích, nhịp độ | User | US-AUTH-07 | T3 |
 | 7 | PATCH | `/me/profile` | Sửa tên, avatar, số điện thoại | User | US-AUTH-06 | T5 nếu kịp |
@@ -112,10 +113,17 @@ flowchart LR
 - **Output:** `200 { retryAfterSec: 60 }`. Tài khoản đã active → `200 { retryAfterSec: 0 }`, không gửi.
 - **Lỗi:** `otp-resend-too-soon` 429 kèm `retryAfterSec` (US-AUTH-03-AC05) · `email-send-failed` 502.
 
+### 4b. `POST /auth/google` (FR-33, DEC-18)
+- **Input:** không có. Client đăng nhập Google bằng SDK (`signInWithPopup`) trước, rồi gọi khi claim chưa `active`.
+- **Các bước:** đã active → 200, không ghi. Token phải có `sign_in_provider = google.com` và `email_verified`, ngược lại `forbidden`. Tạo hoặc cập nhật `users/{uid}` (tên theo Google, 2–50 ký tự), claim `active` / `user`, xoá `otpCodes/{uid}`. Nếu `users/{uid}` đã có từ lần đăng ký dở dang: bỏ mật khẩu và thu hồi mọi phiên trước.
+- **Output:** `200 { status: 'active', customToken? }`. Có `customToken` thì client `signInWithCustomToken` vì phiên cũ đã bị thu hồi; không có thì `getIdToken(true)`.
+- **Lỗi:** `forbidden` 403 · `account-locked` 403. Phiên Google gọi `/auth/otp/resend` → `validation-failed` 400.
+
 ### 5. `GET /me`
 - **Quyền:** Pending, User (bộ `pendingOrActive`); locked hoặc user bị disable → 403 `account-locked`.
 - **Output:** `200 { uid, email, displayName, status, role }`. `status`, `role` lấy từ custom claim trên token, `displayName` từ `users/{uid}` (null khi chưa có).
 - **FE dùng:** sau đăng nhập và khi vào `/app/*`: `pending` → AUTH-03, `account-locked` → AUTH-05 (US-AUTH-01-AC03, AC04).
+- **Phụ:** tài khoản active mà token còn `email_verified: false` thì đánh dấu đã xác minh trên Firebase Auth (DEC-18); lỗi thì bỏ qua.
 
 ### 12. `POST /trips/:tripId/ai-plans`
 - **Input:** `AiPlanInput` trừ các trường lấy từ chuyến ([ai-contract.md](./ai-contract.md) §3.1). Header `Idempotency-Key`.

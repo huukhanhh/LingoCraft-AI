@@ -14,6 +14,7 @@ Nhóm bạn có thể lên lịch trình, chia việc và theo dõi chi tiêu c�
 
 **Tài khoản**
 - Đăng ký, xác minh email bằng mã 6 số, đăng nhập (US-AUTH-01, 02, 03)
+- Đăng nhập bằng Google, không cần mã xác minh (FR-33)
 - Báo rõ khi hết phiên hoặc tài khoản bị khoá (US-AUTH-05)
 - Sửa hồ sơ, ảnh đại diện và sở thích du lịch (US-AUTH-06, 07)
 - Quản trị viên khoá, mở khoá tài khoản và xem nhật ký (US-ADMIN-01, 02)

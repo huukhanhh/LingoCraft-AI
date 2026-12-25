@@ -5,6 +5,7 @@ import type { Logger } from '../lib/logger.js';
 import { currentUser } from '../middleware/auth.js';
 import type { Guards } from '../middleware/guards.js';
 import { validate } from '../middleware/validate.js';
+import { signInWithGoogle } from '../services/auth/google.js';
 import { resendOtp, verifyOtp } from '../services/auth/otp-flow.js';
 import { registerAccount, type RegisterCommand } from '../services/auth/register.js';
 
@@ -32,6 +33,11 @@ export function authRouter(deps: AppDeps, logger: Logger, guards: Guards): Route
   // #4 — Pending (US-AUTH-03-AC05)
   router.post('/auth/otp/resend', ...guards.pendingOrActive, async (_req, res) => {
     res.json(await resendOtp(deps, logger, currentUser(res.locals)));
+  });
+
+  // #4b — Pending, phiên Google (FR-33)
+  router.post('/auth/google', ...guards.pendingOrActive, async (_req, res) => {
+    res.json(await signInWithGoogle(deps, logger, currentUser(res.locals)));
   });
 
   return router;

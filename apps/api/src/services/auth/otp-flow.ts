@@ -56,6 +56,13 @@ export async function resendOtp(
   now: Date = new Date(),
 ): Promise<ResendOtpResponse> {
   if (user.status === 'active') return { retryAfterSec: 0 }; // không còn gì để xác minh
+  if (user.google) {
+    // Phiên Google bị ngắt giữa chừng: không cần mã, đăng nhập Google lại là xong (FR-33)
+    throw new AppError(
+      'validation-failed',
+      'Tài khoản Google không cần mã. Hãy về trang đăng nhập và bấm Tiếp tục với Google.',
+    );
+  }
   if (!user.email) throw new AppError('validation-failed', 'Tài khoản chưa có email.');
 
   const wait = resendWaitSeconds(await accounts.getOtp(user.uid), now);

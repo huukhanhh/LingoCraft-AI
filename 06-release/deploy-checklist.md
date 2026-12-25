@@ -21,7 +21,7 @@
 |---|---|---|
 | ☐ | Đạt [tiêu chí phát hành](../00-ai-harness/release-skill.md) §5, có test report và UAT | Chưa đủ, xem [test-report.md](./test-report.md) §8 |
 | ☐ | CI xanh trên commit phát hành | `main` đang xanh |
-| ☐ | Firebase `trekmate-prod`: bật đăng nhập email và mật khẩu | Đăng ký, đăng nhập đã chạy |
+| ☐ | Firebase `trekmate-prod`: bật đăng nhập email và mật khẩu, Google; thêm domain web vào Authorised domains | Email và mật khẩu đã chạy. Google và domain đã bật ngày 25/12/2026, chưa đăng nhập thử trên web thật |
 | ☐ | Đăng `firestore.rules`; đăng `firestore.indexes.json` và chờ index sẵn sàng | Rules của commit f118282 đã đăng, file không đổi từ đó. `firestore.indexes.json` rỗng, không có index nào phải chờ |
 | ☐ | API đủ biến bắt buộc: `WEB_ORIGIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_SERVICE_ACCOUNT`, `SMTP_*`, `MAIL_FROM` | Đủ, API khởi động được |
 | ☐ | API có `GEMINI_API_KEY`, `GEMINI_MODEL` riêng cho Production, có giới hạn chi tiêu và cảnh báo 80% | Hai biến Gemini đã chạy được, tạo được lịch |

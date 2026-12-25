@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { Avatar, Notice, useAction, write } from '../../components/ui';
+import { Avatar, focusLater, Notice, useAction, write } from '../../components/ui';
 import { useTrip } from './trip-context';
 
 const expiry = (iso: string) => {
@@ -98,7 +98,7 @@ export function MembersPage() {
           {shareUrl && (
             <label>
               Link chia sẻ
-              <input readOnly value={shareUrl} onFocus={(e) => e.target.select()} />
+              <input id="link-xem" readOnly value={shareUrl} onFocus={(e) => e.target.select()} />
             </label>
           )}
           <div className="row">
@@ -115,11 +115,13 @@ export function MembersPage() {
               </button>
             ) : (
               <button
+                id="tao-link-xem"
                 disabled={action.busy}
                 onClick={() =>
                   action.run(async () => {
                     await write(path + '/share');
                     await refresh();
+                    focusLater('link-xem');
                   })
                 }
               >
@@ -136,6 +138,7 @@ export function MembersPage() {
                       return;
                     await write(path + '/share', undefined, 'DELETE');
                     await refresh();
+                    focusLater('tao-link-xem');
                   })
                 }
               >
