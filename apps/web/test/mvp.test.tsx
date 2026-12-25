@@ -26,7 +26,8 @@ it('TC-AUTH-02: xác nhận mật khẩu tại chỗ trước khi gọi API', as
   });
   fireEvent.click(screen.getByRole('button', { name: 'Đăng ký' }));
   expect(await screen.findByText(/chưa khớp/)).toBeVisible();
-  expect(send).not.toHaveBeenCalled();
+  // Trang có gọi /health để đánh thức API; không được gửi đăng ký
+  expect(send).not.toHaveBeenCalledWith('/api/v1/auth/register', expect.anything());
 });
 it('TC-TRIP-01-04: phân biệt không tải được và danh sách rỗng', async () => {
   vi.spyOn(globalThis, 'fetch')

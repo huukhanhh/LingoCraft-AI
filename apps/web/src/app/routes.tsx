@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router';
 import { lazyPage } from '../components/lazy-page';
 import { AccountStatusPage } from '../pages/auth/AccountStatusPage';
+import { GooglePage } from '../pages/auth/GooglePage';
 import { LoginPage } from '../pages/auth/LoginPage';
 import { RegisterPage } from '../pages/auth/RegisterPage';
 import { VerifyEmailPage } from '../pages/auth/VerifyEmailPage';
@@ -56,6 +57,7 @@ export function AppRoutes() {
         <Route path="/" element={<HomePage />} />
         <Route path="/auth/login" element={<LoginPage />} />
         <Route path="/auth/register" element={<RegisterPage />} />
+        <Route path="/auth/google" element={<GooglePage />} />
         <Route path="/auth/verify-email" element={<VerifyEmailPage />} />
         <Route path="/auth/account-status" element={<AccountStatusPage />} />
         <Route path="/auth/forgot-password" element={<RecoveryPage />} />

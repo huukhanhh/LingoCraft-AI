@@ -3,38 +3,41 @@ import { useNavigate } from 'react-router';
 import { destination } from '../app/session';
 import { currentEmail, loginWithGoogle, prepareGoogle, type GoogleResult } from '../lib/session';
 
-const MESSAGE: Record<Exclude<GoogleResult, 'ok' | 'cancelled' | 'locked'>, string> = {
+export const GOOGLE_MESSAGE: Record<
+  Exclude<GoogleResult, 'ok' | 'cancelled' | 'locked'>,
+  string
+> = {
   blocked: 'Trình duyệt đã chặn cửa sổ Google. Hãy cho phép cửa sổ bật lên rồi thử lại.',
   network: 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.',
   failed: 'Chưa đăng nhập được bằng Google. Hãy thử lại hoặc dùng email và mật khẩu.',
 };
 
-const LABEL = {
-  idle: 'Tiếp tục với Google',
-  open: 'Đang mở Google…',
-  chosen: 'Đang đăng nhập…',
-};
-
 /** Nút dùng chung cho AUTH-01 và AUTH-02 (FR-33): lần đầu thì tạo tài khoản, lần sau thì vào thẳng. */
 export function GoogleButton({ onMessage }: { onMessage: (text: string | null) => void }) {
   const navigate = useNavigate();
-  const [step, setStep] = useState<'idle' | 'open' | 'chosen'>('idle');
+  const [busy, setBusy] = useState(false);
   useEffect(prepareGoogle, []);
+  useEffect(() => {
+    // Bấm Quay lại từ trang Google: trình duyệt hiện nguyên trang cũ, nút phải dùng lại được
+    const back = (event: PageTransitionEvent) => event.persisted && setBusy(false);
+    window.addEventListener('pageshow', back);
+    return () => window.removeEventListener('pageshow', back);
+  }, []);
 
   async function start() {
     onMessage(null);
-    setStep('open');
+    setBusy(true);
     try {
-      const result = await loginWithGoogle(() => setStep('chosen'));
+      const result = await loginWithGoogle();
+      if (result === 'leaving') return; // Tab sắp sang trang Google, giữ nút khoá
       if (result === 'ok') navigate(destination(await currentEmail()), { replace: true });
       else if (result === 'locked')
         navigate('/auth/account-status?reason=locked', { replace: true });
-      else if (result !== 'cancelled') onMessage(MESSAGE[result]);
+      else if (result !== 'cancelled') onMessage(GOOGLE_MESSAGE[result]);
     } catch {
-      onMessage(MESSAGE.failed);
-    } finally {
-      setStep('idle');
+      onMessage(GOOGLE_MESSAGE.failed);
     }
+    setBusy(false);
   }
 
   return (
@@ -45,7 +48,7 @@ export function GoogleButton({ onMessage }: { onMessage: (text: string | null) =
       <button
         type="button"
         className="secondary min-h-12 w-full gap-3"
-        disabled={step !== 'idle'}
+        disabled={busy}
         onClick={start}
       >
         <svg viewBox="0 0 48 48" className="size-5" aria-hidden="true">
@@ -66,7 +69,7 @@ export function GoogleButton({ onMessage }: { onMessage: (text: string | null) =
             d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
           />
         </svg>
-        {LABEL[step]}
+        {busy ? 'Đang mở Google…' : 'Tiếp tục với Google'}
       </button>
     </>
   );

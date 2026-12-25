@@ -1,6 +1,7 @@
+import type { Auth, UserCredential } from 'firebase/auth';
 import type { GoogleSignInResponse } from '@trekmate/shared';
 import { api, ApiError, setTokenGetter } from './api-client';
-import { googleIdentityReady, loadGoogleIdentity, pickGoogleAccount } from './google-identity';
+import { canRedirectToGoogle, googleLoginUrl, takeGoogleReply } from './google-redirect';
 
 /**
  * Phiên đăng nhập của SPA. Màn hình gọi các hàm ở đây, không import Firebase trực tiếp.
@@ -69,38 +70,49 @@ export async function login(email: string, password: string): Promise<LoginResul
   }
 }
 
-/** Tải sẵn SDK để cửa sổ Google mở ngay khi bấm; chờ tải lâu thì trình duyệt chặn cửa sổ. */
+/** Tải sẵn SDK và đánh thức API, để lúc chọn xong tài khoản không phải chờ. */
 export function prepareGoogle(): void {
-  loadGoogleIdentity();
-  void Promise.all([import('firebase/auth'), loadAuth()]).catch(() => undefined);
+  void Promise.all([import('firebase/auth'), loadAuth(), api('/health')]).catch(() => undefined);
 }
 
 export type GoogleResult = 'ok' | 'cancelled' | 'blocked' | 'locked' | 'network' | 'failed';
 
 /**
- * Đăng nhập bằng Google (FR-33). Lần đầu thì API kích hoạt tài khoản, không cần OTP.
- * `onChosen` chạy khi người dùng đã chọn xong tài khoản và cửa sổ Google đóng lại.
+ * Bấm nút Google (FR-33). `leaving`: tab đang chuyển sang trang Google, kết quả xử lý ở
+ * `finishGoogle` khi quay về. Chưa có client ID thì đăng nhập xong ngay trong cửa sổ của Firebase.
  */
-export async function loginWithGoogle(onChosen?: () => void): Promise<GoogleResult> {
-  const sdk = await import('firebase/auth');
-  const auth = await loadAuth();
+export async function loginWithGoogle(): Promise<GoogleResult | 'leaving'> {
+  if (canRedirectToGoogle()) {
+    window.location.assign(googleLoginUrl());
+    return 'leaving';
+  }
+  return signInToTrekMate((sdk, auth) => {
+    const provider = new sdk.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    auth.languageCode = 'vi';
+    return sdk.signInWithPopup(auth, provider);
+  });
+}
+
+/** Google vừa trả người dùng về: đổi kết quả lấy phiên TrekMate. */
+export async function finishGoogle(): Promise<GoogleResult> {
+  const reply = takeGoogleReply();
+  if (typeof reply === 'string') return reply;
+  return signInToTrekMate((sdk, auth) =>
+    sdk.signInWithCredential(auth, sdk.GoogleAuthProvider.credential(null, reply.accessToken)),
+  );
+}
+
+/** Lấy phiên Firebase từ Google. Lần đầu thì API kích hoạt tài khoản, không cần OTP. */
+async function signInToTrekMate(
+  signIn: (sdk: typeof import('firebase/auth'), auth: Auth) => Promise<UserCredential>,
+): Promise<GoogleResult> {
+  const [sdk, auth] = await Promise.all([import('firebase/auth'), loadAuth()]);
   try {
-    let user;
-    if (googleIdentityReady()) {
-      const accessToken = await pickGoogleAccount();
-      onChosen?.();
-      const credential = sdk.GoogleAuthProvider.credential(null, accessToken);
-      ({ user } = await sdk.signInWithCredential(auth, credential));
-    } else {
-      const provider = new sdk.GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: 'select_account' });
-      auth.languageCode = 'vi';
-      ({ user } = await sdk.signInWithPopup(auth, provider));
-      onChosen?.();
-    }
+    await signIn(sdk, auth);
     const { customToken } = await api<GoogleSignInResponse>('/auth/google', { method: 'POST' });
+    // Không có customToken: tài khoản đã active từ trước, token vừa cấp đã đủ claim
     if (customToken) await sdk.signInWithCustomToken(auth, customToken);
-    else await user.getIdToken(true);
     return 'ok';
   } catch (error) {
     switch ((error as { code?: unknown } | null)?.code) {

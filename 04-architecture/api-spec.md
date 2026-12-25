@@ -119,9 +119,9 @@ flowchart LR
 - **Lỗi:** `otp-resend-too-soon` 429 kèm `retryAfterSec` (US-AUTH-03-AC05) · `email-send-failed` 502.
 
 ### 4b. `POST /auth/google` (FR-33, DEC-18)
-- **Input:** không có. Client mở cửa sổ Google (Google Identity Services rồi `signInWithCredential`; thiếu `VITE_GOOGLE_CLIENT_ID` thì `signInWithPopup`) rồi gọi ngay.
+- **Input:** không có. Client chuyển sang trang Google, quay về `/auth/google` rồi `signInWithCredential` (thiếu `VITE_GOOGLE_CLIENT_ID` thì `signInWithPopup`) rồi gọi ngay.
 - **Các bước:** token phải có `sign_in_provider = google.com`, `email_verified`, và tài khoản Google được nối phải cùng email, ngược lại `forbidden`. Đã active và `users.email` trùng email đang đăng nhập → 200, không ghi. Chưa active → xoá Auth user, `users/{uid}`, `otpCodes/{uid}` rồi tạo tài khoản mới cùng email (đã xác minh, nối Google, tên theo Google 2–50 ký tự, claim `active` / `user`). Đã active nhưng `users.email` là email khác (chủ cũ tự đổi email trên Firebase) → trả tài khoản cũ về `users.email`, gỡ Google, thu hồi phiên, rồi tạo tài khoản mới.
-- **Output:** `200 { status: 'active', customToken? }`. Có `customToken` thì client `signInWithCustomToken` để vào tài khoản mới; không có thì `getIdToken(true)`.
+- **Output:** `200 { status: 'active', customToken? }`. Có `customToken` thì client `signInWithCustomToken` để vào tài khoản mới; không có thì phiên vừa mở đã đủ claim.
 - **Lỗi:** `forbidden` 403 · `account-locked` 403. Phiên Google gọi `/auth/otp/resend` → `validation-failed` 400.
 
 ### 5. `GET /me`
