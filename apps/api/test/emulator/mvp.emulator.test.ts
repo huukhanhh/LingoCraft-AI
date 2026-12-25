@@ -410,11 +410,13 @@ it('TC-SETUP-03-03: đổi model hoặc prompt thì không dùng lại lịch c�
   expect(send).toHaveBeenCalledTimes(3);
 });
 
-it('TC-SETUP-03-04: vừa thêm khoá Places thì tạo lại lịch, có vị trí; bỏ khoá thì vẫn dùng lại', async () => {
+it('TC-SETUP-03-04: vừa thêm hoặc vừa sửa khoá Places thì tạo lại lịch, có vị trí; bỏ khoá thì vẫn dùng lại', async () => {
   const owner = await active();
-  const send = vi.fn<typeof fetch>(async (url) =>
-    String(url).includes('places.googleapis.com') ? place() : reply(valid),
-  );
+  const send = vi.fn<typeof fetch>(async (url, init) => {
+    if (!String(url).includes('places.googleapis.com')) return reply(valid);
+    const key = new Headers(init?.headers).get('X-Goog-Api-Key');
+    return key === 'sai' ? Response.json({}, { status: 403 }) : place();
+  });
   const app = (PLACES_API_KEY?: string) =>
     createApp({
       env: { ...env, GEMINI_MODEL: 'test', GEMINI_API_KEY: 'test', PLACES_API_KEY },
@@ -437,8 +439,11 @@ it('TC-SETUP-03-04: vừa thêm khoá Places thì tạo lại lịch, có vị t
     ).body;
   const before = await generate();
   expect(before.preview[0].verified).toBe(false);
+  const denied = await generate('sai');
+  expect(denied.requestId).not.toBe(before.requestId);
+  expect(denied.preview[0].verified).toBe(false);
   const after = await generate('test');
-  expect(after.requestId).not.toBe(before.requestId);
+  expect(after.requestId).not.toBe(denied.requestId);
   expect(after.preview[0]).toMatchObject({ verified: true, location: { lat: 16.4 } });
   const calls = send.mock.calls.length;
   // Áp dụng rồi mở lại vẫn nhớ là đã hỏi Places
@@ -450,6 +455,7 @@ it('TC-SETUP-03-04: vừa thêm khoá Places thì tạo lại lịch, có vị t
   const reopened = await generate('test');
   expect(reopened.preview[0].verified).toBe(true);
   expect((await generate('test')).requestId).toBe(reopened.requestId);
+  expect((await generate()).preview[0].verified).toBe(true);
   expect(send).toHaveBeenCalledTimes(calls);
 });
 it('TC-SETUP-03-02: lỗi dịch vụ hoàn lượt, đầu ra sai trừ lượt, log không chứa ghi chú', async () => {

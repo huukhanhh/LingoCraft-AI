@@ -266,7 +266,7 @@ interface AiPlanRequest {
   errorCode?: string;
   model: string;                // giá trị GEMINI_MODEL lúc gọi
   promptVersion: string;
-  placesChecked?: boolean;      // false hoặc thiếu: tạo lúc chưa có PLACES_API_KEY
+  placesChecked?: boolean;      // true khi Places đã trả lời cho mọi địa điểm; false hoặc thiếu: chưa có khoá, khoá sai, Places lỗi
   durationMs?: number;
   preview?: AiPlanPreview;      // kết quả đã xác minh, chờ người dùng Áp dụng (FR-15)
   createdAt: Timestamp;

@@ -22,7 +22,7 @@ interface StoredPlan {
   cacheOriginAt?: Timestamp;
   model: string;
   promptVersion: string;
-  /** Địa điểm đã được hỏi Places. Thiếu trường này nghĩa là lịch tạo lúc chưa có khoá. */
+  /** Places đã trả lời cho mọi địa điểm. False hoặc thiếu: chưa có khoá, khoá sai hoặc Places lỗi. */
   placesChecked?: boolean;
   input: PlanInput;
   status: PlanResponse['status'] | 'failed';
@@ -42,7 +42,7 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
   const requests = db.collection('aiRequests');
   const { env, logger } = ctx;
   const model = env.GEMINI_MODEL ?? '';
-  const placesChecked = !!env.PLACES_API_KEY;
+  const hasPlaces = !!env.PLACES_API_KEY;
   function scoped(data: StoredPlan) {
     if (data.tripId !== trip.id || data.uid !== uid)
       throw new AppError('not-found', 'Không tìm thấy đề xuất.');
@@ -102,8 +102,8 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
             // Đổi prompt hoặc model thì lịch cũ không còn đại diện cho kết quả sẽ nhận được.
             old.promptVersion === promptVersion &&
             old.model === model &&
-            // Vừa có khoá Places thì tạo lại, để địa điểm có vị trí trên bản đồ.
-            (!placesChecked || old.placesChecked) &&
+            // Vừa có khoá Places, hoặc vừa sửa khoá sai, thì tạo lại để địa điểm có vị trí trên bản đồ.
+            (!hasPlaces || old.placesChecked) &&
             start - (old.cacheOriginAt ?? old.createdAt).toMillis() < 86400000,
         );
         const preview = matches.find((old) => old.status === 'succeeded');
@@ -147,7 +147,6 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
           inputHash,
           model,
           promptVersion,
-          placesChecked,
           status: 'running',
           createdAt: Timestamp.now(),
         });
@@ -155,20 +154,24 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
       });
       if (reservation.cached) return reservation.cached;
       const fields = { uid, tripId: trip.id, requestId: ref.id, model, promptVersion };
+      let placesChecked = hasPlaces;
       try {
         const { preview, ...stats } = await generate(
           reservation.input,
           env,
           ctx.deps.fetch ?? fetch,
-          (call) =>
-            logger.log(
-              call.status === 'failed' || call.status === 'timeout' ? 'warn' : 'info',
-              'places-search',
-              { requestId: ref.id, tripId: trip.id, ...call },
-            ),
+          (call) => {
+            const answered = call.status === 'matched' || call.status === 'not-found';
+            placesChecked &&= answered;
+            logger.log(answered ? 'info' : 'warn', 'places-search', {
+              requestId: ref.id,
+              tripId: trip.id,
+              ...call,
+            });
+          },
         );
         const durationMs = Date.now() - start;
-        await ref.update({ status: 'succeeded', preview, durationMs });
+        await ref.update({ status: 'succeeded', preview, durationMs, placesChecked });
         logger.log('info', 'ai-plan', {
           ...fields,
           durationMs,

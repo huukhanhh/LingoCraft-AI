@@ -97,7 +97,7 @@ Cần **hai khoá riêng**: khoá Places nằm ở máy chủ, khoá Maps nằm 
 | Khoá | Application restrictions | API restrictions | Đặt vào |
 |---|---|---|---|
 | Places | None (Vercel không có IP cố định) | Chỉ **Places API (New)** | Project **api**, biến `PLACES_API_KEY` |
-| Maps | **Websites**: `https://trekmate-web-chi.vercel.app` | Chỉ **Maps JavaScript API** | Project **web**, biến `VITE_MAPS_BROWSER_KEY` |
+| Maps | **Websites**, thêm đủ hai dòng: `trekmate-web-chi.vercel.app` và `trekmate-web-chi.vercel.app/*` | Chỉ **Maps JavaScript API** | Project **web**, biến `VITE_MAPS_BROWSER_KEY` |
 
 4. Mở **Google Maps Platform → Quotas**, đặt giới hạn mỗi ngày cho Text Search của Places, đề xuất 500 `[PROP]`. Cảnh báo ngân sách của Google chỉ gửi thư, không chặn, nên cần giới hạn này.
 5. Thêm biến trên Vercel cho **Production**, rồi **Redeploy cả hai project**. Biến `VITE_*` chỉ có hiệu lực sau khi build lại.
