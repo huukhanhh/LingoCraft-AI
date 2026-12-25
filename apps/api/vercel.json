@@ -1,5 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "cd ../.. && npm ci",
-  "regions": ["sin1"]
+  "installCommand": "cd ../.. && npm ci"
 }
