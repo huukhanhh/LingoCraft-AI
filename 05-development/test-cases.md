@@ -97,6 +97,7 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-AUTH-08-12…15 | FR-33, DEC-18, US-AUTH-03 | E | Gọi thẳng Firebase: tạo tài khoản không qua API, nối Google của người lạ, đổi email trước hoặc sau OTP đều không chiếm được email của người khác | `apps/api/test/emulator/google.emulator.test.ts` | ✅ |
 | TC-AUTH-08-09, -10 | FR-33 | C | Nút Google vào danh sách chuyến; đóng cửa sổ thì im lặng, bị chặn thì báo, bị khoá → AUTH-05 | `apps/web/test/login-page.test.tsx` | ✅ |
 | TC-AUTH-08-11 | FR-33 | Tay | Chromium 1280 px với Emulator, thay cửa sổ Google bằng tài khoản giả: lần đầu, lần sau, `next`, link mời, đăng ký dở dang, bị khoá, API lỗi không để lại phiên. Cửa sổ Google thật chưa thử | — | ✅ |
+| TC-AUTH-08-16…18 | FR-33, DEF-38 | U | Chỉ tải script Google khi có client ID; đủ điều kiện thì không mở cửa sổ Firebase, thiếu thì dùng lại; đóng, bị chặn, từ chối, lỗi lạ ra đúng nhánh | `apps/web/test/google-identity.test.ts` | ✅ |
 | TC-AUTH-04-03 | US-AUTH-04-AC01 | C | Email trống hoặc sai dạng → lỗi tiếng Việt tại ô, không gửi | `apps/web/test/recovery.test.tsx` | ✅ |
 | TC-SYS-01-03, -04 | US-SYSTEM-01-AC03, DEF-01 | C | Tải trang lỗi vì mất mạng: còn khung ngoài, có mạng thì tự tải tiếp; chỉ tải lại cả web khi có mạng mà vẫn lỗi | `apps/web/test/lazy-page.test.tsx` | ✅ |
 | TC-SYS-01-05 | US-SYSTEM-01-AC03, DEF-01, DEF-02 | Tay | Bản build, Chromium 390 px: cuộn xuống rồi tắt mạng → banner ở đầu khung nhìn; mở trang chưa tải → báo lỗi; có mạng lại → trang tự hiện (24/12/2026, Claude Code) | — | ✅ |

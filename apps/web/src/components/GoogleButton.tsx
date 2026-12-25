@@ -9,17 +9,23 @@ const MESSAGE: Record<Exclude<GoogleResult, 'ok' | 'cancelled' | 'locked'>, stri
   failed: 'Chưa đăng nhập được bằng Google. Hãy thử lại hoặc dùng email và mật khẩu.',
 };
 
+const LABEL = {
+  idle: 'Tiếp tục với Google',
+  open: 'Đang mở Google…',
+  chosen: 'Đang đăng nhập…',
+};
+
 /** Nút dùng chung cho AUTH-01 và AUTH-02 (FR-33): lần đầu thì tạo tài khoản, lần sau thì vào thẳng. */
 export function GoogleButton({ onMessage }: { onMessage: (text: string | null) => void }) {
   const navigate = useNavigate();
-  const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState<'idle' | 'open' | 'chosen'>('idle');
   useEffect(prepareGoogle, []);
 
   async function start() {
     onMessage(null);
-    setBusy(true);
+    setStep('open');
     try {
-      const result = await loginWithGoogle();
+      const result = await loginWithGoogle(() => setStep('chosen'));
       if (result === 'ok') navigate(destination(await currentEmail()), { replace: true });
       else if (result === 'locked')
         navigate('/auth/account-status?reason=locked', { replace: true });
@@ -27,7 +33,7 @@ export function GoogleButton({ onMessage }: { onMessage: (text: string | null) =
     } catch {
       onMessage(MESSAGE.failed);
     } finally {
-      setBusy(false);
+      setStep('idle');
     }
   }
 
@@ -39,7 +45,7 @@ export function GoogleButton({ onMessage }: { onMessage: (text: string | null) =
       <button
         type="button"
         className="secondary min-h-12 w-full gap-3"
-        disabled={busy}
+        disabled={step !== 'idle'}
         onClick={start}
       >
         <svg viewBox="0 0 48 48" className="size-5" aria-hidden="true">
@@ -60,7 +66,7 @@ export function GoogleButton({ onMessage }: { onMessage: (text: string | null) =
             d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
           />
         </svg>
-        {busy ? 'Đang mở Google…' : 'Tiếp tục với Google'}
+        {LABEL[step]}
       </button>
     </>
   );
