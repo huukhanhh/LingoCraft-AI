@@ -97,6 +97,7 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-AUTH-08-12…15 | FR-33, DEC-18, US-AUTH-03 | E | Gọi thẳng Firebase: tạo tài khoản không qua API, nối Google của người lạ, đổi email trước hoặc sau OTP đều không chiếm được email của người khác | `apps/api/test/emulator/google.emulator.test.ts` | ✅ |
 | TC-AUTH-08-09, -10 | FR-33 | C | Nút Google vào danh sách chuyến; đóng cửa sổ thì im lặng, bị chặn thì báo, bị khoá → AUTH-05 | `apps/web/test/login-page.test.tsx` | ✅ |
 | TC-AUTH-08-11 | FR-33 | Tay | Chromium 1280 px với Emulator, thay cửa sổ Google bằng tài khoản giả: lần đầu, lần sau, `next`, link mời, đăng ký dở dang, bị khoá, API lỗi không để lại phiên. Cửa sổ Google thật chưa thử | — | ✅ |
+| TC-AUTH-08-16…18 | FR-33, DEF-38 | U | Chỉ tải script Google khi có client ID; đủ điều kiện thì không mở cửa sổ Firebase, thiếu thì dùng lại; đóng, bị chặn, từ chối, lỗi lạ ra đúng nhánh | `apps/web/test/google-identity.test.ts` | ✅ |
 | TC-AUTH-04-03 | US-AUTH-04-AC01 | C | Email trống hoặc sai dạng → lỗi tiếng Việt tại ô, không gửi | `apps/web/test/recovery.test.tsx` | ✅ |
 | TC-SYS-01-03, -04 | US-SYSTEM-01-AC03, DEF-01 | C | Tải trang lỗi vì mất mạng: còn khung ngoài, có mạng thì tự tải tiếp; chỉ tải lại cả web khi có mạng mà vẫn lỗi | `apps/web/test/lazy-page.test.tsx` | ✅ |
 | TC-SYS-01-05 | US-SYSTEM-01-AC03, DEF-01, DEF-02 | Tay | Bản build, Chromium 390 px: cuộn xuống rồi tắt mạng → banner ở đầu khung nhìn; mở trang chưa tải → báo lỗi; có mạng lại → trang tự hiện (24/12/2026, Claude Code) | — | ✅ |
@@ -227,7 +228,7 @@ Các nhóm dưới đây trỏ tới bài kiểm thử cụ thể. Một bài t�
 | 25/12/2026 | Bình luận trong chuyến (`feat/f-s2-07-binh-luan`, F-S2-07, DEC-21) | `npm run lint && npm run typecheck && npm test && npm run build`, `npx prettier --check .`, `npm run test:emulator` | Lint, format, typecheck, build xanh. Test: shared 16/16, api 134/134, web 129/129 (tổng 279/279); Emulator 54/54 |
 | 25/12/2026 | Ghép in lịch trình và bình luận với bản có Tìm địa điểm | như trên, thêm Chromium 360 và 1280 px, hai tài khoản | Lint, typecheck, build xanh. Test: shared 16/16, api 138/138, web 140/140 (tổng 294), Emulator 55/55. Bản PDF A4 5 trang không cắt đôi hoạt động; gửi, báo lỗi 501 ký tự, xoá bình luận đạt |
 | 25/12/2026 | Lịch mẫu (F-S2-04, DEC-22) | như trên, Chromium 360 và 1280 px | Lint, typecheck, build xanh. Test: shared 16/16, api 139/139, web 141/141 (tổng 296), Emulator 57/57. Đi tay với AI giả: chuyến thứ hai mở lịch mẫu và áp dụng |
-| 25/12/2026 | Rời chuyến và mời thành viên ra (`feat/roi-chuyen`, DEC-24) | `npm run lint && npm run typecheck && npm test && npm run build`, `npx prettier --check .`, `npm run test:emulator` | Lint, format, typecheck, build xanh. Test: shared 16/16, api 139/139, web 147/147 (tổng 302/302); Emulator 62/62 |
+| 25/12/2026 | Rời chuyến và mời thành viên ra (`feat/roi-chuyen`, DEC-24) | `npm run lint && npm run typecheck && npm test && npm run build`, `npx prettier --check .`, `npm run test:emulator` | Lint, format, typecheck, build xanh. Test: shared 16/16, api 139/139, web 154/154 (tổng 309/309); Emulator 62/62 |
 
 SMTP, Gemini, Nominatim và ảnh bản đồ dùng dữ liệu hoặc dịch vụ mô phỏng. Đã kiểm tra cả trường hợp bản đồ không tải được. Chưa gửi thư thật, đo chất lượng lịch AI thật, xác minh QR bằng ngân hàng, deploy hay UAT.
 

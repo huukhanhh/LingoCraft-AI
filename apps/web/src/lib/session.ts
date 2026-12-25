@@ -1,5 +1,6 @@
 import type { GoogleSignInResponse } from '@trekmate/shared';
 import { api, ApiError, setTokenGetter } from './api-client';
+import { googleIdentityReady, loadGoogleIdentity, pickGoogleAccount } from './google-identity';
 
 /**
  * Phiên đăng nhập của SPA. Màn hình gọi các hàm ở đây, không import Firebase trực tiếp.
@@ -70,20 +71,33 @@ export async function login(email: string, password: string): Promise<LoginResul
 
 /** Tải sẵn SDK để cửa sổ Google mở ngay khi bấm; chờ tải lâu thì trình duyệt chặn cửa sổ. */
 export function prepareGoogle(): void {
+  loadGoogleIdentity();
   void Promise.all([import('firebase/auth'), loadAuth()]).catch(() => undefined);
 }
 
 export type GoogleResult = 'ok' | 'cancelled' | 'blocked' | 'locked' | 'network' | 'failed';
 
-/** Đăng nhập bằng Google (FR-33). Lần đầu thì API kích hoạt tài khoản, không cần OTP. */
-export async function loginWithGoogle(): Promise<GoogleResult> {
+/**
+ * Đăng nhập bằng Google (FR-33). Lần đầu thì API kích hoạt tài khoản, không cần OTP.
+ * `onChosen` chạy khi người dùng đã chọn xong tài khoản và cửa sổ Google đóng lại.
+ */
+export async function loginWithGoogle(onChosen?: () => void): Promise<GoogleResult> {
   const sdk = await import('firebase/auth');
   const auth = await loadAuth();
-  const provider = new sdk.GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
-  auth.languageCode = 'vi';
   try {
-    const { user } = await sdk.signInWithPopup(auth, provider);
+    let user;
+    if (googleIdentityReady()) {
+      const accessToken = await pickGoogleAccount();
+      onChosen?.();
+      const credential = sdk.GoogleAuthProvider.credential(null, accessToken);
+      ({ user } = await sdk.signInWithCredential(auth, credential));
+    } else {
+      const provider = new sdk.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      auth.languageCode = 'vi';
+      ({ user } = await sdk.signInWithPopup(auth, provider));
+      onChosen?.();
+    }
     const { customToken } = await api<GoogleSignInResponse>('/auth/google', { method: 'POST' });
     if (customToken) await sdk.signInWithCustomToken(auth, customToken);
     else await user.getIdToken(true);

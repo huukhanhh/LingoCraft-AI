@@ -11,7 +11,7 @@
 - Bản kiểm: commit [cf9c9e4](https://github.com/huukhanhh/LingoCraft-AI/commit/cf9c9e4), ngày 25/12/2026.
 - Test tự động: 296/296 đạt, thêm 57/57 trên Firebase Emulator.
 - 136/137 AC trong phạm vi đạt trên môi trường giả lập. AC còn lại chờ PO chọn kênh hỗ trợ.
-- 37 lỗi đã ghi nhận, 35 đã sửa và kiểm lại, DEF-37 đã sửa và chờ kiểm lại. Còn mở DEF-36 (Low).
+- 38 lỗi đã ghi nhận, 36 đã sửa và kiểm lại, DEF-38 đã sửa và chờ kiểm lại. Còn mở DEF-36 (Low).
 
 ## 1. Phạm vi
 
