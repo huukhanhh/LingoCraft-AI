@@ -73,7 +73,7 @@ CI: [lần chạy trên 6450582](https://github.com/huukhanhh/LingoCraft-AI/acti
 | US-BUDGET-02 | 6 | 6 | — |
 | US-BUDGET-03 | 7 | 7 | AC04 kiểm qua API |
 | US-BUDGET-04 | 5 | 5 | — |
-| US-BUDGET-05 | 6 | 6 | AC01: ứng dụng ngân hàng đọc được mã (25/12/2026). Mã do màn VietQR trên web thật tạo từ thông tin nhận tiền thật; người trả và số tiền 10.000 ₫ là giả lập trong trình duyệt |
+| US-BUDGET-05 | 6 | 6 | AC01, AC02 đạt trên web thật (25/12/2026): mã 10.000 ₫ từ quyết toán của hai thành viên, ứng dụng ngân hàng quét được. Mở mã từ phiên Organizer, chưa thử từ phiên người chuyển |
 | **Tổng** | **137** | **136 (99,3%)** | |
 
 ## 5. Kiểm theo luồng
@@ -85,7 +85,7 @@ Luồng lấy từ [prototype-screens.md](../02-design-system/prototype-screens.
 | FLOW-01 Đăng ký, xác minh, đăng nhập | Đạt | DEF-07 | Đi lại với hộp thư thật; lần chạy được gần nhất là bản trước PR #16 |
 | FLOW-02 Tạo chuyến, lịch trình, bản đồ | Đạt với AI và bản đồ giả | DEF-04, 05, 09, 10, 12, 19, 20, 26 | Lịch AI, tìm vị trí và bản đồ đã chạy; còn đi lại trọn luồng ở UAT |
 | FLOW-03 Mời bạn, chia việc | Đạt với hai phiên | DEF-11, 13, 14, 15 | Hai thiết bị khác mạng |
-| FLOW-04 Ngân sách, quyết toán | Đạt | DEF-03, 16, 17, 21, 23, 24, 25 | Ứng dụng ngân hàng đã đọc được mã. Chưa chạy trọn luồng: hai thành viên, khoản chi, quyết toán, mở mã (UAT-09, UAT-10) |
+| FLOW-04 Ngân sách, quyết toán | Đạt | DEF-03, 16, 17, 21, 23, 24, 25 | Đã chạy khoản chi, quyết toán, mở và quét VietQR từ phiên Organizer trên một máy, không chuyển tiền. Còn thử từ phiên người chuyển trên hai thiết bị (UAT-09, UAT-10) |
 | FLOW-05 Khoá tài khoản | Đạt | DEF-27 | Email báo khoá qua SMTP thật |
 
 ## 6. NFR

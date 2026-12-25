@@ -68,7 +68,7 @@ Các dòng **MVP** ghi nhận phần tích hợp trên nhánh `feat/trekmate-mvp
 | US-AUTH-06, US-COLLAB-02 | Done | Sửa hồ sơ và ảnh, danh sách thành viên và lời mời | Kiểm tra trên Firebase thật |
 | US-PLAN-03 | Done | Bản đồ OpenStreetMap, danh sách và đề xuất thứ tự tuyến theo khoảng cách đường chim bay | Ghim và ảnh bản đồ đạt trên domain thật (ea8e825) |
 | US-BUDGET-01…04 | Done | Hạn mức, cảnh báo, khoản chi, quyết toán | Kiểm tra trên Firebase thật |
-| US-BUDGET-05 | Done | Thông tin nhận tiền và VietQR | Ứng dụng ngân hàng đọc được mã. Luồng quyết toán với hai thành viên mới đạt trên Emulator, còn thử trên web thật ở UAT-09, UAT-10 |
+| US-BUDGET-05 | Done | Thông tin nhận tiền và VietQR | Đạt trên web thật từ phiên Organizer: khoản chi, quyết toán hai thành viên, quét mã bằng ứng dụng ngân hàng. Còn thử từ phiên người chuyển ở UAT-09, UAT-10 |
 | US-ADMIN-01 | In review, chờ thử email thật | Tìm tài khoản, khoá, mở khoá, email | Thử nhận thông báo qua SMTP |
 | US-ADMIN-02 | Done | Nhật ký chỉ đọc | Kiểm tra trên Firebase thật |
 | US-AUTH-04, US-TRIP-04 (sau MVP) | In review | Yêu cầu thư đặt lại mật khẩu qua Firebase và trang giới thiệu | Kiểm tra đường dẫn đặt lại mật khẩu trên domain thật |
