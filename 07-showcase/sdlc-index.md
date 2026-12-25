@@ -8,7 +8,7 @@ TrekMate giúp nhóm du lịch tự lên lịch, giao việc và quyết toán. 
 
 ## 1. Sản phẩm
 
-Bản đề xuất v1.0.0 chưa gắn thẻ. [Ghi chú](../06-release/release-notes.md) · [Cách chạy cục bộ](../05-development/dev-setup.md) · [Hướng dẫn](../06-release/user-guide.md) · [Video 47 giây](./demo.mp4). URL Production và ngày phát hành sẽ lấy từ [sổ triển khai](../06-release/README.md). Tài khoản đề xuất `organizer@example.test` và `member@example.test` chưa được cấp trên môi trường đích. Cấp tài khoản riêng và bàn giao thông tin truy cập trực tiếp.
+Bản đề xuất v1.0.0 chưa gắn thẻ. [Ghi chú](../06-release/release-notes.md) · [Cách chạy cục bộ](../05-development/dev-setup.md) · [Hướng dẫn](../06-release/user-guide.md) · [Video 78 giây](./demo.mp4). URL Production và ngày phát hành sẽ lấy từ [sổ triển khai](../06-release/README.md). Tài khoản đề xuất `organizer@example.test` và `member@example.test` chưa được cấp trên môi trường đích. Cấp tài khoản riêng và bàn giao thông tin truy cập trực tiếp.
 
 | Lịch theo ngày | Việc chung | Quyết toán |
 |---|---|---|
@@ -16,7 +16,7 @@ Bản đề xuất v1.0.0 chưa gắn thẻ. [Ghi chú](../06-release/release-no
 
 ### Kịch bản trình diễn 3 phút
 
-Dùng hai cửa sổ và chuyến Huế đã chuẩn bị. Đổi sang video nếu mất mạng. Video quay các màn đã có dữ liệu trên môi trường thử với Firebase Emulator, không ghi thao tác chuyển tiền hay phản hồi của người dùng thật.
+Dùng hai cửa sổ và chuyến Huế đã chuẩn bị. Đổi sang video nếu mất mạng. Video quay trên môi trường thử với Firebase Emulator, phản hồi AI và bản đồ là giả lập, không ghi thao tác chuyển tiền hay phản hồi của người dùng thật.
 
 | Thời gian | Người trình diễn thực hiện | Điều khán giả kiểm tra |
 |---|---|---|
@@ -56,7 +56,7 @@ Dùng hai cửa sổ và chuyến Huế đã chuẩn bị. Đổi sang video n�
 | 23 | T4 | Unit and Integration Test Results | [CI](https://github.com/huukhanhh/LingoCraft-AI/actions/runs/51758076516) · [Kết quả](../06-release/test-report.md) | Có | 262/262 |
 | 24 | T4 | Updated technical documentation | [Kỹ thuật](../05-development/README.md) · [Cấu hình](../05-development/deploy-vercel.md) | Có | Ghi cả chênh lệch cần phản hồi |
 | 25 | T5 | Test Execution Report | [Báo cáo](../06-release/test-report.md) | Một phần | Đã chạy trên môi trường giả lập. Còn kiểm trên web thật |
-| 26 | T5 | Defect Log | [Nhật ký lỗi](../06-release/defect-log.md) | Có | 35 lỗi được truy vết |
+| 26 | T5 | Defect Log | [Nhật ký lỗi](../06-release/defect-log.md) | Có | 36 lỗi được truy vết |
 | 27 | T5 | UAT Results | [Kịch bản](../06-release/uat-plan.md) · [Biên bản](../06-release/uat-result.md) | Thiếu | Chưa có kết quả thực tế và quyết định PO |
 | 28 | T5 | Deployed MVP | [Checklist triển khai](../06-release/deploy-checklist.md) | Một phần | Bản thử đang chạy trên web thật, chưa phát hành v1.0.0 |
 | 29 | T5 | Release Notes | [Ghi chú](../06-release/release-notes.md) | Có | Bản đề xuất của ứng viên, chưa gắn thẻ |

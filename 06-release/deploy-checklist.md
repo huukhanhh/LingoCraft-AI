@@ -27,7 +27,7 @@
 | ☐ | API có `GEMINI_API_KEY`, `GEMINI_MODEL` riêng cho Production, có giới hạn chi tiêu và cảnh báo 80% | Hai biến Gemini đã chạy được, tạo được lịch |
 | ☐ | Bản đồ: có dòng © OpenStreetMap, log `geocode` không có 403, 429 | Không cần khoá (DEC-15). Đạt trên ea8e825: 10 lượt tìm đều trả 200 |
 | ☐ | Không có biến Emulator trên hai project | Đã xem trên Vercel ngày 25/12/2026: không có trên cả hai project |
-| ☐ | Tài khoản Admin đầu tiên có claim `role: admin`, đặt bằng script | Có script, cách chạy ở [deploy-vercel.md](../05-development/deploy-vercel.md) §5 |
+| ☐ | Tài khoản Admin đầu tiên có claim `role: admin`, đặt bằng script | Đạt 25/12/2026: Admin vào được trang Quản trị. Cách đặt ở [deploy-vercel.md](../05-development/deploy-vercel.md) §5 |
 
 ## Deploy
 
@@ -44,7 +44,7 @@
 |---|---|---|
 | ☐ | [`/api/v1/health`](https://trekmate-eight.vercel.app/api/v1/health) trả `ok` | Đã trả `ok` |
 | ☐ | Đăng ký bằng hộp thư thử, nhận OTP, đăng nhập | Chưa thử lại; chạy được ở bản trước PR #16 |
-| ☐ | Tạo chuyến, mở lịch trình; tài khoản ngoài chuyến mở link chuyến bị chặn | Chưa kiểm trên web thật |
+| ☐ | Tạo chuyến, mở lịch trình; tài khoản ngoài chuyến mở link chuyến bị chặn | Tài khoản ngoài chuyến bị chặn (403), 25/12/2026 |
 | ☐ | Tạo một lịch AI, mở bản đồ | Lịch AI đã chạy ở bản 91b3c97; bản đồ đã chạy ở bản ea8e825 |
 | ☐ | Khoá một tài khoản thử: phiên cũ bị từ chối, có email báo | Chưa kiểm trên web thật |
 | ☐ | Chạy `node scripts/check-bundle-secrets.mjs apps/web/dist` trên bản build Production | CI đã chạy với bản build của CI |

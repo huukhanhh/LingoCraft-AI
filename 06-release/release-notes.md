@@ -50,6 +50,7 @@ Các giới hạn cần biết:
 - Tạo lịch AI có thể báo quá thời gian khi Gemini chậm. Cách vượt: thử lại sau, hoặc tự thêm hoạt động.
 - Lịch AI có thể ghi sai tên, sai địa chỉ hoặc gợi ý một nơi hai lần dưới tên khác (DEF-34). Cách vượt: xem lại trước khi bấm Áp dụng.
 - Vị trí địa điểm trong lịch AI hiện dần, khoảng 1 giây một nơi. Một số địa điểm nhỏ chưa có trên OpenStreetMap thì ghi "Chưa có vị trí" và không có ghim. Cách vượt: xem danh sách địa điểm.
+- Người bị khoá khi đang đăng nhập, tải lại trang thì về màn Đăng nhập mà chưa thấy lý do (DEF-36). Cách vượt: đăng nhập lại để thấy thông báo.
 - Màn tài khoản bị khoá chưa ghi kênh liên hệ hỗ trợ.
 - VietQR đã quét thử được bằng một ứng dụng ngân hàng, chưa thử với các ứng dụng khác. Kiểm tra kỹ tên và số tiền trước khi chuyển.
 - Quãng đường trên bản đồ tính theo đường thẳng.

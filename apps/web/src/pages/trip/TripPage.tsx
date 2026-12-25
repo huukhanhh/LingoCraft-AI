@@ -163,7 +163,7 @@ function WorkspacePage({ id }: { id: string }) {
           className="bg-brand-soft rounded-control flex items-center justify-between gap-3 px-4"
         >
           {message}
-          <button className="bare" onClick={() => announce('')}>
+          <button className="bare shrink-0" onClick={() => announce('')}>
             Đóng
           </button>
         </div>

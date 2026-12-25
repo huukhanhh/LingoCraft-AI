@@ -11,7 +11,7 @@
 - Bản kiểm: commit [6450582](https://github.com/huukhanhh/LingoCraft-AI/commit/6450582), ngày 25/12/2026.
 - Test tự động: 262/262 đạt, thêm 40/40 trên Firebase Emulator.
 - 136/137 AC trong phạm vi đạt trên môi trường giả lập. AC còn lại chờ PO chọn kênh hỗ trợ.
-- 35 lỗi đã ghi nhận, đều đã sửa và kiểm lại.
+- 36 lỗi đã ghi nhận, 35 đã sửa và kiểm lại. Còn mở DEF-36 (Low).
 
 ## 1. Phạm vi
 
@@ -56,8 +56,8 @@ CI: [lần chạy trên 6450582](https://github.com/huukhanhh/LingoCraft-AI/acti
 | US-AUTH-05 | 3 | 2 | AC01 thiếu kênh liên hệ hỗ trợ, chờ PO chọn |
 | US-AUTH-06 | 5 | 5 | AC04 kiểm qua API |
 | US-AUTH-07 | 3 | 3 | — |
-| US-ADMIN-01 | 6 | 6 | AC01, AC04 mới thấy nhánh gửi email lỗi, chưa thấy email gửi thành công |
-| US-ADMIN-02 | 3 | 3 | — |
+| US-ADMIN-01 | 6 | 6 | AC01, AC04 mới thấy nhánh gửi email lỗi, chưa thấy email gửi thành công. Web thật: Admin đăng nhập, xem danh sách và tìm được; tài khoản thường bị chặn; chưa khoá ai |
+| US-ADMIN-02 | 3 | 3 | Web thật: mở được nhật ký, còn trống vì chưa khoá ai |
 | US-SYSTEM-01 | 4 | 4 | — |
 | US-TRIP-01 | 4 | 4 | — |
 | US-TRIP-02 | 5 | 5 | — |
@@ -98,11 +98,11 @@ Luồng lấy từ [prototype-screens.md](../02-design-system/prototype-screens.
 | NFR-04 | Chênh lệch dự toán và thực chi ≤ 10% | [TBD: đo ở chuyến thử có ghi đủ chi phí] | So sánh theo chuyến | Chưa đo |
 | NFR-05 | CSAT ≥ 85% | [TBD: đo ở UAT] | [Phiếu cuối buổi](./uat-plan.md) | Chưa đo |
 | NFR-06 | ≤ 1.800.000 VNĐ; 5 lượt AI mỗi người mỗi ngày | Hạn mức lượt và dùng lại kết quả trong 24 giờ đạt trên Emulator. Chi phí [TBD: đo ở hoá đơn Google Cloud] | Test Emulator | Một phần |
-| NFR-07 | Secret chỉ ở server; API kiểm tra tư cách thành viên | CI không thấy secret trong bundle; người ngoài chuyến nhận 403. Web thật (fd555c4, 25/12/2026): không có token nhận 401 ở `/me`, `/trips`, `/trips/:id`, `/admin/users`; mã chuyến không tồn tại nhận 403; đọc thẳng Firestore khi chưa đăng nhập nhận 403 ở 6 collection; 5 file JS không có secret. [TBD: tài khoản thật ngoài một chuyến có thật] | CI, test Emulator, Chrome | Đạt, còn một ca trên web thật |
+| NFR-07 | Secret chỉ ở server; API kiểm tra tư cách thành viên | CI không thấy secret trong bundle; người ngoài chuyến nhận 403. Web thật (fd555c4, 25/12/2026): không có token nhận 401 ở `/me`, `/trips`, `/trips/:id`, `/admin/users`; mã chuyến không tồn tại nhận 403; đọc thẳng Firestore khi chưa đăng nhập nhận 403 ở 6 collection; 5 file JS không có secret. Tài khoản thật ngoài chuyến mở link quyết toán của một chuyến có thật nhận 403, không lộ dữ liệu | CI, test Emulator, Chrome | Đạt |
 | NFR-08 | Tài khoản bị khoá bị từ chối ngay ở mọi API | Token cũ nhận 403. [TBD: lặp lại trên web thật] | Test Emulator | Đạt trên Emulator |
 | NFR-09 | Đồng bộ công việc ≤ 5 giây | 44–101 ms trên Emulator. Firebase thật (fd555c4, 25/12/2026): 1,08–1,16 giây trong 4 lần đổi trạng thái giữa hai tab cùng tài khoản. Sau khi chuyển API sang Singapore (c244228): 440–563 ms | Hai trình duyệt, hai tab Chrome | Đạt |
 | NFR-10 | Dùng được ở 360 px, zoom 200%, trên Chrome, Edge, Safari | 21 màn không tràn ngang ở 360 px, 640 px (tương đương zoom 200% trên màn 1280 px) và 1280 px. [TBD: Edge, Safari] | Playwright, Chromium | Một phần |
-| NFR-11 | Tương phản WCAG AA; dialog dùng được bằng bàn phím | axe-core không báo vi phạm A, AA nào trên 21 màn. Chưa đo màn tài khoản bị khoá. Chỉ dùng bàn phím (Chromium 1280 px, 25/12/2026): làm được 21 thao tác, hộp xác nhận mở 5 lần, đồng ý 4 và huỷ 1 đều đúng. [TBD: bàn phím ở quyết toán, VietQR, màn Admin] | axe-core 4.14.1, đi tay | Một phần |
+| NFR-11 | Tương phản WCAG AA; dialog dùng được bằng bàn phím | axe-core không báo vi phạm A, AA nào trên 21 màn. Quyết toán và màn tài khoản bị khoá: 0 vi phạm ở 360 và 1280 px; tương phản 3 dòng chữ trên nền chuyển màu ở 1280 px axe không tự tính được. Chỉ dùng bàn phím (Chromium 1280 px, 25/12/2026): làm được 21 thao tác, hộp xác nhận mở 5 lần, đồng ý 4 và huỷ 1 đều đúng. Quyết toán, nhập thông tin nhận tiền, VietQR với 5 nút sao chép, Quản trị và màn bị khoá cũng dùng được, viền focus đủ. [TBD: xem bằng mắt 3 dòng chữ trên nền chuyển màu] | axe-core 4.14.1, đi tay | Đạt, còn xem 3 dòng chữ |
 | NFR-12 | Log mỗi lần gọi AI, Maps và thao tác Admin; không có dữ liệu nhạy cảm | Có log cho lịch AI, từng lần tìm vị trí, thao tác Admin; Tester đã rà log của API chạy thử với dịch vụ giả; test xác nhận không có mật khẩu, OTP. Log `ai-plan` trên web thật không có ghi chú, tên địa điểm hay email. Log `geocode` trên web thật (10 dòng) chỉ có mã chuyến, thời gian, trạng thái. [TBD: log Admin thật] | Test, rà mã, Vercel Logs | Đạt một phần trên web thật |
 
 ## 7. Lỗi
@@ -112,8 +112,8 @@ Luồng lấy từ [prototype-screens.md](../02-design-system/prototype-screens.
 | Critical | 1 | 1 | 0 |
 | High | 4 | 4 | 0 |
 | Medium | 16 | 16 | 0 |
-| Low | 14 | 14 | 0 |
-| **Tổng** | **35** | **35** | **0** |
+| Low | 15 | 14 | 1 |
+| **Tổng** | **36** | **35** | **1** |
 
 Chi tiết: [Defect Log](./defect-log.md).
 
@@ -124,4 +124,4 @@ Chi tiết: [Defect Log](./defect-log.md).
 1. Tester nhận thử email khoá tài khoản.
 2. PO chọn kênh hỗ trợ cho màn tài khoản bị khoá.
 3. Nhóm chạy [UAT](./uat-plan.md), PO ghi quyết định vào [uat-result.md](./uat-result.md).
-4. Tester kiểm NFR-08 và phần còn lại của NFR-07 trên web thật.
+4. Tester kiểm NFR-08 trên web thật.

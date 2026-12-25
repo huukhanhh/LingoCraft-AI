@@ -6,7 +6,7 @@
 
 ## TL;DR
 
-- 35 lỗi: 1 Critical, 4 High, 16 Medium, 14 Low. **Không còn lỗi nào `Open`.** Cả 35 lỗi đã sửa và kiểm lại. Lỗi mới mở từ DEF-36.
+- 36 lỗi: 1 Critical, 4 High, 16 Medium, 15 Low. 35 lỗi đã sửa và kiểm lại. **Còn `Open`: DEF-36 (Low)**, ghi ở Known Issues. Lỗi mới mở từ DEF-37.
 - DEF-01…27 do Tester tìm khi đối chiếu AC. DEF-28 tìm thấy khi rà mã, DEF-29…31 đã sửa trước đợt đối chiếu; cả bốn ghi lần đầu ở [PR #14](https://github.com/huukhanhh/LingoCraft-AI/pull/14).
 - Chưa có lỗi từ người dùng vì chưa chạy UAT.
 
@@ -53,6 +53,7 @@ Mã TC tra ở [test-cases.md](../05-development/test-cases.md) §2.
 | DEF-33 | Gemini thật trả lời quá 20 giây, không tạo được lịch 3 ngày | US-PLAN-01, NFR-01 | High | Verified | [#25](https://github.com/huukhanhh/LingoCraft-AI/pull/25) | TC-PLAN-01-18, -19, -20 | Tester |
 | DEF-34 | Lịch AI có ngày chỉ 1–2 hoạt động, lặp địa điểm, sai tên | US-PLAN-01-AC01 | Medium | Verified | [#26](https://github.com/huukhanhh/LingoCraft-AI/pull/26) | TC-PLAN-01-21, -22, -23 | Tester |
 | DEF-35 | Sửa ngày chuyến xong, tiêu đề còn hiện ngày cũ gần 2 giây | US-TRIP-02 | Low | Verified | [#27](https://github.com/huukhanhh/LingoCraft-AI/pull/27) | TC-TRIP-02-11, TC-TRIP-03-08 | Tester |
+| DEF-36 | Bị khoá khi đang đăng nhập, tải lại trang thì về Đăng nhập mà không nói lý do | US-AUTH-05, US-ADMIN-01 | Low | Open | | | Tester |
 
 ## 2. Tái hiện, mong đợi
 
@@ -145,6 +146,12 @@ Mọi lỗi tái hiện bằng tài khoản `@example.test` hoặc dữ liệu g
 1. Mở Tổng quan, bấm **Sửa thông tin chuyến**, đổi ngày rồi bấm **Lưu thay đổi**.
 2. Thực tế: form đóng sau 1,4 giây nhưng tiêu đề hiện ngày cũ tới giây 3,2. Mong đợi: form đóng khi ngày mới đã hiện.
 3. Kiểm lại trên commit fd555c4, hai lần: ngày mới hiện ở giây 3,7 và 2,3, form đóng sau đó ở giây 4,8 và 3,2.
+
+**DEF-36.** Máy test với Firebase Emulator, Chromium, 25/12/2026, gặp 3/3 lần.
+
+1. Người dùng đang đăng nhập. Admin khoá tài khoản đó. Người dùng tải lại trang.
+2. Thực tế: về màn Đăng nhập, không báo lý do. Mong đợi: tới màn báo tài khoản bị khoá. Đăng nhập lại thì báo khoá đúng (3/3), nên không vi phạm AC.
+3. Nguyên nhân: khi khôi phục phiên, Firebase SDK nhận lỗi `user-disabled` rồi tự xoá phiên và không báo lỗi cho ứng dụng. Muốn sửa phải tự đọc phiên đã lưu trước SDK, chưa đáng so với mức ảnh hưởng.
 
 ## 3. Quy tắc cập nhật
 
