@@ -81,7 +81,7 @@ Dùng khi bạn chưa biết đi đâu, ăn gì. Chỉ người tổ chức làm
 3. Đổi **Khu vực** nếu chuyến đi qua nhiều nơi. Gõ tên hoặc tên đường để lọc.
 4. Bấm **＋ Thêm**. Hoạt động nằm trong lịch của ngày đó, bạn vào **Sửa** để đặt giờ.
 
-Danh sách chưa có giá và giờ mở cửa, nên kiểm tra lại trước khi đi.
+Danh sách chưa có giá và giờ mở cửa, và vài nơi ít tên tuổi có thể ghim lệch chỗ, nên kiểm tra lại trước khi đi.
 
 ### Xem bản đồ và thứ tự đi
 

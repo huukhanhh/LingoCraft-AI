@@ -185,7 +185,7 @@ function PlaceList({ area, places, day }: { area: string; places: SuggestedPlace
         <a href="https://overturemaps.org" target="_blank" rel="noreferrer">
           Overture Maps
         </a>
-        , lọc tự động, chưa có giá. Hãy kiểm tra giờ mở cửa trước khi đi.
+        , lọc tự động, chưa có giá. Hãy kiểm tra vị trí và giờ mở cửa trước khi đi.
       </small>
     </>
   );

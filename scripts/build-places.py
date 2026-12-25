@@ -165,6 +165,10 @@ LANDMARKS = {
     "ben ninh kieu": (10.0337, 105.788), "cho noi cai rang": (10.003, 105.745), "mui ca mau": (8.61, 104.73),
     "dao hai tac": (10.17, 104.33), "bien do son": (20.71, 106.79), "dong phong nha": (17.582, 106.283),
     "ky co": (13.86, 109.29), "eo gio": (13.888, 109.295), "nui ba den": (11.375, 106.17),
+    "bai dai cam ranh": (12.09, 109.19), "dao bich dam": (12.20, 109.32), "ga suoi kiet": (11.0, 107.72),
+    "dao binh hung": (11.78, 109.13), "dao binh ba": (11.84, 109.24), "cau kinh bach long": (20.79, 104.66),
+    "fansipan peak": (22.303, 103.775), "fansipan peak 3143m": (22.303, 103.775),
+    "dao bich dam nha trang": (12.20, 109.32), "dao binh ba cam ranh": (11.84, 109.24),
     "bien ho": (14.048, 108.0), "mieu ba chua xu nui": (10.6815, 105.0805), "bao tang quang ninh": (20.9505, 107.102),
 }  # fmt: skip
 # Nơi bán hàng, dịch vụ bị gắn nhầm nhãn quán ăn, cà phê, khách sạn
@@ -175,7 +179,8 @@ NOT_VENUE = re.compile(
     r"|dai ly|phan phoi|tap hoa|van phong|cho thue|thue xe|taxi|tour|travel|ve may bay|truong|trung tam|kidzone"
     r"|phong kham|nha thuoc|my pham|thoi trang|hoc vien|tuyen dung|gia si|combo|chung cu|dat nen|hoi nhom|thpt|thcs|mam non"
     r"|tham my|nail|trip|nha sach|sieu thi|gaming|games?|cyber\w*|phong may|net|nha xe|xe ghep|lai xe|o ?to|tinh xa"
-    r"|giay in|cho xe|sach|dien thoai|the gioi di dong|bao tri|cam do|vang bac|ka ra oke|billiards?|bida|xe may|cho ve|ve bong da)\b"
+    r"|giay in|cho xe|sach|dien thoai|the gioi di dong|bao tri|cam do|vang bac|ka ra oke|billiards?|bida|xe may|cho ve|ve bong da|anh ngu|ngoai ngu|sua xe"
+    r"|xe (noi bai|dien|dap|xuan thong)|decal|tattoo|cau lac bo|yoga)\b"
 )
 GENERIC = {
     "cong vien", "pho di bo", "hai dang", "cao nguyen", "dien bien phu", "ho chi minh", "hang de", "lang xua",
@@ -361,7 +366,8 @@ def main(release: str) -> None:
                         "lng": r["lng"],
                         "row": [
                             r["id"],
-                            name,
+                            # Overture ghi thác ở biên giới bằng tên phía Trung Quốc
+                            "Thác Bản Giốc" if key == "thac duc thien" else name,
                             "" if len(street) > 80 or JUNK.search(street) or plain(street) == key else street,
                             round(r["lat"], 5),
                             round(r["lng"], 5),
