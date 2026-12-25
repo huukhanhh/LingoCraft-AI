@@ -79,7 +79,7 @@ Production **bắt buộc** đủ biến SMTP: thiếu thì API dừng khi khở
 | Biến | Giá trị |
 |---|---|
 | `VITE_FIREBASE_CONFIG` | JSON **một dòng** từ bước 1.6, ví dụ `{"apiKey":"AIza…","authDomain":"trekmate-prod.firebaseapp.com","projectId":"trekmate-prod","appId":"1:…"}` |
-| `VITE_GOOGLE_CLIENT_ID` | Tuỳ chọn, chỉ đặt cho Production. Client ID loại Web ở [Google Cloud → Clients](https://console.cloud.google.com/auth/clients) của project Firebase. **Trước khi đặt**, thêm domain web (dạng `https://…`, không có `/` cuối) vào **Authorised JavaScript origins** của client đó. Có biến này thì cửa sổ đăng nhập mở thẳng trang Google; bỏ trống thì đi qua trang của Firebase |
+| `VITE_GOOGLE_CLIENT_ID` | Tuỳ chọn, chỉ đặt cho Production. Client ID loại Web ở [Google Cloud → Clients](https://console.cloud.google.com/auth/clients) của project Firebase. **Trước khi đặt**, thêm `https://<domain web>/auth/google` vào **Authorised redirect URIs** của client đó. Có biến này thì nút Google chuyển thẳng sang trang Google; bỏ trống thì mở cửa sổ của Firebase |
 
 Biến `VITE_*` nằm trong bundle trình duyệt: **không** đặt khoá Gemini, SMTP, service account ở project web.
 
@@ -152,7 +152,7 @@ Kiểm kỹ email trước khi thêm `--confirm`: chưa có lệnh gỡ quyền 
 | Đăng ký báo "Tài khoản đã tạo nhưng chưa gửi được…" | Sai `SMTP_USER` / `SMTP_PASS`, hoặc chưa bật xác minh 2 bước | Tạo lại App Password, sửa biến, Redeploy api; bấm **Gửi lại mã** sau đó |
 | Đăng ký báo "Hệ thống đang gặp sự cố" | Service account sai project, hoặc chưa tạo Firestore | Xem **Logs** của project api; kiểm `FIREBASE_SERVICE_ACCOUNT` đúng `trekmate-prod` |
 | Màn Xác minh báo "Bạn cần đăng nhập để xác minh" | `VITE_FIREBASE_CONFIG` thiếu hoặc sai | Sửa biến ở project web, Redeploy web (biến `VITE_*` chỉ có hiệu lực sau khi build lại) |
-| Cửa sổ Google báo `origin_mismatch` | Domain web chưa có trong Authorised JavaScript origins | Thêm domain rồi chờ vài phút, hoặc xoá `VITE_GOOGLE_CLIENT_ID` và Redeploy để dùng lại cửa sổ của Firebase |
+| Trang Google báo `redirect_uri_mismatch` | `https://<domain web>/auth/google` chưa có trong Authorised redirect URIs, hoặc vừa thêm và Google chưa áp dụng (5 phút tới vài giờ) | Thêm rồi chờ. Cần ngay thì xoá `VITE_GOOGLE_CLIENT_ID` và Redeploy để dùng lại cửa sổ của Firebase |
 | Đăng nhập đúng mà báo sai | Chưa bật Email/Password trong Firebase Authentication | Bước 1.2 |
 | Bấm Đăng ký không có gì xảy ra, Console trình duyệt báo `auth/invalid-api-key` | Dán thiếu hoặc sai `apiKey` | Chép lại `firebaseConfig` ở bước 1.6 |
 

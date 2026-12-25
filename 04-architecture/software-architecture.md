@@ -190,7 +190,7 @@ flowchart LR
 | Biến môi trường | Ở đâu | Dùng cho |
 |---|---|---|
 | `VITE_FIREBASE_CONFIG` | web | Firebase JS SDK (không phải secret) |
-| `VITE_GOOGLE_CLIENT_ID` | web | Mở thẳng cửa sổ Google (công khai, tuỳ chọn) |
+| `VITE_GOOGLE_CLIENT_ID` | web | Chuyển thẳng sang trang Google (công khai, tuỳ chọn) |
 | `FIREBASE_SERVICE_ACCOUNT` | api | Admin SDK; bắt buộc ở production (JSON một dòng) |
 | `FIREBASE_PROJECT_ID`, `FIREBASE_AUTH_EMULATOR_HOST`, `FIRESTORE_EMULATOR_HOST` | api | Chạy với Emulator ở máy và CI; production cấm biến Emulator (US-SETUP-02) |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | api | ai-contract §2 |
