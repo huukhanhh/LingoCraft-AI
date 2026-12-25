@@ -5,7 +5,7 @@ import { api, ApiError, dropPrefetched, prefetch } from '../lib/api-client';
 import { currentEmail } from '../lib/session';
 import {
   markActiveSession,
-  clearActiveSessionMark,
+  hadActiveSession,
   forget,
   remember,
   SessionContext,
@@ -54,7 +54,7 @@ export function RequireActive() {
       setOwner(email);
       if (!email) {
         remember(here.current);
-        const to = clearActiveSessionMark() ? '/auth/account-status?reason=ended' : '/auth/login';
+        const to = hadActiveSession() ? '/auth/account-status?reason=ended' : '/auth/login';
         return done({ kind: 'redirect', to });
       }
       const profile = api<MeResponse>('/me');

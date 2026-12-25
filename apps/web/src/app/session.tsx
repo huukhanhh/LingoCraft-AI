@@ -19,13 +19,19 @@ export function markActiveSession() {
   }
 }
 
-export function clearActiveSessionMark(): boolean {
+export function hadActiveSession(): boolean {
   try {
-    const marked = localStorage.getItem(ACTIVE_MARK) === '1';
-    localStorage.removeItem(ACTIVE_MARK);
-    return marked;
+    return localStorage.getItem(ACTIVE_MARK) === '1';
   } catch {
     return false;
+  }
+}
+
+export function clearActiveSessionMark() {
+  try {
+    localStorage.removeItem(ACTIVE_MARK);
+  } catch {
+    // Khi trình duyệt chặn lưu trữ, vẫn cho phép đăng xuất.
   }
 }
 
@@ -81,7 +87,6 @@ export function SessionEvents() {
       const inside = /^\/(app|admin)(\/|$)/.test(pathname);
       // Vừa bấm Đăng xuất: màn đang mở gọi API không còn phiên, không phải là hết hạn
       if (!locked && inside && !owner) return;
-      clearActiveSessionMark();
       if (locked) forget();
       else remember(pathname + search, inside ? owner : null);
       void signOut().catch(() => undefined);

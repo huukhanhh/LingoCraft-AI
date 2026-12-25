@@ -25,7 +25,8 @@ export function AccountStatusPage() {
   const [params] = useSearchParams();
   const reason = params.get('reason');
   useEffect(() => {
-    if (reason === 'expired' || reason === 'locked') clearActiveSessionMark();
+    // Chỉ xoá khi đã hiện thông báo, tránh mất lý do nếu tải lại giữa lúc chuyển trang.
+    if (reason === 'expired' || reason === 'locked' || reason === 'ended') clearActiveSessionMark();
   }, [reason]);
   if (reason !== 'expired' && reason !== 'locked' && reason !== 'ended')
     return <Navigate to="/auth/login" replace />;

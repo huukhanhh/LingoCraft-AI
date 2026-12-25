@@ -287,3 +287,21 @@ it('TC-AUTH-05-18: /me trả nhanh thì không báo chậm kể cả sau 8 giây
   await act(() => vi.advanceTimersByTimeAsync(9000));
   expect(screen.queryByText(slow)).toBeNull();
 });
+
+it('TC-AUTH-05-20: tải lại trước khi màn thông báo xuất hiện vẫn báo mất phiên', async () => {
+  await previouslyActive();
+  const view = render(
+    <MemoryRouter initialEntries={['/app/trips']}>
+      <Routes>
+        <Route element={<RequireActive />}>
+          <Route path="/app/trips" element={<p>Chuyến</p>} />
+        </Route>
+        <Route path="/auth/account-status" element={<p>Đang chuyển trang</p>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+  await screen.findByText('Đang chuyển trang');
+  view.unmount();
+  visit();
+  expect(await screen.findByRole('heading', { name: ended })).toBeVisible();
+});
