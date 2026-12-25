@@ -8,8 +8,8 @@
 
 - **Chưa đủ điều kiện phát hành v1.0.0.** Chưa chạy UAT.
 - Lịch AI đã chạy với Gemini thật: 8 lịch từ 2 đến 7 ngày, mỗi lịch mất 2,8–10,9 giây.
-- Bản kiểm: commit [6450582](https://github.com/huukhanhh/LingoCraft-AI/commit/6450582), ngày 25/12/2026.
-- Test tự động: 262/262 đạt, thêm 40/40 trên Firebase Emulator.
+- Bản kiểm: commit [cf9c9e4](https://github.com/huukhanhh/LingoCraft-AI/commit/cf9c9e4), ngày 25/12/2026.
+- Test tự động: 296/296 đạt, thêm 57/57 trên Firebase Emulator.
 - 136/137 AC trong phạm vi đạt trên môi trường giả lập. AC còn lại chờ PO chọn kênh hỗ trợ.
 - 37 lỗi đã ghi nhận, 35 đã sửa và kiểm lại, DEF-37 đã sửa và chờ kiểm lại. Còn mở DEF-36 (Low).
 
@@ -25,21 +25,21 @@
 |---|---|---|
 | CI trên GitHub | Test tự động, quét secret trong bundle | Cả Firebase Emulator |
 | Máy kiểm thử, 24/12/2026 | Đối chiếu AC, đo giao diện | Chromium, 360, 390 và 1280 px; Firebase Emulator; AI, dịch vụ bản đồ, email là bản giả |
-| Web thật [trekmate-web-chi.vercel.app](https://trekmate-web-chi.vercel.app), API [trekmate-eight.vercel.app](https://trekmate-eight.vercel.app/api/v1/health) | Health, bundle, form hồ sơ khi đã đăng nhập (commit 884bfd8); lịch AI với Gemini thật (commit 91b3c97, acb271d); sửa thông tin chuyến, dùng lại lịch AI đã tạo (commit fd555c4); mở tổng quan, lịch trình, công việc với giao diện mới (commit 68bcdb3); tìm vị trí, bản đồ OpenStreetMap, tốc độ mở chuyến (commit c244228, ea8e825); lịch AI với prompt hiện tại, danh sách lịch đã tạo (commit ea8e825, 6450582) | Chrome. Đăng ký nhận OTP và đăng nhập đã chạy với hộp thư thật ở bản trước PR #16, chưa thử lại trên bản hiện tại |
+| Web thật [trekmate-web-chi.vercel.app](https://trekmate-web-chi.vercel.app), API [trekmate-eight.vercel.app](https://trekmate-eight.vercel.app/api/v1/health) | Health, bundle, form hồ sơ khi đã đăng nhập (commit 884bfd8); lịch AI với Gemini thật (commit 91b3c97, acb271d); sửa thông tin chuyến, dùng lại lịch AI đã tạo (commit fd555c4); mở tổng quan, lịch trình, công việc với giao diện mới (commit 68bcdb3); tìm vị trí, bản đồ OpenStreetMap, tốc độ mở chuyến (commit c244228, ea8e825); lịch AI với prompt hiện tại, danh sách lịch đã tạo (commit ea8e825, 6450582); đăng nhập Google, link chỉ để xem, tìm địa điểm, in lịch trình, bình luận (commit bb83a79, dbad984, e4134bb, 3ed59ca) | Chrome. Đăng ký nhận OTP và đăng nhập đã chạy với hộp thư thật ở bản trước PR #16, chưa thử lại trên bản hiện tại |
 
-Vai trò người kiểm: Tester. Các đợt đối chiếu AC chạy trên commit 97f1e39, 2a89575 và 1aa8ec0; phần sửa sau đó được kiểm lại theo từng lỗi, không đi lại toàn bộ AC trên commit 6450582. Đợt kiểm bổ sung trên commit 0113515 đi thử bằng trình duyệt US-AUTH-03-AC03…05, US-BUDGET-01-AC02, US-BUDGET-05-AC05, US-COLLAB-01-AC05 và AC06.
+Vai trò người kiểm: Tester. Các đợt đối chiếu AC chạy trên commit 97f1e39, 2a89575 và 1aa8ec0; phần sửa sau đó được kiểm lại theo từng lỗi, không đi lại toàn bộ AC trên commit cf9c9e4. Đợt kiểm bổ sung trên commit 0113515 đi thử bằng trình duyệt US-AUTH-03-AC03…05, US-BUDGET-01-AC02, US-BUDGET-05-AC05, US-COLLAB-01-AC05 và AC06.
 
 ## 3. Kết quả tự động
 
 | Phần | Số test | Đạt | Lỗi |
 |---|---:|---:|---:|
 | `packages/shared` | 16 | 16 | 0 |
-| `apps/api` | 129 | 129 | 0 |
-| `apps/web` | 117 | 117 | 0 |
-| **Tổng** | **262** | **262** | **0** |
-| Firebase Emulator | 40 | 40 | 0 |
+| `apps/api` | 139 | 139 | 0 |
+| `apps/web` | 141 | 141 | 0 |
+| **Tổng** | **296** | **296** | **0** |
+| Firebase Emulator | 57 | 57 | 0 |
 
-CI: [lần chạy trên 6450582](https://github.com/huukhanhh/LingoCraft-AI/actions/runs/51758076516).
+CI: [lần chạy trên cf9c9e4](https://github.com/huukhanhh/LingoCraft-AI/actions/runs/51800904981).
 
 ## 4. Phủ AC
 

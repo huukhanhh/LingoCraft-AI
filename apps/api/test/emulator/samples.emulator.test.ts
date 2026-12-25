@@ -103,8 +103,11 @@ it('TC-PLAN-01-43 (DEC-22): lịch có thông tin riêng không thành mẫu; kh
   expect((await db.collection('planSamples').get()).empty).toBe(true);
 
   const binh = await organizer();
+  const own = await binh.trip();
+  await own.generate();
+  // Đã có trong "Lịch đã tạo" của chuyến này nên không hiện thành mẫu nữa
+  expect(await own.samples()).toEqual([]);
   const trip = await binh.trip();
-  await trip.generate();
   const [sample] = await trip.samples();
   const short = await binh.trip({ endDate: '2027-05-03' });
   expect(await short.samples()).toEqual([]);

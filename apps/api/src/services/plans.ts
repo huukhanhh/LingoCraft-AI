@@ -5,6 +5,7 @@ import {
   vietnamDate,
   type PastPlan,
   type PlanInput,
+  type Preferences,
   type Trip,
   type Activity,
   type PlanResponse,
@@ -83,9 +84,18 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
         })
         .slice(0, HISTORY);
     },
+    /** Ẩn mẫu cùng lựa chọn với một lịch trong "Lịch đã tạo", vì đó thường là chính lịch ấy. */
     async samples() {
-      const data = requireData<Trip>(await trip.get());
-      return listSamples(db, { destination: data.destination, days: dayCount(data) });
+      const [current, plans] = await Promise.all([trip.get(), this.list()]);
+      const data = requireData<Trip>(current);
+      const choice = ({ pace, interests }: Preferences) => [pace, ...interests.toSorted()].join();
+      const seen = new Set(
+        plans
+          .map((p) => p.options)
+          .flatMap((o) => (o.note || o.budgetPerPerson ? [] : [choice(o)])),
+      );
+      const target = { destination: data.destination, days: dayCount(data) };
+      return (await listSamples(db, target)).filter((sample) => !seen.has(choice(sample)));
     },
     /** Mở một lịch mẫu thành bản xem trước của người này. Không gọi Gemini, không tốn lượt. */
     async openSample(sampleId: string): Promise<PlanResponse> {

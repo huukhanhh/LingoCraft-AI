@@ -149,7 +149,7 @@ flowchart LR
 - **14c:** không ghi đè hoạt động vừa bị sửa tên địa điểm hoặc xoá trong lúc tìm.
 
 ### 12c, 12d. Lịch mẫu (F-S2-04, DEC-22)
-- **12c:** tối đa 6 mục mới nhất, mỗi mục `{ id, pace, interests, activities }` (`activities` là số hoạt động).
+- **12c:** tối đa 6 mục mới nhất, bỏ mục cùng nhịp độ và sở thích với một lịch trong 12b, mỗi mục `{ id, pace, interests, activities }` (`activities` là số hoạt động).
 - **12d:** tạo một `aiRequests` ở trạng thái `succeeded` cho người gọi, chi phí nhân theo số người của chuyến; trả như #13. Sau đó dùng 14, 14b như lịch AI thường. Không gọi Gemini, không trừ lượt. Gọi lại thì trả bản cũ.
 - **Lỗi:** mẫu hết hạn, khác điểm đến hoặc số ngày → `not-found` 404.
 
