@@ -21,8 +21,25 @@ export function setTokenGetter(fn: TokenGetter): void {
   getToken = fn;
 }
 
+const early = new Map<string, Promise<unknown>>();
+
+/** Gọi trước một GET. Lần `api(path)` kế tiếp lấy kết quả này, chỉ dùng một lần. */
+export function prefetch(path: string): void {
+  const answer = request(path);
+  answer.catch(() => {}); // lỗi được báo ở màn hình gọi `api(path)`
+  early.set(path, answer);
+}
+export const dropPrefetched = () => early.clear();
+
 /** Gọi `/api/v1/<path>`. Ném ApiError khi lỗi; mất mạng → code `internal`, status 0. */
-export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+export function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const ready = init ? undefined : early.get(path);
+  if (!ready) return request<T>(path, init);
+  early.delete(path);
+  return ready as Promise<T>;
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   const token = await getToken();
