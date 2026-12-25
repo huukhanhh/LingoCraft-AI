@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '../src/app/routes';
 import { safeNextPath } from '../src/lib/next-path';
 import { currentEmail, login, loginWithGoogle, signOut } from '../src/lib/session';
@@ -14,6 +14,9 @@ vi.mock('../src/lib/session', () => ({
   prepareGoogle: vi.fn(),
   loginWithGoogle: vi.fn(async () => 'ok'),
 }));
+
+// Mỗi ca đăng nhập bắt đầu trong một trình duyệt riêng.
+afterEach(() => localStorage.clear());
 
 /** AUTH-01 (US-AUTH-01) và chặn route /app/* theo trạng thái tài khoản. */
 const me = (status: string) => ({

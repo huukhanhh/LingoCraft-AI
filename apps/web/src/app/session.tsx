@@ -7,6 +7,34 @@ import { Avatar, useScreenFocus } from '../components/ui';
 
 export const dashboard = '/app/trips';
 
+// DEF-36. Chỉ dùng để chọn thông báo khi SDK không khôi phục được phiên.
+// Không lưu danh tính, không dùng cờ này để cấp quyền.
+const ACTIVE_MARK = 'trekmate.hadActiveSession';
+
+export function markActiveSession() {
+  try {
+    localStorage.setItem(ACTIVE_MARK, '1');
+  } catch {
+    // Trình duyệt chặn lưu trữ vẫn có thể dùng phiên hiện tại.
+  }
+}
+
+export function hadActiveSession(): boolean {
+  try {
+    return localStorage.getItem(ACTIVE_MARK) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function clearActiveSessionMark() {
+  try {
+    localStorage.removeItem(ACTIVE_MARK);
+  } catch {
+    // Khi trình duyệt chặn lưu trữ, vẫn cho phép đăng xuất.
+  }
+}
+
 /** Quá chừng này thì người dùng đã sang việc khác, đăng nhập xong nên vào danh sách chuyến. */
 const RETURN_MS = 30 * 60_000;
 const isInvite = (path: string) => path.startsWith('/invite/');
@@ -103,6 +131,7 @@ export function Workspace({ children }: { children: ReactNode }) {
             <button
               className="bare"
               onClick={async () => {
+                clearActiveSessionMark();
                 forget();
                 setOwner(null);
                 await signOut();

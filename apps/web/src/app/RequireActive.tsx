@@ -3,7 +3,15 @@ import { Navigate, Outlet, useLocation } from 'react-router';
 import type { MeResponse } from '@trekmate/shared';
 import { api, ApiError, dropPrefetched, prefetch } from '../lib/api-client';
 import { currentEmail } from '../lib/session';
-import { forget, remember, SessionContext, setOwner, Workspace } from './session';
+import {
+  markActiveSession,
+  hadActiveSession,
+  forget,
+  remember,
+  SessionContext,
+  setOwner,
+  Workspace,
+} from './session';
 import { Loading, Notice } from '../components/ui';
 
 type Gate =
@@ -32,6 +40,8 @@ export function RequireActive() {
   const opened = useRef(false);
   const reload = useCallback(async () => {
     const ticket = ++version.current;
+    if (!opened.current)
+      setGate((previous) => (previous.kind === 'error' ? { kind: 'loading' } : previous));
     const done = (next: Gate) => {
       if (ticket !== version.current) return;
       if (next.kind === 'ok') opened.current = true;
@@ -44,7 +54,8 @@ export function RequireActive() {
       setOwner(email);
       if (!email) {
         remember(here.current);
-        return done({ kind: 'redirect', to: '/auth/login' });
+        const to = hadActiveSession() ? '/auth/account-status?reason=ended' : '/auth/login';
+        return done({ kind: 'redirect', to });
       }
       const profile = api<MeResponse>('/me');
       if (!opened.current) warmUp(here.current.split('?')[0]!);
@@ -60,6 +71,7 @@ export function RequireActive() {
       }
       if (me.status !== 'active')
         return done({ kind: 'redirect', to: '/auth/account-status?reason=locked' });
+      markActiveSession();
       forget();
       done({ kind: 'ok', profile: me });
     } catch (error) {
@@ -91,7 +103,32 @@ export function RequireActive() {
     );
   return (
     <main className="wrap">
-      {gate.kind === 'error' ? <Notice error={gate.error} retry={reload} /> : <Loading />}
+      {gate.kind === 'error' ? <Notice error={gate.error} retry={reload} /> : <SessionLoading />}
     </main>
+  );
+}
+
+/** DEF-39. Chờ cả bước khôi phục Firebase lẫn /me, không huỷ request khi mạng chậm. */
+function SessionLoading() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), 8000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  return (
+    <div className="stack py-6">
+      <div className={slow ? 'notice-soft row justify-between' : 'sr-only'}>
+        <p role="status">{slow ? 'Kết nối đang chậm. Bạn chờ thêm hoặc thử lại.' : 'Đang tải…'}</p>
+        {slow && (
+          <button type="button" className="secondary" onClick={() => window.location.reload()}>
+            Thử lại
+          </button>
+        )}
+      </div>
+      <div aria-hidden="true">
+        <Loading />
+      </div>
+    </div>
   );
 }

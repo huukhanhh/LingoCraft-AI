@@ -21,14 +21,18 @@ export function StayBudget() {
         <p>Nhóm đã dùng hết hạn mức lưu trú.</p>
       ) : (
         <>
-          <dl className="grid grid-cols-2 gap-3 tablet:flex tablet:gap-12">
+          <dl className="flex flex-wrap gap-x-6 gap-y-3 tablet:gap-x-12">
             <div>
               <dt className="text-sm">Cả nhóm</dt>
-              <dd className="text-brand text-lg font-bold tabular-nums">{amount(result.group)}</dd>
+              <dd className="text-brand text-lg font-bold tabular-nums whitespace-nowrap">
+                {amount(result.group)}
+              </dd>
             </div>
             <div>
               <dt className="text-sm">Mỗi người</dt>
-              <dd className="text-brand text-lg font-bold tabular-nums">{amount(result.person)}</dd>
+              <dd className="text-brand text-lg font-bold tabular-nums whitespace-nowrap">
+                {amount(result.person)}
+              </dd>
             </div>
           </dl>
           <p className="text-sm">

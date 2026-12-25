@@ -6,7 +6,7 @@
 
 ## TL;DR
 
-- 38 lỗi: 1 Critical, 4 High, 18 Medium, 15 Low. 37 lỗi đã sửa và kiểm lại. **Còn `Open`: DEF-36 (Low)**, ghi ở Known Issues. Lỗi mới mở từ DEF-39.
+- 39 lỗi gồm 1 Critical, 4 High, 18 Medium và 16 Low. 37 lỗi `Verified`, 2 lỗi `Fixed` (DEF-36, DEF-39), không còn lỗi `Open`. Lỗi mới mở từ DEF-40.
 - DEF-01…27 do Tester tìm khi đối chiếu AC. DEF-28 tìm thấy khi rà mã, DEF-29…31 đã sửa trước đợt đối chiếu; cả bốn ghi lần đầu ở [PR #14](https://github.com/huukhanhh/LingoCraft-AI/pull/14).
 - Chưa có lỗi từ người dùng vì chưa chạy UAT.
 
@@ -53,9 +53,10 @@ Mã TC tra ở [test-cases.md](../05-development/test-cases.md) §2.
 | DEF-33 | Gemini thật trả lời quá 20 giây, không tạo được lịch 3 ngày | US-PLAN-01, NFR-01 | High | Verified | [#25](https://github.com/huukhanhh/LingoCraft-AI/pull/25) | TC-PLAN-01-18, -19, -20 | Tester |
 | DEF-34 | Lịch AI có ngày chỉ 1–2 hoạt động, lặp địa điểm, sai tên | US-PLAN-01-AC01 | Medium | Verified | [#26](https://github.com/huukhanhh/LingoCraft-AI/pull/26) | TC-PLAN-01-21, -22, -23 | Tester |
 | DEF-35 | Sửa ngày chuyến xong, tiêu đề còn hiện ngày cũ gần 2 giây | US-TRIP-02 | Low | Verified | [#27](https://github.com/huukhanhh/LingoCraft-AI/pull/27) | TC-TRIP-02-11, TC-TRIP-03-08 | Tester |
-| DEF-36 | Bị khoá khi đang đăng nhập, tải lại trang thì về Đăng nhập mà không nói lý do | US-AUTH-05, US-ADMIN-01 | Low | Open | | | Tester |
+| DEF-36 | Bị khoá khi đang đăng nhập, tải lại trang thì về Đăng nhập mà không nói lý do | US-AUTH-05, US-ADMIN-01 | Low | Fixed | [87fc28a](https://github.com/huukhanhh/LingoCraft-AI/commit/87fc28a14b7ca42a99b1b99793e38bc21884ed61) | TC-AUTH-05-10…16, 20 | Tester |
 | DEF-37 | Đăng nhập xong vào lại trang mở từ trước, không vào Chuyến đi của tôi | US-AUTH-01-AC01, FR-33 | Medium | Verified | [#43](https://github.com/huukhanhh/LingoCraft-AI/pull/43) | TC-AUTH-01-09, -19, TC-AUTH-05-01 | PO |
 | DEF-38 | Đăng nhập Google chậm, hiện tên miền Firebase, có lúc kẹt ở tab trắng | FR-33 | Medium | Verified | [#50](https://github.com/huukhanhh/LingoCraft-AI/pull/50), [#51](https://github.com/huukhanhh/LingoCraft-AI/pull/51) | TC-AUTH-08-16…18 | PO |
+| DEF-39 | Mở web chỉ thấy khung xám khi Firebase khôi phục phiên chậm | US-AUTH-05 | Low | Fixed | [24bb54a](https://github.com/huukhanhh/LingoCraft-AI/commit/24bb54ac0d56c5c15e7aede738836d5618b2d57b) | TC-AUTH-05-17…18 | PO |
 
 ## 2. Tái hiện, mong đợi
 
@@ -153,7 +154,8 @@ Mọi lỗi tái hiện bằng tài khoản `@example.test` hoặc dữ liệu g
 
 1. Người dùng đang đăng nhập. Admin khoá tài khoản đó. Người dùng tải lại trang.
 2. Thực tế: về màn Đăng nhập, không báo lý do. Mong đợi: tới màn báo tài khoản bị khoá. Đăng nhập lại thì báo khoá đúng (3/3), nên không vi phạm AC.
-3. Nguyên nhân: khi khôi phục phiên, Firebase SDK nhận lỗi `user-disabled` rồi tự xoá phiên và không báo lỗi cho ứng dụng. Muốn sửa phải tự đọc phiên đã lưu trước SDK, chưa đáng so với mức ảnh hưởng.
+3. Nguyên nhân: khi khôi phục phiên, Firebase SDK nhận lỗi `user-disabled` rồi tự xoá phiên và không báo lỗi cho ứng dụng. Ứng dụng không thể kết luận tài khoản bị khoá khi chỉ biết phiên không còn.
+4. Bản sửa ghi một cờ khi /me trả active. Khi mở lại `/app/trips` mà mất phiên, báo kết thúc một lần và hướng dẫn đăng nhập lại. Chủ động đăng xuất ở bất kỳ tab nào sẽ xoá cờ.
 
 **DEF-37.** Web thật, 25/12/2026, PO gặp khi đăng nhập bằng Google.
 
@@ -170,6 +172,13 @@ Mọi lỗi tái hiện bằng tài khoản `@example.test` hoặc dữ liệu g
 4. PO thử lại: hết tên Firebase, nhưng cửa sổ kẹt ở trang trắng `accounts.google.com/gsi/transform` một lúc rồi mới vào. Đây là trang của thư viện, dùng để chuyển kết quả từ cửa sổ về web. Vì sao kẹt thì chưa rõ; đo từ máy của PO, máy chủ Google trả lời nhanh.
 5. Lần sửa hai (PR #51): bỏ cửa sổ và thư viện. Cả tab chuyển sang trang Google rồi quay thẳng về `/auth/google` của web. Thiếu `VITE_GOOGLE_CLIENT_ID` thì dùng cửa sổ của Firebase.
 6. PO kiểm lại trên web thật ngày 25/12/2026: đạt.
+
+**DEF-39.** Web thật ngày 25/12/2026. Firebase Auth trả lời `accounts:lookup` sau 29,1 giây khi mở lần đầu và 0,25 giây khi tải lại. Điện thoại hoạt động bình thường.
+
+1. Mở vùng riêng khi Firebase khôi phục phiên chậm. Người dùng chỉ thấy khung xám trong lúc chờ.
+2. Sau 8 giây, báo kết nối chậm qua vùng trạng thái và cho phép tải lại. Nếu tiếp tục chờ, trang tự mở khi có dữ liệu.
+
+Kiểm tra bản sửa DEF-36 và DEF-39 trên Chrome với Firebase Emulator tại `/app/trips`, chiều rộng 360 và 1280 px.
 
 ## 3. Quy tắc cập nhật
 
