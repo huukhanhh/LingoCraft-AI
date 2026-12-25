@@ -191,7 +191,7 @@ Các nhóm dưới đây trỏ tới bài kiểm thử cụ thể. Một bài t�
 | 24/12/2026 | Sửa DEF-16…27 | như trên | Lint, typecheck, build xanh. Test: shared 16/16, api 80/80, web 89/89 (185/185); Emulator 30/30 |
 | 24/12/2026 | Sửa DEF-32 | như trên | Lint, typecheck, build xanh. Test: shared 16/16, api 89/89, web 89/89 (194/194); Emulator 31/31 |
 | 24/12/2026 | Sửa DEF-33 | như trên | Lint, typecheck, build xanh. Test: shared 16/16, api 93/93, web 89/89 (198/198); Emulator 33/33 |
-| 25/12/2026 | Bản đồ OpenStreetMap (DEC-15) | như trên, thêm Chromium 360 và 1280 px với Nominatim, ảnh bản đồ giả | Lint, typecheck, build xanh. Test: shared 16/16, api 127/127, web 114/114 (257/257); Emulator 39/39. Lịch 12 địa điểm tìm xong sau khoảng 18 giây, không tràn ngang |
+| 25/12/2026 | Bản đồ OpenStreetMap (DEC-15) | như trên, thêm Chromium 360 và 1280 px với Nominatim, ảnh bản đồ giả | Lint, typecheck, build xanh. Test: shared 16/16, api 129/129, web 114/114 (259/259); Emulator 39/39. Lịch 12 địa điểm tìm xong sau khoảng 18 giây, không tràn ngang |
 
 SMTP, Gemini, Nominatim và ảnh bản đồ dùng dữ liệu hoặc dịch vụ mô phỏng. Đã kiểm tra cả trường hợp bản đồ không tải được. Chưa gửi thư thật, đo chất lượng lịch AI thật, xác minh QR bằng ngân hàng, deploy hay UAT.
 

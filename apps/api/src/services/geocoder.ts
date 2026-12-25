@@ -204,7 +204,7 @@ const kinds: { type: RegExp; word: RegExp; exact: 'ok' | 'unless-landmark' | 'ne
   {
     type: /^tourism (hotel|hostel|guest_house|motel|apartment|chalet)$/,
     word: mentions('khách sạn|hotel|resort|hostel|homestay|villa|nhà nghỉ'),
-    exact: 'never',
+    exact: 'unless-landmark',
   },
   { type: /^leisure golf_course$/, word: mentions('golf'), exact: 'never' },
   { type: /^(office|building apartments) ?/, word: mentions('công ty'), exact: 'never' },

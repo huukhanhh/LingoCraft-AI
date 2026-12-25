@@ -20,6 +20,7 @@ it.each([
   ['Bà Nà Hills', 'Sun World Bà Nà Hills', 'tourism/theme_park'],
   ['Cầu Rồng', 'Cầu Rồng', 'highway/primary'],
   ['Chợ Hàn', 'Chợ Hàn Đà Nẵng', 'amenity/marketplace'],
+  ['Novotel Danang Premier Han River', 'Novotel Danang Premier Han River', 'tourism/hotel'],
   ['Fansipan', 'Fansipan', 'natural/peak'],
 ])('TC-PLAN-01-24: "%s" nhận "%s"', (wanted, name, kind) => {
   expect(bestMatch(wanted, [row(name, kind)])).toBeDefined();
@@ -37,6 +38,7 @@ it.each([
   ['Biển Mỹ Khê', 'Nhà hàng Biển Mỹ Khê', 'amenity/restaurant'],
   ['Phố cổ Hội An', 'Cà phê Phố cổ Hội An', 'amenity/cafe'],
   ['Chùa Linh Ứng', 'Trường mầm non Chùa Linh Ứng', 'amenity/kindergarten'],
+  ['Biển Mỹ Khê', 'Biển Mỹ Khê', 'tourism/hotel'],
   ['Chợ Hàn', 'Bãi xe Chợ Hàn', 'building/yes'],
   ['Phố cổ Hội An', 'Hội An', 'place/town'],
   ['Chùa Linh Ứng', '', 'amenity/place_of_worship'],
