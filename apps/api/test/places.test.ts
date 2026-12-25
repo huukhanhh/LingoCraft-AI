@@ -1,6 +1,6 @@
 import { PLACE_KINDS } from '@trekmate/shared';
 import { expect, it } from 'vitest';
-import { areaOf, findPlace, listPlaces } from '../src/services/places.js';
+import { areaOf, exactArea, findPlace, listPlaces } from '../src/services/places.js';
 
 it('TC-PLACE-01-01 (FR-35): nhận ra khu vực từ điểm đến người dùng gõ', () => {
   for (const [destination, area] of [
@@ -100,4 +100,11 @@ it('TC-PLACE-01-07 (FR-35): nơi nổi tiếng nằm đúng chỗ, không lạc 
     ['can-tho', 'Lăng Bác'],
   ] as const)
     expect(listPlaces('', 'sight', area).places.map((p) => p.name)).not.toContain(name);
+});
+
+it('TC-PLAN-01-42 (DEC-22): chỉ nhận điểm đến đúng tên khu vực để dùng chung lịch mẫu', () => {
+  expect(exactArea('huế')).toBe('hue');
+  expect(exactArea(' Sài Gòn ')).toBe('tp-ho-chi-minh');
+  for (const other of ['Nhà cô Lan, Huế', 'Đà Nẵng – Hội An', 'Bangkok', ''])
+    expect(exactArea(other), other).toBeNull();
 });

@@ -15,6 +15,7 @@ import { PreferenceFields, preferences } from '../user/PreferenceFields';
 import { ActivityDetails } from './ActivityDetails';
 import { Locating, OsmSource } from './Locating';
 import { PastPlans } from './PastPlans';
+import { SamplePlans } from './SamplePlans';
 import { tripDay, useTrip } from './trip-context';
 import { useLocating } from './useLocating';
 
@@ -86,7 +87,12 @@ export function AIPage() {
         {trip.destination} · {dayCount(trip)} ngày · {trip.travelerCount} người. Đề xuất có thể cần
         xác minh.
       </p>
-      {!plan && !spent && <PastPlans open={open} />}
+      {!plan && !spent && (
+        <>
+          <PastPlans open={open} />
+          <SamplePlans open={open} />
+        </>
+      )}
       {/* Ẩn chứ không gỡ, để "Sửa yêu cầu" còn nguyên những gì đã nhập */}
       <div hidden={!!plan}>
         <ActionForm action={action} onSave={generate}>
@@ -125,7 +131,12 @@ export function AIPage() {
       {plan && <OsmSource />}
       <Notice error={action.error} />
       {/* Hết lượt thì lịch cũ là lối đi tiếp, nên hiện ngay dưới lời báo */}
-      {!plan && spent && <PastPlans open={open} expanded />}
+      {!plan && spent && (
+        <>
+          <PastPlans open={open} expanded />
+          <SamplePlans open={open} expanded />
+        </>
+      )}
       <div className={'row' + (plan ? ' actions' : '')}>
         {plan && (
           <>

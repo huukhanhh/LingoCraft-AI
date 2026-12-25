@@ -26,6 +26,7 @@ otpCodes/{uid}                      OTP đang chờ xác minh (chỉ API)
 invites/{code}                      Invite — tra theo mã khi mở link
 aiRequests/{requestId}              AiPlanRequest + kết quả xem trước
 aiUsage/{uid_yyyymmdd}              Đếm lượt AI theo ngày giờ VN (chỉ API)
+planSamples/{hash}                  Lịch AI mẫu dùng chung giữa các chuyến (chỉ API)
 adminAuditLogs/{logId}              AdminAuditLog (chỉ API)
 geocodes/{hash}                     Vị trí địa điểm đã hỏi OpenStreetMap (chỉ API)
 system/geocoder                     Giờ được gọi Nominatim lần kế (chỉ API)
@@ -299,6 +300,21 @@ interface AiPlanRequest {
 interface AiUsage { uid: string; day: IsoDate; count: number }   // ≤ 5 / ngày giờ VN (A-14)
 ```
 
+### `planSamples/{hash}` — lịch mẫu (F-S2-04, DEC-22)
+- **Ai ghi:** API, sau khi Gemini tạo lịch thành công
+
+```ts
+interface PlanSample {           // khoá: băm khu vực + số ngày + nhịp độ + sở thích; lịch mới thay lịch cũ
+  id: string;
+  group: string;                 // "hue|4": khu vực và số ngày
+  pace: Pace; interests: TravelInterest[];
+  rows: Activity[];              // estimatedCost tính cho một người
+  createdAt: Timestamp;          // dùng trong 90 ngày
+}
+```
+
+Không có người tạo hay chuyến đi. Lịch có ghi chú, ngân sách hoặc điểm đến tự đặt không được lưu.
+
 ### `geocodes/{hash}` và `system/geocoder` — tìm vị trí (DEC-15)
 - **US:** US-PLAN-01, US-PLAN-03 · **Ai ghi:** API · Cách dùng ở [ai-contract.md](./ai-contract.md) §5
 
@@ -360,6 +376,7 @@ Client **không có quyền ghi** collection nào; mọi ghi qua API (Admin SDK)
 | `payees` | [PROP] active, thành viên và chính chủ. Người khác xem theo khoản chuyển qua API | chính chủ | — |
 | `aiRequests` | ✗ (xem qua API) | Organizer của chuyến | giới hạn lượt |
 | `aiUsage` | ✗ | API | transaction |
+| `planSamples` | ✗ (xem qua API) | API | Organizer của chuyến cùng khu vực, số ngày xem được |
 | `geocodes`, `system` | ✗ | API | `system/geocoder` ghi bằng transaction |
 | `adminAuditLogs` | ✗ (xem qua API) | Admin | — |
 

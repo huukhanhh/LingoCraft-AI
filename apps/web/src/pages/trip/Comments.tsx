@@ -66,6 +66,7 @@ export function Comments() {
           await write<TripComment>(endpoint, input, 'POST');
           setText('');
           retry();
+          focusLater('binh-luan');
         }}
       >
         <label>

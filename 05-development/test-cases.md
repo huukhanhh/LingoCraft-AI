@@ -132,6 +132,10 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-PLAN-01-37 | US-PLAN-01-AC06, DEC-16 | C | Dùng lại lịch đã áp dụng thì hỏi trước khi thay lịch hiện tại | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-PLAN-01-38 | US-PLAN-01-AC05, DEC-16 | C | Hết lượt thì mở sẵn lịch đã tạo dưới lời báo | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-PLAN-01-39 | US-PLAN-01-AC02, AC05, AC07, DEC-16 | E | Hết lượt vẫn xem và áp dụng lại được; gửi lặp không ghi lại; danh sách không lặp; người ngoài 403; đổi số người thì ẩn lịch cũ | `apps/api/test/emulator/mvp.emulator.test.ts` | ✅ |
+| TC-PLAN-01-40 | F-S2-04, DEC-22 | E | Chuyến khác mở và áp dụng lịch mẫu: không gọi Gemini, không trừ lượt, chi phí theo số người; tự tạo vẫn ra lịch mới | `apps/api/test/emulator/samples.emulator.test.ts` | ✅ |
+| TC-PLAN-01-41 | F-S2-04 | C | Hết lượt thì mở sẵn lịch mẫu; xem trước rồi áp dụng | `apps/web/test/trip-pages.test.tsx` | ✅ |
+| TC-PLAN-01-42 | F-S2-04 | U | Chỉ điểm đến đúng tên khu vực mới dùng chung lịch mẫu | `apps/api/test/places.test.ts` | ✅ |
+| TC-PLAN-01-43 | F-S2-04 | E | Có ghi chú, ngân sách, điểm đến riêng thì không lưu; khác số ngày, quá hạn 404; người ngoài 403 | `apps/api/test/emulator/samples.emulator.test.ts` | ✅ |
 | TC-SETUP-03-03 | US-SETUP-03-AC03 | E | Đổi model hoặc phiên bản prompt thì không dùng lại lịch cũ trong 24 giờ | `apps/api/test/emulator/mvp.emulator.test.ts` | ✅ |
 | TC-COLLAB-01-09, -10 | US-COLLAB-01-AC01, AC05, DEF-14, DEF-15 | C | Lời mời đã thu hồi có đường về; link mời ghi "Hiệu lực đến" | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-SHARE-01-01, -02 | FR-34, DEC-17 | E | Chỉ Organizer tạo và tắt link; tạo lại trả mã cũ; khách xem được đúng các trường cho phép, không có chi phí; tắt thì 404, bật lại ra mã mới | `apps/api/test/emulator/mvp.emulator.test.ts` | ✅ |
@@ -220,6 +224,7 @@ Các nhóm dưới đây trỏ tới bài kiểm thử cụ thể. Một bài t�
 | 25/12/2026 | In hoặc lưu PDF lịch trình (`feat/f-s2-08-in-lich-trinh`, F-S2-08, DEC-20) | `npm run lint && npm run typecheck && npm test && npm run build`, `npx prettier --check .` | Lint, format, typecheck, build xanh. Test: shared 16/16, api 134/134, web 130/130 (tổng 280/280) |
 | 25/12/2026 | Bình luận trong chuyến (`feat/f-s2-07-binh-luan`, F-S2-07, DEC-21) | `npm run lint && npm run typecheck && npm test && npm run build`, `npx prettier --check .`, `npm run test:emulator` | Lint, format, typecheck, build xanh. Test: shared 16/16, api 134/134, web 129/129 (tổng 279/279); Emulator 54/54 |
 | 25/12/2026 | Ghép in lịch trình và bình luận với bản có Tìm địa điểm | như trên, thêm Chromium 360 và 1280 px, hai tài khoản | Lint, typecheck, build xanh. Test: shared 16/16, api 138/138, web 140/140 (tổng 294), Emulator 55/55. Bản PDF A4 5 trang không cắt đôi hoạt động; gửi, báo lỗi 501 ký tự, xoá bình luận đạt |
+| 25/12/2026 | Lịch mẫu (F-S2-04, DEC-22) | như trên, Chromium 360 và 1280 px | Lint, typecheck, build xanh. Test: shared 16/16, api 139/139, web 141/141 (tổng 296), Emulator 57/57. Đi tay với AI giả: chuyến thứ hai mở lịch mẫu và áp dụng |
 
 SMTP, Gemini, Nominatim và ảnh bản đồ dùng dữ liệu hoặc dịch vụ mô phỏng. Đã kiểm tra cả trường hợp bản đồ không tải được. Chưa gửi thư thật, đo chất lượng lịch AI thật, xác minh QR bằng ngân hàng, deploy hay UAT.
 

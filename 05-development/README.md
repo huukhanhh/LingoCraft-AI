@@ -74,7 +74,8 @@ Các dòng **MVP** ghi nhận phần tích hợp trên nhánh `feat/trekmate-mvp
 | US-AUTH-04, US-TRIP-04 (sau MVP) | In review | Yêu cầu thư đặt lại mật khẩu qua Firebase và trang giới thiệu | Kiểm tra đường dẫn đặt lại mật khẩu trên domain thật |
 | Link chỉ để xem (FR-34, sau MVP) | Done | Người tổ chức bật ở tab Thành viên; khách xem lịch trình không cần đăng nhập (DEC-17) | Đạt trên web thật 25/12/2026: tạo, xem, tắt. Ghim bản đồ trên trang công khai mới đạt ở máy test |
 | Đăng nhập bằng Google (FR-33, sau MVP) | Done | Nút **Tiếp tục với Google** ở đăng nhập và đăng ký (DEC-18) | PO đăng nhập được trên web thật 25/12/2026. DEF-37 đã sửa, chờ PO xác nhận |
-| Tìm địa điểm (FR-35, sau MVP) | In review | Lịch trình → **Tìm địa điểm**: chọn loại, khu vực, lọc theo tên, thêm vào ngày (DEC-19) | Chưa có bộ lọc chi phí. Kiểm trên web thật |
+| Tìm địa điểm (FR-35, sau MVP) | Done | Lịch trình → **Tìm địa điểm**: chọn loại, khu vực, lọc theo tên, thêm vào ngày (DEC-19) | Chưa có bộ lọc chi phí. Đã kiểm trên web thật 25/12/2026 |
+| Lịch mẫu (F-S2-04, sau MVP) | In review | Màn Tạo lịch AI hiện lịch mẫu cùng điểm đến và số ngày, mở không tốn lượt (DEC-22) | Danh sách trống tới khi có người tạo lịch mới. Kiểm trên web thật |
 
 ## 3. Velocity
 
@@ -92,5 +93,5 @@ Các dòng **MVP** ghi nhận phần tích hợp trên nhánh `feat/trekmate-mvp
 | DEV-R3 | `02-design-system/prototype/index.html` AUTH-01…05 | Chữ nút đã đổi thành "Đăng ký"; bố cục trong prototype chưa có ảnh | Cập nhật prototype theo DEC-13 khi chạy lại GĐ2 |
 | DEV-R4 | `01-discovery/`, `03-requirements/prd.md` (F-S2-02, NFR-03, NFR-07), `us-02`, `us-03` | Còn ghi Google Maps, Google Places | Đổi thành OpenStreetMap theo DEC-15 khi chạy lại GĐ1, GĐ3; ý nghĩa các AC không đổi |
 | DEV-R5 | `03-requirements/user-stories/us-02-ai-itinerary-generator.md` US-PLAN-01 | Chưa có AC cho danh sách lịch AI đã tạo (DEC-16) | Thêm AC: xem lại và áp dụng lịch đã tạo không tốn lượt, hết lượt vẫn dùng được |
-| DEV-R6 | `03-requirements/prd.md` FR-33, FR-34, FR-35, `product-backlog.md` | Đã làm nhưng chưa có User Story và AC | Viết story theo DEC-17 (tạo và tắt link, dữ liệu được xem, link đã tắt) DEC-18 (Google lần đầu, cùng email, đăng ký dở dang) và DEC-19 (bỏ phần lọc theo chi phí ở FR-35, thêm chọn khu vực) |
+| DEV-R6 | `03-requirements/prd.md` FR-33, FR-34, FR-35, F-S2-04, `product-backlog.md` | Đã làm nhưng chưa có User Story và AC | Viết story theo DEC-17 (tạo và tắt link, dữ liệu được xem, link đã tắt) DEC-18 (Google lần đầu, cùng email, đăng ký dở dang), DEC-19 (bỏ phần lọc theo chi phí ở FR-35, thêm chọn khu vực) và DEC-22 (lịch mẫu) |
 | DEV-R7 | `03-requirements/user-stories/` US-AUTH-01-AC01 | Còn ghi đăng nhập xong tới đường dẫn nội bộ đang chờ | PO muốn vào Chuyến đi của tôi (DEF-37). Sửa AC: chỉ quay lại lời mời, hoặc trang của chính tài khoản vừa hết phiên |

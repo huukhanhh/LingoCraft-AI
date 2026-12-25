@@ -65,6 +65,8 @@ flowchart LR
 | 11 | PATCH | `/trips/:tripId` | Sửa thông tin chuyến | Organizer | US-TRIP-03 | T4 |
 | 12 | POST | `/trips/:tripId/ai-plans` | Sinh lịch AI xem trước | Organizer | US-PLAN-01 | T4 |
 | 12b | GET | `/trips/:tripId/ai-plans` | Danh sách lịch AI đã tạo | Organizer | US-PLAN-01 | T5 |
+| 12c | GET | `/trips/:tripId/ai-plans/samples` | Lịch mẫu cùng điểm đến, số ngày | Organizer | F-S2-04 | T5 |
+| 12d | POST | `/trips/:tripId/ai-plans/samples/:sampleId` | Mở lịch mẫu thành bản xem trước | Organizer | F-S2-04 | T5 |
 | 13 | GET | `/trips/:tripId/ai-plans/:requestId` | Lấy trạng thái, preview | Organizer | US-PLAN-01 | T4 |
 | 14 | POST | `/trips/:tripId/ai-plans/:requestId/apply` | Áp dụng preview vào lịch trình | Organizer | US-PLAN-01 | T4 |
 | 14b | POST | `/trips/:tripId/ai-plans/:requestId/locate` | Tìm vị trí cho bản xem trước, mỗi lần một phần | Organizer | US-PLAN-01, US-PLAN-03 | T5 |
@@ -145,6 +147,11 @@ flowchart LR
 - **Trả về:** 14b trả như `GET /ai-plans/:requestId`; 14c trả `{ pending: number }` là số địa điểm còn chờ. Web gọi lại tới khi hết, và dừng khi một lần gọi không bớt được địa điểm nào.
 - **Các bước:** tìm trong khoảng 8 giây theo [ai-contract.md](./ai-contract.md) §5. Chỉ xét hoạt động do AI gợi ý, có tên địa điểm, chưa xác minh và chưa hỏi. Nominatim lỗi vẫn trả 200, địa điểm giữ "Chưa có vị trí".
 - **14c:** không ghi đè hoạt động vừa bị sửa tên địa điểm hoặc xoá trong lúc tìm.
+
+### 12c, 12d. Lịch mẫu (F-S2-04, DEC-22)
+- **12c:** tối đa 6 mục mới nhất, mỗi mục `{ id, pace, interests, activities }` (`activities` là số hoạt động).
+- **12d:** tạo một `aiRequests` ở trạng thái `succeeded` cho người gọi, chi phí nhân theo số người của chuyến; trả như #13. Sau đó dùng 14, 14b như lịch AI thường. Không gọi Gemini, không trừ lượt. Gọi lại thì trả bản cũ.
+- **Lỗi:** mẫu hết hạn, khác điểm đến hoặc số ngày → `not-found` 404.
 
 ### 18b, 18c. Tìm địa điểm (FR-35, DEC-19)
 - **18b:** `kind` là `sight` · `food` · `cafe` · `stay`. Bỏ `area` thì API tự nhận khu vực từ điểm đến của chuyến. Trả `PlacesResponse`: `area` (`null` khi không nhận ra), `areas` để chọn tay, `places` nhiều nhất 60 nơi. Không gọi dịch vụ ngoài.

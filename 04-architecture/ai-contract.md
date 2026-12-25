@@ -191,6 +191,7 @@ Trừ lượt bằng transaction trên `aiUsage/{uid_yyyymmdd}` **trước** khi
 ## 8. Chi phí, cache, log
 
 - Cache theo người tạo, chuyến, đầu vào chuẩn hoá, `model` và `promptVersion` trong 24 giờ (US-SETUP-03-AC03). Tái sử dụng bản xem trước thành công. Nếu đã áp dụng, yêu cầu mới tạo bản xem trước từ kết quả cũ, giữ mốc hết hạn ban đầu và vẫn hỏi trước khi thay lịch. Gửi lại cùng `Idempotency-Key` trả về yêu cầu gốc. Khi một yêu cầu đang chạy: đầu vào giống nhau thì dùng chung, khác thì trả 409 `ai-in-progress` và không trừ lượt [PROP].
+- Lịch mẫu (DEC-22): lịch tạo thành công, đủ hoạt động mỗi ngày, không có ghi chú và ngân sách, được dùng lại cho chuyến khác qua `ai-plans/samples`. Người dùng tự chọn, không tự thay cho lời gọi Gemini.
 - Lịch đã tạo xem lại được qua `GET /ai-plans` (DEC-16), không trừ lượt và không phụ thuộc cache 24 giờ.
 - Log mỗi lần gọi (NFR-12): `requestId`, `uid`, `tripId`, `model`, `promptVersion`, `durationMs`, số token vào/ra cộng cả hai lần gọi nếu API trả, số hoạt động, `geminiCalls` (số lần đã gọi), `retryReason` (`too-few-activities`, `invalid-output` hoặc mã lỗi Gemini), `shortDays` (số ngày vẫn ít hoạt động), `errorCode`; khi Gemini lỗi thêm `geminiHttpStatus` và `geminiReason` (ví dụ `API_KEY_INVALID`, `NOT_FOUND`, `RESOURCE_EXHAUSTED`, `missing-config`). Không log prompt và kết quả đầy đủ.
 - Log mỗi lần gọi Nominatim (`geocode`): `tripId`, `durationMs`, `status` (`matched`, `not-found`, `failed`, `timeout`), `httpStatus`. Không log tên địa điểm.
