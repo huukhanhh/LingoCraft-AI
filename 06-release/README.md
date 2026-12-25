@@ -26,6 +26,6 @@ skill: 00-ai-harness/release-skill.md
 | Môi trường | URL | Commit | Ngày |
 |---|---|---|---|
 | Preview | Chưa dựng | | |
-| Production (bản thử) | [Web](https://trekmate-web-chi.vercel.app) | ea8e825 | 25/12/2026 |
-| Production (bản thử) | [API](https://trekmate-eight.vercel.app/api/v1/health) | ea8e825 | 25/12/2026 |
+| Production (bản thử) | [Web](https://trekmate-web-chi.vercel.app) | 6450582 | 25/12/2026 |
+| Production (bản thử) | [API](https://trekmate-eight.vercel.app/api/v1/health) | 6450582 | 25/12/2026 |
 | Production v1.0.0 | | | |

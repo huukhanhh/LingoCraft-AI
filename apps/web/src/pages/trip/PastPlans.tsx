@@ -3,14 +3,13 @@ import { money, Notice, useLoad } from '../../components/ui';
 import { interests, paces } from '../user/PreferenceFields';
 import { useTrip } from './trip-context';
 
-const time = (iso: string) =>
-  new Date(iso).toLocaleString('vi-VN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    day: '2-digit',
-    month: '2-digit',
-    timeZone: 'Asia/Ho_Chi_Minh',
-  });
+/** 15:37, 25/12. Ghép tay vì `vi-VN` viết ngày tháng ngắn thành 25-12. */
+function time(iso: string) {
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Date(iso).toLocaleString('vi-VN', { ...options, timeZone: 'Asia/Ho_Chi_Minh' });
+  const [hour, date] = [part({ timeStyle: 'short' }), part({ dateStyle: 'short' })];
+  return `${hour}, ${date.split('/').slice(0, 2).join('/')}`;
+}
 const describe = ({ interests: liked, pace, budgetPerPerson, note }: PastPlan['options']) =>
   [
     paces[pace],

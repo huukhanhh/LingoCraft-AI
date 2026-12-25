@@ -530,6 +530,7 @@ it('TC-PLAN-01-36 (DEC-16): xem lại lịch đã tạo và áp dụng, không g
   fireEvent.click(await screen.findByText('Lịch đã tạo (2)'));
   expect(screen.getByText('Thư thả · Ẩm thực · “Món chay”')).toBeVisible();
   expect(screen.getAllByText('Đã áp dụng')).toHaveLength(1);
+  expect(screen.getByText('15:37, 25/12')).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: /Xem lịch tạo lúc 15:37/ }));
   expect(await screen.findByText('Lịch b')).toBeVisible();
   await waitFor(() =>

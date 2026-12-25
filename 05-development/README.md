@@ -55,7 +55,7 @@ Các dòng **MVP** ghi nhận phần tích hợp trên nhánh `feat/trekmate-mvp
 | US-TRIP-01 Danh sách chuyến | 2 | Developer | Done | MVP | Danh sách theo thành viên và ngày về, giờ Việt Nam |
 | US-TRIP-02 Tạo chuyến | 3 | Developer | Done | MVP | Kiểm tra ngày và số người, tránh tạo trùng |
 | US-TRIP-03 Tổng quan chuyến | 3 | Developer | Done | MVP | Thành viên, lịch, công việc và ngân sách |
-| US-PLAN-01 Lịch trình AI + xem trước | 8 | Developer | In review | MVP | Đã tạo và áp dụng lịch với Gemini thật. Tìm vị trí bằng OpenStreetMap đạt trên web thật; còn tạo một lịch mới với prompt hiện tại |
+| US-PLAN-01 Lịch trình AI + xem trước | 8 | Developer | Done | MVP | Đạt trên web thật với Gemini và OpenStreetMap; xem lại được lịch đã tạo (DEC-16) |
 | US-PLAN-02 Timeline, chỉnh tay | 5 | Developer | Done | MVP | Thêm, sửa, xoá, đổi thứ tự bằng nút, cảnh báo trùng giờ |
 | US-COLLAB-01 Mời link/QR, tham gia | 5 | Developer | Done | MVP | Link và QR, thời hạn 7 ngày, thu hồi và tham gia |
 | US-COLLAB-03 Checklist realtime | 5 | Developer | Done | MVP | Đồng bộ Firestore và đọc lại qua API khi cần |
