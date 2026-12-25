@@ -1,5 +1,5 @@
-import { render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { Link, MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { RequireActive } from '../src/app/RequireActive';
 import { api, dropPrefetched, prefetch } from '../src/lib/api-client';
@@ -28,9 +28,13 @@ function open(answer: (url: string) => Promise<Response>) {
     .mockImplementation((url) => answer(String(url)));
   render(
     <MemoryRouter initialEntries={['/app/trips']}>
+      <Link to="/app/profile">Hồ sơ</Link>
+      <Link to="/">Ra ngoài</Link>
       <Routes>
+        <Route path="/" element={<Link to="/app/profile">Vào lại</Link>} />
         <Route element={<RequireActive />}>
           <Route path="/app/trips" element={<TripsPage />} />
+          <Route path="/app/profile" element={<Link to="/app/trips">Danh sách</Link>} />
         </Route>
         <Route path="/auth/verify-email" element={<p>Xác minh</p>} />
       </Routes>
@@ -75,4 +79,56 @@ it('TC-SYS-01-13: gọi trước bị lỗi thì màn hình nhận lỗi, lần 
   await expect(api('/trips')).rejects.toMatchObject({ status: 0 });
   await expect(api('/trips')).resolves.toEqual([]);
   expect(send).toHaveBeenCalledTimes(2);
+});
+
+/** Mở danh sách rồi bỏ đi khi `/me` còn chờ: câu trả lời gọi trước không ai dùng. */
+async function leaveEarly(link: string) {
+  let owner = 'An';
+  const waiting: ((r: Response) => void)[] = [];
+  const calls = open((url) =>
+    url.endsWith('/me')
+      ? new Promise((resolve) => waiting.push(resolve))
+      : Promise.resolve(
+          Response.json([
+            {
+              id: 'c',
+              name: 'Chuyến của ' + owner,
+              destination: 'Huế',
+              startDate: '2028-04-01',
+              endDate: '2028-04-03',
+              travelerCount: 2,
+              organizerId: 'an',
+              memberIds: ['an'],
+            },
+          ]),
+        ),
+  );
+  await waitFor(() => expect(calls()).toContain('/api/v1/trips'));
+  fireEvent.click(screen.getByText(link));
+  owner = 'Bình';
+  return {
+    calls,
+    allow: async () => {
+      await waitFor(() => expect(waiting.length).toBeGreaterThan(0));
+      waiting.forEach((resolve) => resolve(me('active')));
+    },
+  };
+}
+
+it('TC-SYS-01-14: đổi màn khi hồ sơ còn chờ thì mở lại danh sách phải gọi API mới', async () => {
+  const { calls, allow } = await leaveEarly('Hồ sơ');
+  await allow();
+  fireEvent.click(await screen.findByText('Danh sách'));
+  expect(await screen.findByText('Chuyến của Bình')).toBeVisible();
+  expect(calls().filter((url) => url.endsWith('/trips'))).toHaveLength(2);
+});
+
+it('TC-SYS-01-15: rời vùng riêng rồi tài khoản khác vào không thấy dữ liệu gọi trước', async () => {
+  const { calls, allow } = await leaveEarly('Ra ngoài');
+  fireEvent.click(await screen.findByText('Vào lại'));
+  await waitFor(() => expect(calls().filter((url) => url.endsWith('/me'))).toHaveLength(2));
+  await allow();
+  fireEvent.click(await screen.findByText('Danh sách'));
+  expect(await screen.findByText('Chuyến của Bình')).toBeVisible();
+  expect(screen.queryByText('Chuyến của An')).toBeNull();
 });

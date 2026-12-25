@@ -80,6 +80,8 @@ export function RequireActive() {
       version.current++;
     };
   }, [reload]);
+  // Đổi màn hoặc rời vùng riêng: bỏ câu trả lời chưa dùng, kẻo màn sau hay tài khoản sau nhận dữ liệu cũ
+  useEffect(() => dropPrefetched, [pathname]);
   if (gate.kind === 'redirect') return <Navigate to={gate.to} state={gate.state} replace />;
   if (gate.kind === 'ok')
     return (

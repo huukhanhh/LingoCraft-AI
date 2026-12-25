@@ -129,7 +129,7 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-SYS-01-06 | DEF-24 | C | Tab chuyến đi sáng ở mọi màn con | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-SYS-01-07…09 | NFR-11 | C | Bấm Sửa thì focus vào ô đầu, lưu xong về nút ⋯; menu ⋯ đóng bằng Esc hoặc khi focus ra ngoài; đổi màn thì focus vào nội dung và trang về đầu | `apps/web/test/ui.test.tsx` | ✅ |
 | TC-SYS-01-10 | US-SYSTEM-01 | C | Lỗi khi vẽ trang vẫn còn thông báo và nút tải lại | `apps/web/test/ui.test.tsx` | ✅ |
-| TC-SYS-01-11…13 | US-SYSTEM-01 | C | Dữ liệu chuyến gọi cùng lúc với hồ sơ, chỉ gọi một lần; tài khoản chưa xác minh hoặc gọi lỗi thì không dùng lại câu trả lời cũ | `apps/web/test/require-active.test.tsx` | ✅ |
+| TC-SYS-01-11…15 | US-SYSTEM-01 | C | Dữ liệu chuyến gọi cùng lúc với hồ sơ, chỉ gọi một lần; tài khoản chưa xác minh, gọi lỗi, đổi màn hoặc đổi tài khoản thì không dùng lại câu trả lời cũ | `apps/web/test/require-active.test.tsx` | ✅ |
 | TC-TRIP-03-09 | US-TRIP-03 | U | Đếm ngược và ngày mở sẵn: trước, trong, sau chuyến | `apps/web/test/ui.test.tsx` | ✅ |
 | TC-PLAN-02-12 | US-PLAN-02 | U | Ngày trên URL sai thì về ngày 1; ngày qua tháng mới tính đúng | `apps/web/test/ui.test.tsx` | ✅ |
 | TC-COLLAB-03-09 | US-COLLAB-03 | C | Đang sửa việc mà người khác đổi trạng thái: thẻ ở yên, chữ đang gõ còn; huỷ xong mới sang cột mới | `apps/web/test/trip-pages.test.tsx` | ✅ |
