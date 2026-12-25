@@ -9,13 +9,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const SERVER_ONLY = [
-  'GEMINI_API_KEY',
-  'PLACES_API_KEY',
-  'FIREBASE_SERVICE_ACCOUNT',
-  'SMTP_PASS',
-  'SMTP_USER',
-];
+const SERVER_ONLY = ['GEMINI_API_KEY', 'FIREBASE_SERVICE_ACCOUNT', 'SMTP_PASS', 'SMTP_USER'];
 
 const dir = process.argv[2];
 if (!dir) {

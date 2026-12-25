@@ -18,6 +18,7 @@ flowchart LR
 | PM | Project Manager | Trưởng dự án |
 | T1–T6 | Tuần 1–6 | 6 tuần của đề cương học phần: T1 Discovery, T2 Define & Design, T3 Develop I, T4 Develop II, T5 Verify & Release, T6 Validate & Showcase |
 | MVP | Minimum Viable Product | Bản nhỏ nhất đủ dùng, làm trong 4 tuần |
+| OSM | OpenStreetMap | Bản đồ mở do cộng đồng vẽ. TrekMate dùng ảnh bản đồ (hiện bằng thư viện Leaflet) và Nominatim (dịch vụ tìm vị trí theo tên) của OSM (DEC-15) |
 | Scope 1/2/3 | — | 3 phân hệ: Tài khoản & phân quyền; Lịch trình & công việc; Ngân sách & chi phí |
 | PRD | Product Requirements Document | Tài liệu yêu cầu sản phẩm |
 | OKR, KR | Objectives and Key Results, Key Result | Mục tiêu và kết quả then chốt (O1–O5) |

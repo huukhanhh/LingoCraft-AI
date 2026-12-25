@@ -62,7 +62,6 @@ Production **bắt buộc** đủ biến SMTP: thiếu thì API dừng khi khở
 | `SMTP_PASS` | App Password 16 ký tự |
 | `MAIL_FROM` | `TrekMate <gmail-cua-nhom@gmail.com>` |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Khoá và tên model Gemini API (dòng Flash) dùng để tạo lịch |
-| `PLACES_API_KEY` | Khoá Places API (New) của máy chủ. Thiếu thì lịch AI vẫn chạy nhưng địa điểm chưa có vị trí trên bản đồ |
 | `AI_DAILY_LIMIT` | Tuỳ chọn, mặc định 5 lượt mỗi người mỗi ngày theo giờ Việt Nam |
 
 **Không** thêm `FIREBASE_AUTH_EMULATOR_HOST`, `FIRESTORE_EMULATOR_HOST`: production có hai biến này thì API từ chối khởi động (US-SETUP-02).
@@ -80,36 +79,25 @@ Production **bắt buộc** đủ biến SMTP: thiếu thì API dừng khi khở
 | Biến | Giá trị |
 |---|---|
 | `VITE_FIREBASE_CONFIG` | JSON **một dòng** từ bước 1.6, ví dụ `{"apiKey":"AIza…","authDomain":"trekmate-prod.firebaseapp.com","projectId":"trekmate-prod","appId":"1:…"}` |
-| `VITE_MAPS_BROWSER_KEY` | Khoá Maps JavaScript API riêng, giới hạn theo tên miền. Thiếu khoá có thể xem danh sách địa điểm |
 
 Biến `VITE_*` nằm trong bundle trình duyệt: **không** đặt khoá Gemini, SMTP, service account ở project web.
 
 4. **Deploy**. Nếu domain web khác `trekmate-web.vercel.app`, sửa `WEB_ORIGIN` ở project api cho khớp rồi Redeploy api.
 
-### Tạo khoá Places và Maps
+### Bản đồ không cần khoá
 
-Cần **hai khoá riêng**: khoá Places nằm ở máy chủ, khoá Maps nằm trong trình duyệt nên ai cũng đọc được và phải giới hạn theo tên miền. Mất khoảng 15 phút.
+Bản đồ và tìm vị trí dùng OpenStreetMap (DEC-15), chạy ngay sau khi deploy. Không đặt biến nào, không gắn thẻ thanh toán. Nếu trước đây đã đặt `PLACES_API_KEY` hoặc `VITE_MAPS_BROWSER_KEY` thì xoá được.
 
-1. Mở [Google Cloud Billing](https://console.cloud.google.com/projectselector/billing), chọn project `trekmate-prod` và gắn tài khoản thanh toán. Google Maps Platform bắt buộc bước này dù dùng trong hạn mức miễn phí.
-2. Bật hai API trong cùng project: [Maps JavaScript API](https://console.cloud.google.com/apis/library/maps-backend.googleapis.com) và [Places API (New)](https://console.cloud.google.com/apis/library/places.googleapis.com). Bật xong có thể phải chờ vài phút.
-3. Mở [Keys & Credentials](https://console.cloud.google.com/projectselector/google/maps-apis/credentials) → **Create credentials → API key**, làm hai lần:
+Kiểm: tạo lịch AI cho một chuyến ngắn, chữ "Đang tìm vị trí…" đổi dần thành link **Bản đồ**; mở **Lịch trình → Xem bản đồ** thấy các ghim đánh số và dòng © OpenStreetMap.
 
-| Khoá | Application restrictions | API restrictions | Đặt vào |
-|---|---|---|---|
-| Places | None (Vercel không có IP cố định) | Chỉ **Places API (New)** | Project **api**, biến `PLACES_API_KEY` |
-| Maps | **Websites**, thêm đủ hai dòng: `trekmate-web-chi.vercel.app` và `trekmate-web-chi.vercel.app/*` | Chỉ **Maps JavaScript API** | Project **web**, biến `VITE_MAPS_BROWSER_KEY` |
-
-4. Mở **Google Maps Platform → Quotas**, đặt giới hạn mỗi ngày cho Text Search của Places, đề xuất 500 `[PROP]`. Cảnh báo ngân sách của Google chỉ gửi thư, không chặn, nên cần giới hạn này.
-5. Thêm biến trên Vercel cho **Production**, rồi **Redeploy cả hai project**. Biến `VITE_*` chỉ có hiệu lực sau khi build lại.
-6. Kiểm: tạo lịch AI cho một chuyến ngắn, địa điểm không còn ghi "Chưa có vị trí"; mở **Lịch trình → Xem bản đồ** thấy các ghim đánh số.
-
-Chi phí: mỗi hoạt động trong lịch AI là một lần gọi Text Search Pro. Google miễn phí 5.000 lần gọi Text Search Pro và 10.000 lần tải bản đồ mỗi tháng; vượt thì từ 32 USD và 7 USD cho 1.000 lần [DOC: [bảng giá Google Maps Platform](https://developers.google.com/maps/billing-and-pricing/pricing), 12/2026]. Một lịch 7 ngày nhịp vừa phải có khoảng 26 hoạt động, nên 500 lần mỗi ngày đủ cho khoảng 19 lịch như vậy.
+Nhóm phải giữ đúng [quy định Nominatim](https://operations.osmfoundation.org/policies/nominatim/) (1 lượt mỗi giây, lưu kết quả, ghi nguồn) và [quy định ảnh bản đồ](https://operations.osmfoundation.org/policies/tiles/). Đây là dịch vụ cộng đồng, không cam kết luôn hoạt động.
 
 | Hiện tượng | Nguyên nhân thường gặp |
 |---|---|
-| Mọi địa điểm vẫn "Chưa có vị trí" | Chưa Redeploy project api, chưa bật Places API (New), hoặc khoá giới hạn sai API. Xem dòng `places-search` trong Logs: `httpStatus` 403 là khoá bị từ chối, 429 là hết hạn mức |
-| "Bản đồ tạm thời không khả dụng" | Chưa Redeploy project web, sai tên miền ở Websites, hoặc chưa gắn thanh toán. Mở Console của trình duyệt để xem mã lỗi của Google |
-| Hoạt động tự thêm bằng tay không có ghim | Đúng thiết kế: chỉ địa điểm trong lịch AI được xác minh qua Places |
+| Vài địa điểm "Chưa có vị trí" | OpenStreetMap chưa có nơi đó, hoặc tên AI ghi khác tên trên bản đồ. Sửa tên địa điểm trong lịch thì ứng dụng tìm lại |
+| Mọi địa điểm đều "Chưa có vị trí" | Xem dòng `geocode` trong Logs của project api: `httpStatus` 403 hoặc 429 là bị từ chối, ứng dụng tự nghỉ 10 phút rồi tìm lại khi mở Lịch trình |
+| "Bản đồ tạm thời không khả dụng" | Mạng chặn `tile.openstreetmap.org` hoặc máy chủ ảnh bản đồ đang lỗi |
+| Hoạt động tự thêm bằng tay không có ghim | Đúng thiết kế: chỉ địa điểm trong lịch AI được tìm vị trí |
 
 ## 5. Test sau khi deploy
 

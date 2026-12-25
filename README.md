@@ -44,7 +44,7 @@ graph TD
 | Scope | Tên phân hệ | Mô tả nghiệp vụ cốt lõi |
 | :--- | :--- | :--- |
 | **SCOPE 1** | **Quản Lý Tài Khoản & Phân Quyền** | Đăng ký, đăng nhập xác thực mã OTP qua Email, cập nhật hồ sơ sở thích & gu du lịch cá nhân, phân quyền Người dùng (Traveler) & Quản trị viên (Admin), cơ chế khóa tài khoản bảo mật (Revoke Token). |
-| **SCOPE 2** | **Quản Lý Lịch Trình & Công Việc** | Lập kế hoạch du lịch tự động bằng Google Gemini API (dòng Flash, tên model chốt trong AI contract) (< 30s), tối ưu tuyến đường di chuyển ngắn nhất trên Google Maps tương tác, phân công Checklist công việc nhóm theo thời gian thực (Realtime ToDo $\rightarrow$ InProgress $\rightarrow$ Done). |
+| **SCOPE 2** | **Quản Lý Lịch Trình & Công Việc** | Lập kế hoạch du lịch tự động bằng Google Gemini API (dòng Flash, tên model chốt trong AI contract) (< 30s), tối ưu tuyến đường di chuyển ngắn nhất trên bản đồ OpenStreetMap tương tác, phân công Checklist công việc nhóm theo thời gian thực (Realtime ToDo $\rightarrow$ InProgress $\rightarrow$ Done). |
 | **SCOPE 3** | **Quản Lý Ngân Sách & Chi Phí** | Thiết lập hạn mức chi tiêu tự động theo tỷ lệ vàng (Di chuyển 30%, Lưu trú 30%, Ăn uống 25%, Dự phòng 15%), bóc tách khoản chi thực tế kèm cảnh báo đỏ khi chạm > 90%, tự động tính toán chênh lệch và quyết toán chia tiền qua VietQR. |
 
 ---
@@ -53,7 +53,7 @@ graph TD
 
 * **Frontend:** React + Vite + TypeScript + Tailwind CSS (Single Page Application - SPA hiện đại, tối ưu trải nghiệm Responsive trên Desktop & Mobile Web).
 * **Backend:** Node.js + Express.js (RESTful API điều phối nghiệp vụ, xác thực bảo mật và trung gian truyền thông AI Gateway).
-* **AI Engine & Bản đồ:** Google Gemini API (dòng Flash, tên model chốt trong AI contract) (Grounding trên dữ liệu POI) & Google Maps Platform API (Maps, Places, Directions).
+* **AI Engine & Bản đồ:** Google Gemini API (dòng Flash, tên model chốt trong AI contract) và OpenStreetMap: Leaflet hiện bản đồ, Nominatim tìm vị trí địa điểm (DEC-15).
 * **Cơ sở dữ liệu & Xác thực:** Firebase Ecosystem (Cloud Firestore Realtime NoSQL & Firebase Authentication).
 * **Hạ tầng triển khai:** Vercel Hosting & Cloudflare DNS.
 

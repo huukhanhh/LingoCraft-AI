@@ -33,7 +33,7 @@ Bản ghi [demo.mp4](./demo.mp4) dài 46,8 giây, không âm thanh, quay các m�
 
 **2. Vì sao chọn React, Express và Firebase?** [DEC-04, 05, 09](../00-ai-harness/decision-log.md) tách giao diện, kiểm quyền khi ghi và cập nhật thời gian thực. Cách tổ chức này cho phép kiểm API và Rules độc lập với giao diện.
 
-**3. Làm sao hạn chế lộ khóa dịch vụ?** Khóa máy chủ đặt trong biến môi trường API và [CI](../.github/workflows/ci.yml) kiểm bundle. Khóa Maps trên trình duyệt cần giới hạn miền. Bản Production còn phải kiểm lại với cấu hình thật.
+**3. Làm sao hạn chế lộ khóa dịch vụ?** Khóa máy chủ đặt trong biến môi trường API và [CI](../.github/workflows/ci.yml) kiểm bundle. Bản đồ OpenStreetMap không cần khóa. Bản Production còn phải kiểm lại với cấu hình thật.
 
 **4. Nếu AI đề xuất sai địa điểm thì sao?** [Hợp đồng AI](../04-architecture/ai-contract.md) quy định kiểm tra địa điểm và nguồn tọa độ. Điểm chưa xác minh được loại khỏi phép tính tuyến, người tổ chức có thể sửa lịch.
 

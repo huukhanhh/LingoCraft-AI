@@ -49,7 +49,7 @@ Các giới hạn cần biết:
 
 - Tạo lịch AI có thể báo quá thời gian khi Gemini chậm. Cách vượt: thử lại sau, hoặc tự thêm hoạt động.
 - Lịch AI có thể ghi sai tên, sai địa chỉ hoặc gợi ý một nơi hai lần dưới tên khác (DEF-34). Cách vượt: xem lại trước khi bấm Áp dụng.
-- Bản web hiện chưa có khoá Places và Maps. Lịch AI ghi địa điểm là "Chưa có vị trí", bản đồ không hiện. Cách vượt: xem danh sách địa điểm.
+- Vị trí địa điểm trong lịch AI hiện dần, khoảng 1 giây một nơi. Một số địa điểm nhỏ chưa có trên OpenStreetMap thì ghi "Chưa có vị trí" và không có ghim. Cách vượt: xem danh sách địa điểm.
 - Màn tài khoản bị khoá chưa ghi kênh liên hệ hỗ trợ.
 - VietQR chưa được quét thử bằng ứng dụng ngân hàng. Kiểm tra kỹ tên và số tiền trước khi chuyển.
 - Quãng đường trên bản đồ tính theo đường thẳng.
@@ -61,6 +61,6 @@ Các giới hạn cần biết:
 
 ## Cho nhóm phát triển
 
-- API cần đủ 7 biến môi trường, thiếu thì dừng khởi động; danh sách ở [software-architecture.md](../04-architecture/software-architecture.md) §7. Tính năng AI và bản đồ cần thêm `GEMINI_API_KEY`, `GEMINI_MODEL`, `PLACES_API_KEY` (project API) và `VITE_MAPS_BROWSER_KEY` (project web).
+- API cần đủ 7 biến môi trường, thiếu thì dừng khởi động; danh sách ở [software-architecture.md](../04-architecture/software-architecture.md) §7. Tính năng AI cần thêm `GEMINI_API_KEY`, `GEMINI_MODEL` (project API). Bản đồ không cần khoá nhưng phải theo [quy định Nominatim](https://operations.osmfoundation.org/policies/nominatim/).
 - `firestore.rules` không tự deploy. Mỗi lần file đổi trên `main` phải đăng lại lên Firebase.
 - Bản đầu tiên, không có dữ liệu cũ cần chuyển.

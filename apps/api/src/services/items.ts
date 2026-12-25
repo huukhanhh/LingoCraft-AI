@@ -1,6 +1,15 @@
 import { Timestamp, type DocumentReference } from 'firebase-admin/firestore';
-import { dayCount, type Trip, type Item, type itemSchema } from '@trekmate/shared';
+import {
+  dayCount,
+  needsLocation,
+  type Trip,
+  type Item,
+  type itemSchema,
+  type LocateResponse,
+} from '@trekmate/shared';
 import type { z } from 'zod';
+import type { RouteContext } from '../routes/index.js';
+import { locate, type GeocodeCall } from './geocoder.js';
 import { requireData, invalid } from './trips.js';
 
 type Edit =
@@ -69,6 +78,7 @@ export async function editItems(trip: DocumentReference, edit: Edit) {
         if (changedPlace) {
           delete saved.location;
           delete saved.placeId;
+          delete saved.placeChecked;
           saved.verified = false;
         }
         tx.set(ref, saved);
@@ -76,4 +86,46 @@ export async function editItems(trip: DocumentReference, edit: Edit) {
     }
     tx.update(trip, { itineraryUpdatedAt: now });
   });
+}
+
+export const geocoding = ({ env, deps, logger }: RouteContext, trip: DocumentReference) => ({
+  db: trip.firestore,
+  env,
+  send: deps.fetch ?? fetch,
+  onCall: (call: GeocodeCall) =>
+    logger.log(
+      call.status === 'matched' || call.status === 'not-found' ? 'info' : 'warn',
+      'geocode',
+      { tripId: trip.id, ...call },
+    ),
+});
+/** Tìm vị trí cho hoạt động AI đã áp dụng mà chưa có, mỗi lần gọi một phần (DEC-15). */
+export async function locateItems(
+  ctx: RouteContext,
+  trip: DocumentReference,
+): Promise<LocateResponse> {
+  const { destination } = requireData<Trip>(await trip.get());
+  const found = await trip.collection('items').where('source', '==', 'ai').get();
+  const waiting = found.docs
+    .map((doc) => ({ ref: doc.ref, row: doc.data() as Item }))
+    .filter(({ row }) => needsLocation(row));
+  await locate(
+    waiting.map(({ row }) => row),
+    destination,
+    geocoding(ctx, trip),
+  );
+  await Promise.all(
+    waiting
+      .filter(({ row }) => row.placeChecked)
+      .map(({ ref, row }) =>
+        // Trong lúc tìm, người dùng có thể đã sửa địa điểm hoặc xoá hoạt động.
+        trip.firestore.runTransaction(async (tx) => {
+          const now = await tx.get(ref);
+          if (now.get('placeName') !== row.placeName) return;
+          const { verified, placeChecked, placeId, location } = row;
+          tx.update(ref, { verified, placeChecked, ...(location ? { placeId, location } : {}) });
+        }),
+      ),
+  );
+  return { pending: waiting.filter(({ row }) => needsLocation(row)).length };
 }

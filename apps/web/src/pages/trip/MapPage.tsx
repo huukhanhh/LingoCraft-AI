@@ -4,10 +4,14 @@ import { decimal, Notice, useAction, write } from '../../components/ui';
 import { located, suggest } from '../../lib/route';
 import { DayMap } from './DayMap';
 import { DayPicker } from './DayPicker';
+import { Locating } from './Locating';
 import { openingDay, useTrip } from './trip-context';
+import { useItemLocating } from './useLocating';
 
 export function MapPage() {
-  const { trip, owner, path, refresh } = useTrip();
+  const workspace = useTrip();
+  const { trip, owner, path, refresh } = workspace;
+  const locating = useItemLocating(workspace);
   const [search] = useSearchParams();
   const [day, choose] = useState(() => openingDay(trip, search.get('day')));
   const [selected, select] = useState(search.get('item') ?? '');
@@ -40,6 +44,7 @@ export function MapPage() {
           set(false);
         }}
       />
+      <Locating count={locating} />
       <div className="grid grid-cols-2 gap-2 tablet:hidden">
         <button
           aria-pressed={!list}

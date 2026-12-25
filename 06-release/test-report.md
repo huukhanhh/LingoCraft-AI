@@ -6,7 +6,7 @@
 
 ## TL;DR
 
-- **Chưa đủ điều kiện phát hành v1.0.0.** Chưa chạy UAT, và bản trên web còn thiếu khoá Places, Maps nên chưa kiểm được xác minh địa điểm và bản đồ thật.
+- **Chưa đủ điều kiện phát hành v1.0.0.** Chưa chạy UAT, và chưa kiểm được tìm vị trí, bản đồ OpenStreetMap (DEC-15) trên web thật.
 - Lịch AI đã chạy với Gemini thật: 6 lịch từ 3 đến 7 ngày, mỗi lịch mất 3,3–10,9 giây.
 - Bản kiểm: commit [68bcdb3](https://github.com/huukhanhh/LingoCraft-AI/commit/68bcdb3), ngày 25/12/2026.
 - Test tự động: 220/220 đạt, thêm 35/35 trên Firebase Emulator.
@@ -17,7 +17,7 @@
 
 - **Kiểm:** 27 story, 137 AC trong [bảng story](../05-development/README.md).
 - **Không đối chiếu:** US-AUTH-04 (quên mật khẩu) và US-TRIP-04 (trang giới thiệu), 3 AC. Hai story này xếp "Sau MVP" nhưng màn hình đã có trên web.
-- **Còn In review:** US-SETUP-03, US-PLAN-01, 02, 03 chờ khoá Places, Maps; US-BUDGET-05 chờ quét QR bằng ứng dụng ngân hàng; US-ADMIN-01 chờ thử email thật.
+- **Còn In review:** US-SETUP-03, US-PLAN-01, 02, 03 chờ kiểm bản đồ trên web thật; US-BUDGET-05 chờ quét QR bằng ứng dụng ngân hàng; US-ADMIN-01 chờ thử email thật.
 
 ## 2. Môi trường
 
@@ -83,7 +83,7 @@ Luồng lấy từ [prototype-screens.md](../02-design-system/prototype-screens.
 | Luồng | Kết quả trên môi trường giả lập | Lỗi đã gặp | Còn kiểm trên web thật |
 |---|---|---|---|
 | FLOW-01 Đăng ký, xác minh, đăng nhập | Đạt | DEF-07 | Đi lại với hộp thư thật; lần chạy được gần nhất là bản trước PR #16 |
-| FLOW-02 Tạo chuyến, lịch trình, bản đồ | Đạt với AI và bản đồ giả | DEF-04, 05, 09, 10, 12, 19, 20, 26 | Lịch AI đã chạy; còn xác minh địa điểm và bản đồ (cần khoá) |
+| FLOW-02 Tạo chuyến, lịch trình, bản đồ | Đạt với AI và bản đồ giả | DEF-04, 05, 09, 10, 12, 19, 20, 26 | Lịch AI đã chạy; còn tìm vị trí và bản đồ |
 | FLOW-03 Mời bạn, chia việc | Đạt với hai phiên | DEF-11, 13, 14, 15 | Hai thiết bị khác mạng |
 | FLOW-04 Ngân sách, quyết toán | Đạt | DEF-03, 16, 17, 21, 23, 24, 25 | Quét VietQR, dừng trước khi chuyển tiền |
 | FLOW-05 Khoá tài khoản | Đạt | DEF-27 | Email báo khoá qua SMTP thật |
@@ -94,7 +94,7 @@ Luồng lấy từ [prototype-screens.md](../02-design-system/prototype-screens.
 |---|---|---|---|---|
 | NFR-01 | 95% yêu cầu lịch AI trả kết quả hoặc lỗi trong 30 giây | Web thật, 24–25/12/2026: 9/9 yêu cầu trả lời trong 30 giây. Flash-Lite 6 lịch trong 3,3–10,9 giây; Flash dòng 3.8 cả 3 lần báo lỗi sau 2,9–21 giây. [TBD: thêm mẫu để kết luận 95%] | Log `ai-plan` | Đạt trên 9 mẫu |
 | NFR-02 | Uptime ≥ 99,5% | [TBD: đo ở dịch vụ giám sát, chưa cài] | Gọi trang chủ và API mỗi 5 phút | Chưa đo |
-| NFR-03 | 100% marker có toạ độ từ Places | Với Places giả: địa điểm không khớp không có toạ độ, không lên bản đồ. [TBD: 10 chuyến mẫu với Places thật] | TC-PLAN-01 T1 | Chưa đo |
+| NFR-03 | 100% marker có toạ độ từ dịch vụ bản đồ | Với dịch vụ giả: địa điểm không khớp không có toạ độ, không lên bản đồ. [TBD: 10 chuyến mẫu với OpenStreetMap] | TC-PLAN-01 T1 | Chưa đo |
 | NFR-04 | Chênh lệch dự toán và thực chi ≤ 10% | [TBD: đo ở chuyến thử có ghi đủ chi phí] | So sánh theo chuyến | Chưa đo |
 | NFR-05 | CSAT ≥ 85% | [TBD: đo ở UAT] | [Phiếu cuối buổi](./uat-plan.md) | Chưa đo |
 | NFR-06 | ≤ 1.800.000 VNĐ; 5 lượt AI mỗi người mỗi ngày | Hạn mức lượt và dùng lại kết quả trong 24 giờ đạt trên Emulator. Chi phí [TBD: đo ở hoá đơn Google Cloud] | Test Emulator | Một phần |
@@ -103,7 +103,7 @@ Luồng lấy từ [prototype-screens.md](../02-design-system/prototype-screens.
 | NFR-09 | Đồng bộ công việc ≤ 5 giây | 44–101 ms trên Emulator. Firebase thật (fd555c4, 25/12/2026): 1,08–1,16 giây trong 4 lần đổi trạng thái giữa hai tab cùng tài khoản | Hai trình duyệt, hai tab Chrome | Đạt |
 | NFR-10 | Dùng được ở 360 px, zoom 200%, trên Chrome, Edge, Safari | 21 màn không tràn ngang ở 360 px, 640 px (tương đương zoom 200% trên màn 1280 px) và 1280 px. [TBD: Edge, Safari] | Playwright, Chromium | Một phần |
 | NFR-11 | Tương phản WCAG AA; dialog dùng được bằng bàn phím | axe-core không báo vi phạm A, AA nào trên 21 màn. Chưa đo màn tài khoản bị khoá. Chỉ dùng bàn phím (Chromium 1280 px, 25/12/2026): làm được 21 thao tác, hộp xác nhận mở 5 lần, đồng ý 4 và huỷ 1 đều đúng. [TBD: bàn phím ở quyết toán, VietQR, màn Admin] | axe-core 4.14.1, đi tay | Một phần |
-| NFR-12 | Log mỗi lần gọi AI, Maps và thao tác Admin; không có dữ liệu nhạy cảm | Có log cho lịch AI, từng lần gọi Places, thao tác Admin; Tester đã rà log của API chạy thử với AI và Places giả; test xác nhận không có mật khẩu, OTP. Log `ai-plan` trên web thật không có ghi chú, tên địa điểm hay email. [TBD: log Places và Admin thật] | Test, rà mã, Vercel Logs | Đạt một phần trên web thật |
+| NFR-12 | Log mỗi lần gọi AI, Maps và thao tác Admin; không có dữ liệu nhạy cảm | Có log cho lịch AI, từng lần gọi Places, thao tác Admin; Tester đã rà log của API chạy thử với AI và Places giả; test xác nhận không có mật khẩu, OTP. Log `ai-plan` trên web thật không có ghi chú, tên địa điểm hay email. [TBD: log tìm vị trí và Admin thật] | Test, rà mã, Vercel Logs | Đạt một phần trên web thật |
 
 ## 7. Lỗi
 
@@ -121,7 +121,7 @@ Chi tiết: [Defect Log](./defect-log.md).
 
 Đối chiếu [tiêu chí phát hành](../00-ai-harness/release-skill.md) §5: không còn lỗi Critical hay High, CI xanh. Còn thiếu:
 
-1. Tech Lead đặt khoá Places, Maps trên Vercel; Tester kiểm lại US-SETUP-03, US-PLAN-01, 02, 03.
+1. Tester kiểm bản đồ OpenStreetMap trên web thật, gồm US-SETUP-03, US-PLAN-01, 02, 03.
 2. Tester quét thử VietQR và nhận thử email khoá tài khoản.
 3. PO chọn kênh hỗ trợ cho màn tài khoản bị khoá.
 4. Nhóm chạy [UAT](./uat-plan.md), PO ghi quyết định vào [uat-result.md](./uat-result.md).

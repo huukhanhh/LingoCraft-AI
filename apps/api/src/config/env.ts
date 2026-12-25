@@ -13,7 +13,8 @@ const envSchema = z
       .string()
       .regex(/^[a-zA-Z0-9.-]+$/)
       .optional(),
-    PLACES_API_KEY: z.string().min(1).optional(),
+    // DEC-15: tìm vị trí địa điểm. Đổi sang máy chủ Nominatim khác mà không sửa code.
+    NOMINATIM_URL: z.url().default('https://nominatim.openstreetmap.org'),
     AI_DAILY_LIMIT: z.coerce.number().int().positive().default(5),
     WEB_ORIGIN: z.url(),
     PORT: z.coerce.number().int().positive().default(3001),

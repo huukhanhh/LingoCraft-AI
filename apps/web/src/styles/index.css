@@ -170,6 +170,15 @@
   .notice-soft {
     @apply bg-brand-soft rounded-card p-5;
   }
+  .map-pin {
+    @apply grid place-content-center;
+  }
+  .map-pin span {
+    @apply bg-brand text-surface border-surface grid size-8 place-content-center rounded-full border-2 text-sm font-bold shadow-md;
+  }
+  .map-line {
+    @apply stroke-brand;
+  }
   .card {
     @apply bg-surface rounded-card border-line min-w-0 border p-4 shadow-sm outline-none tablet:p-5;
   }

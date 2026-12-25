@@ -103,21 +103,24 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-PLAN-02-09, -11 | US-PLAN-02-AC04, AC05, DEF-09 | C | Tên trống, thời lượng sai báo tại trường; cảnh báo trùng giờ theo ngày sẽ lưu | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-PLAN-02-10 | US-PLAN-02-AC05, DEF-10 | U | Chồng giờ tính theo thời lượng, liền kề thì không cảnh báo | `packages/shared/test/mvp.test.ts` | ✅ |
 | TC-PLAN-01-10 | US-PLAN-01, US-SETUP-03, DEF-12 | E | Yêu cầu AI khác đầu vào khi đang chạy → 409 `ai-in-progress`, không trừ lượt; cùng đầu vào thì dùng chung | `apps/api/test/emulator/mvp.emulator.test.ts` | ✅ |
-| TC-PLAN-01-11 | US-SETUP-03, NFR-12, DEF-28 | U | Mỗi lần gọi Places báo thời gian, kết quả, mã HTTP; không kèm khoá hay tên địa điểm | `apps/api/test/gemini.test.ts` | ✅ |
-| TC-PLAN-01-12 | NFR-12, DEF-28 | U | Places quá 8 giây ghi `timeout`, lịch vẫn trả về và chưa xác minh | `apps/api/test/gemini.test.ts` | ✅ |
-| TC-PLAN-01-13 | US-PLAN-01, DEF-32 | U | Thiếu khoá Places vẫn trả lịch, mọi hoạt động chưa xác minh, không gọi Places | `apps/api/test/gemini.test.ts` | ✅ |
 | TC-PLAN-01-14 | US-PLAN-01 | U | Thiếu biến Gemini báo `ai-unavailable`, không gọi dịch vụ nào | `apps/api/test/gemini.test.ts` | ✅ |
 | TC-PLAN-01-15 | NFR-12, US-SETUP-03-AC01 | U | Gemini trả 400, 404, 429, 500: giữ mã HTTP và mã lý do cho log, không trả cho client | `apps/api/test/gemini.test.ts` | ✅ |
 | TC-PLAN-01-16 | NFR-01 | U | Dòng Gemini 3 trở lên nhận mức suy luận thấp, dòng cũ thì không | `apps/api/test/gemini.test.ts` | ✅ |
-| TC-PLAN-01-17 | US-PLAN-01, DEF-32 | E | Chưa có khoá Places vẫn tạo và áp dụng được lịch AI | `apps/api/test/emulator/mvp.emulator.test.ts` | ✅ |
+| TC-PLAN-01-17 | US-PLAN-01, DEF-32 | E | Chưa tìm vị trí vẫn tạo và áp dụng được lịch AI | `apps/api/test/emulator/mvp.emulator.test.ts` | ✅ |
 | TC-PLAN-01-18 | US-PLAN-01-AC04, DEF-33 | U | Gemini trả 503 thì gọi lại đúng một lần; hết quota thì không gọi lại | `apps/api/test/gemini.test.ts` | ✅ |
-| TC-PLAN-01-19 | NFR-01, DEF-33 | U | Chưa có khoá Places thì Gemini có 27 giây, có khoá thì 20 giây | `apps/api/test/gemini.test.ts` | ✅ |
+| TC-PLAN-01-19 | NFR-01, DEF-33 | U | Gemini có tối đa 27 giây | `apps/api/test/gemini.test.ts` | ✅ |
 | TC-PLAN-01-20 | NFR-01, NFR-12, DEF-33 | U | Còn dưới 12 giây thì không gọi lại; log quá giờ ghi số lần gọi | `apps/api/test/gemini.test.ts` | ✅ |
 | TC-PLAN-01-21 | US-PLAN-01-AC01, DEF-34 | U | Gửi số hoạt động tối thiểu theo nhịp độ; ngày thiếu thì xin lại đúng một lần, log ghi lý do | `apps/api/test/gemini.test.ts` | ✅ |
 | TC-PLAN-01-22 | US-PLAN-01-AC01, DEF-34 | U | Lần xin lại vẫn thiếu, 503, sai schema hoặc quá giờ: trả lịch của lần đầu | `apps/api/test/gemini.test.ts` | ✅ |
 | TC-PLAN-01-23 | US-PLAN-01-AC01, DEF-34 | U | Cùng một nơi viết khác dấu, chữ hoa hoặc địa chỉ thì chỉ giữ lần đầu | `apps/api/test/gemini.test.ts` | ✅ |
+| TC-PLAN-01-24…26 | US-PLAN-01-AC03, BR-11, DEC-15 | U | So tên với kết quả Nominatim: nhận đúng nơi và tên gọi khác, loại khách sạn, sân golf, tên chỉ khớp một phần | `apps/api/test/geocoder.test.ts` | ✅ |
+| TC-PLAN-01-27 | US-PLAN-01-AC01, DEC-15 | E | Vị trí tìm dần, cách nhau hơn 1 giây, có User-Agent riêng; chuyến sau dùng kết quả đã lưu; áp dụng trước rồi tìm nốt | `apps/api/test/emulator/geocoder.emulator.test.ts` | ✅ |
+| TC-PLAN-01-28 | DEC-15 | E | Hai máy chủ cùng tìm vẫn không quá 1 lượt mỗi giây | `apps/api/test/emulator/geocoder.emulator.test.ts` | ✅ |
+| TC-PLAN-01-29 | US-PLAN-01-AC03, NFR-12 | E | Nominatim trả 429 thì ngừng gọi, lịch vẫn áp dụng được; log không có tên địa điểm | `apps/api/test/emulator/geocoder.emulator.test.ts` | ✅ |
+| TC-PLAN-01-30 | US-PLAN-01-AC03, BR-11 | E | Không thấy đúng nơi thì không có toạ độ và không hỏi lại; sửa địa điểm thì xoá dấu đã hỏi | `apps/api/test/emulator/geocoder.emulator.test.ts` | ✅ |
+| TC-PLAN-01-31 | US-SETUP-02 | E | Người ngoài chuyến không gọi được tìm vị trí | `apps/api/test/emulator/geocoder.emulator.test.ts` | ✅ |
+| TC-PLAN-01-32…34 | US-PLAN-01, DEC-15 | C | Web gọi tới khi hết, không bớt thì dừng; hoạt động tự thêm thì không gọi; bản xem trước hiện ngay và áp dụng được khi đang tìm | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-SETUP-03-03 | US-SETUP-03-AC03 | E | Đổi model hoặc phiên bản prompt thì không dùng lại lịch cũ trong 24 giờ | `apps/api/test/emulator/mvp.emulator.test.ts` | ✅ |
-| TC-SETUP-03-04 | US-SETUP-03-AC03, US-PLAN-01-AC01 | E | Vừa thêm hoặc vừa sửa khoá Places sai thì tạo lại lịch để có vị trí, lịch đó sau khi áp dụng vẫn được dùng lại | `apps/api/test/emulator/mvp.emulator.test.ts` | ✅ |
 | TC-COLLAB-01-09, -10 | US-COLLAB-01-AC01, AC05, DEF-14, DEF-15 | C | Lời mời đã thu hồi có đường về; link mời ghi "Hiệu lực đến" | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-COLLAB-03-07, -08 | US-COLLAB-03-AC03, AC06, DEF-11, DEF-13 | C | Mobile chọn từng trạng thái; nhiều việc cùng giữ nhãn "Chưa lưu"; hạn dạng dd/mm/yyyy | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-COLLAB-04-07 | US-COLLAB-04-AC02 | C | Tên công việc trống báo tại trường, không gọi API | `apps/web/test/trip-pages.test.tsx` | ✅ |
@@ -133,7 +136,7 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-TRIP-03-09 | US-TRIP-03 | U | Đếm ngược và ngày mở sẵn: trước, trong, sau chuyến | `apps/web/test/ui.test.tsx` | ✅ |
 | TC-PLAN-02-12 | US-PLAN-02 | U | Ngày trên URL sai thì về ngày 1; ngày qua tháng mới tính đúng | `apps/web/test/ui.test.tsx` | ✅ |
 | TC-COLLAB-03-09 | US-COLLAB-03 | C | Đang sửa việc mà người khác đổi trạng thái: thẻ ở yên, chữ đang gõ còn; huỷ xong mới sang cột mới | `apps/web/test/trip-pages.test.tsx` | ✅ |
-| TC-PLAN-03-05…07 | US-PLAN-03-AC03, AC05, AC06, DEF-19, DEF-20, DEF-26 | C | Nhắc khi giờ bị ngược; tuyến đã ngắn nhất không có Áp dụng; Google từ chối khoá Maps thì báo và còn danh sách | `apps/web/test/trip-pages.test.tsx` | ✅ |
+| TC-PLAN-03-05…08 | US-PLAN-03-AC01…03, AC05, AC06, DEF-19, DEF-20, DEF-26 | C | Nhắc khi giờ bị ngược; tuyến đã ngắn nhất không có Áp dụng; không tải được ảnh bản đồ thì báo và còn danh sách; ghim đánh số bấm được, có nguồn © OpenStreetMap | `apps/web/test/trip-pages.test.tsx` | ✅ |
 | TC-AUTH-06-06 | US-AUTH-06-AC02, DEF-17, DEF-18 | C | Tên trống, số điện thoại sai báo tiếng Việt tại trường | `apps/web/test/admin.test.tsx` | ✅ |
 | TC-ADMIN-02-04 | US-ADMIN-02, DEF-27 | C | Nhật ký ghi tên và email | `apps/web/test/admin.test.tsx` | ✅ |
 | TC-AUTH-03-28, -29 | AUTH-03 (prototype 6 ô) | C | Ô mã 6 ô: gõ từng số tự sang ô kế, Backspace về ô trước, dán cả mã chia đều; thiếu một ô → báo nhập đủ, không gọi API | `apps/web/test/verify-email-page.test.tsx` | ✅ |
@@ -161,8 +164,8 @@ Các nhóm dưới đây trỏ tới bài kiểm thử cụ thể. Một bài t�
 | TC-ADMIN-01/02 | US-ADMIN-01-AC02…06, US-ADMIN-02-AC01, lý do thiếu, tự khoá và lỗi SMTP | Nút xác nhận bị chặn khi thiếu lý do, API từ chối sai quyền, khoá có hiệu lực dù email lỗi. Mở khoá và đăng nhập lại được | [API](../apps/api/test/emulator/mvp.emulator.test.ts), [web](../apps/web/test/admin.test.tsx) |
 | TC-ADMIN-01-07, -08 | US-ADMIN-01, BR-12 | E | `scripts/set-admin.mjs` chỉ ghi khi có `--confirm`, giữ trạng thái; từ chối tài khoản chưa xác minh hoặc không tồn tại | `apps/api/test/emulator/set-admin.emulator.test.ts` | ✅ |
 | TC-TRIP | US-TRIP-01/02/03, 0 hoặc 21 người, ngày đảo ngược, yêu cầu lặp | Chặn dữ liệu sai, không tạo trùng, trạng thái rỗng tách khỏi lỗi mạng, 403 không lộ tên chuyến | [Schema](../packages/shared/test/mvp.test.ts), [web](../apps/web/test/mvp.test.tsx), API |
-| TC-PLAN-01 T1…T8 | US-PLAN-01, US-SETUP-03, [mẫu 4 ngày](../apps/api/test/fixtures/ai/plan.ts), JSON lỗi, hết thời gian, thiếu ngày, sai quyền, hạn mức thử 1 lượt | Chỉ lấy toạ độ từ Places, hoàn lượt khi dịch vụ không khả dụng, mở lại sau khi áp dụng không trừ lượt trong 24 giờ, hỏi trước khi ghi đè, áp dụng một lần | [Gemini](../apps/api/test/gemini.test.ts), [API](../apps/api/test/emulator/mvp.emulator.test.ts) |
-| TC-ITEM, TC-PLAN-03 | US-PLAN-02/03, hai giờ đảo thứ tự, tuyến 3 điểm và 1 điểm chưa xác minh | Chỉ người tổ chức sửa lịch. Giữ điểm đầu, rút ngắn tuyến mẫu, bỏ qua vị trí chưa xác minh. Thiếu khoá vẫn có danh sách | [Thuật toán](../apps/web/test/route.test.ts), API, Chromium |
+| TC-PLAN-01 T1…T8 | US-PLAN-01, US-SETUP-03, [mẫu 4 ngày](../apps/api/test/fixtures/ai/plan.ts), JSON lỗi, hết thời gian, thiếu ngày, sai quyền, hạn mức thử 1 lượt | Chỉ lấy toạ độ từ OpenStreetMap, hoàn lượt khi dịch vụ không khả dụng, mở lại sau khi áp dụng không trừ lượt trong 24 giờ, hỏi trước khi ghi đè, áp dụng một lần | [Gemini](../apps/api/test/gemini.test.ts), [API](../apps/api/test/emulator/mvp.emulator.test.ts) |
+| TC-ITEM, TC-PLAN-03 | US-PLAN-02/03, hai giờ đảo thứ tự, tuyến 3 điểm và 1 điểm chưa xác minh | Chỉ người tổ chức sửa lịch. Giữ điểm đầu, rút ngắn tuyến mẫu, bỏ qua vị trí chưa xác minh. Bản đồ lỗi vẫn có danh sách | [Thuật toán](../apps/web/test/route.test.ts), API, Chromium |
 | TC-COLLAB | US-COLLAB-01…04, mời hết hạn, thu hồi, mở lặp, đủ 20 người, giao việc ngoài nhóm | Từ chối đúng quyền, không thêm trùng, người được giao cập nhật được nhưng không xoá được | [API](../apps/api/test/emulator/mvp.emulator.test.ts), Chromium |
 | TC-BUDGET-01…05 | US-BUDGET-01…05, tổng 1.000.001 đ, chi hộ, nhóm 1–20 người, chia 100.000 đ cho hai người | Tổng phân bổ đúng đến đồng, cân bằng số dư, thu 50.000 đ. Sửa chi phí khiến QR cũ trả 409 | [Phép tính](../packages/shared/test/budget.test.ts), API, Chromium |
 | TC-RULES-07/08 | US-BUDGET-05-AC06, US-ADMIN-01-AC01, tài khoản khác và claim cũ | Chặn đọc chéo thông tin nhận tiền hoặc đọc chuyến khi đã bị khoá | [Firebase Rules](../apps/api/test/emulator/rules.emulator.test.ts), chạy trên CI |
@@ -187,8 +190,9 @@ Các nhóm dưới đây trỏ tới bài kiểm thử cụ thể. Một bài t�
 | 24/12/2026 | Sửa DEF-16…27 | như trên | Lint, typecheck, build xanh. Test: shared 16/16, api 80/80, web 89/89 (185/185); Emulator 30/30 |
 | 24/12/2026 | Sửa DEF-32 | như trên | Lint, typecheck, build xanh. Test: shared 16/16, api 89/89, web 89/89 (194/194); Emulator 31/31 |
 | 24/12/2026 | Sửa DEF-33 | như trên | Lint, typecheck, build xanh. Test: shared 16/16, api 93/93, web 89/89 (198/198); Emulator 33/33 |
+| 25/12/2026 | Bản đồ OpenStreetMap (DEC-15) | như trên, thêm Chromium 360 và 1280 px với Nominatim, ảnh bản đồ giả | Lint, typecheck, build xanh. Test: shared 16/16, api 112/112, web 114/114 (242/242); Emulator 39/39. Lịch 12 địa điểm tìm xong sau khoảng 18 giây, không tràn ngang |
 
-SMTP, Gemini, Places và Maps dùng dữ liệu hoặc dịch vụ mô phỏng. Đã kiểm tra cả trường hợp thiếu khoá Maps. Chưa gửi thư thật, đo chất lượng lịch AI thật, xác minh QR bằng ngân hàng, deploy hay UAT.
+SMTP, Gemini, Nominatim và ảnh bản đồ dùng dữ liệu hoặc dịch vụ mô phỏng. Đã kiểm tra cả trường hợp bản đồ không tải được. Chưa gửi thư thật, đo chất lượng lịch AI thật, xác minh QR bằng ngân hàng, deploy hay UAT.
 
 Cuối Sprint 1 và Sprint 2 thêm một dòng tổng: số TC, pass/fail, số AC của sprint đã có TC.
 

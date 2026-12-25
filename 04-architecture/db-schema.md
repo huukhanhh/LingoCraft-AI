@@ -2,7 +2,7 @@
 topic: Database Schema (Firestore)
 status: DRAFT
 sources: [03-requirements/prd.md, 03-requirements/user-stories/us-01-auth-and-profile.md, 03-requirements/user-stories/us-02-ai-itinerary-generator.md, 03-requirements/user-stories/us-03-interactive-map-routing.md, 03-requirements/user-stories/us-04-group-task-checklist.md, 03-requirements/user-stories/us-05-budget-expense-vietqr.md, 03-requirements/open-decisions.md, 00-ai-harness/decision-log.md]
-updated: 15/12/2026
+updated: 25/12/2026
 ---
 
 > **Liên kết ngữ cảnh:** [Architecture Skill](../00-ai-harness/architecture-skill.md) | [Module Data Model](../00-ai-harness/architecture-data-model.md) | [Software Architecture](./software-architecture.md) | [API Spec](./api-spec.md) | [AI Contract](./ai-contract.md) | [PRD §3b](../03-requirements/prd.md) | [Decision Log](../00-ai-harness/decision-log.md)
@@ -13,7 +13,7 @@ updated: 15/12/2026
 
 ## TL;DR
 
-- **14 collection** (7 gốc, 7 con của `trips`) phủ đủ 13 thực thể nghiệp vụ trong PRD §3b. `UserAccount` và `UserProfile` gộp vào `users/{uid}`.
+- **16 collection** (9 gốc, 7 con của `trips`) phủ đủ 13 thực thể nghiệp vụ trong PRD §3b. `UserAccount` và `UserProfile` gộp vào `users/{uid}`.
 - **Mọi thao tác ghi đi qua API Express** (Admin SDK, bỏ qua Rules) để kiểm BR và quyền một chỗ [DEC: DEC-04]. Client chỉ **đọc** Firestore, và chỉ đọc trực tiếp những gì cần realtime: `tasks`, `items`, `expenses`, thông tin chuyến.
 - Quyền đọc dựa trên mảng `memberIds` trong document chuyến và custom claim `status == 'active'` trên ID token.
 - Tiền là số nguyên VNĐ, ngày chuyến `YYYY-MM-DD` giờ Việt Nam (BR-04).
@@ -27,6 +27,8 @@ invites/{code}                      Invite — tra theo mã khi mở link
 aiRequests/{requestId}              AiPlanRequest + kết quả xem trước
 aiUsage/{uid_yyyymmdd}              Đếm lượt AI theo ngày giờ VN (chỉ API)
 adminAuditLogs/{logId}              AdminAuditLog (chỉ API)
+geocodes/{hash}                     Vị trí địa điểm đã hỏi OpenStreetMap (chỉ API)
+system/geocoder                     Giờ được gọi Nominatim lần kế (chỉ API)
 trips/{tripId}                      Trip
   members/{uid}                     TripMember
   items/{itemId}                    ItineraryItem
@@ -167,9 +169,10 @@ interface ItineraryItem {
   durationMin?: number;
   title: string;                // tên hoạt động
   placeName?: string;
-  placeId?: string;             // Google Places, chỉ có khi đã xác minh
-  location?: LatLng;            // chỉ từ Places; trống → "Chưa có vị trí" (BR-11)
+  placeId?: string;             // osm-<node|way|relation>-<id>, chỉ có khi đã xác minh
+  location?: LatLng;            // chỉ từ OpenStreetMap; trống → "Chưa có vị trí" (BR-11)
   verified: boolean;            // server gán; true khi có placeId + location
+  placeChecked?: boolean;       // server gán; true khi đã hỏi OpenStreetMap xong, dù có thấy hay không
   estimatedCost?: Vnd;          // không cộng vào đã chi (BR-03)
   source: ItemSource;
   aiRequestId?: string;
@@ -266,7 +269,6 @@ interface AiPlanRequest {
   errorCode?: string;
   model: string;                // giá trị GEMINI_MODEL lúc gọi
   promptVersion: string;
-  placesChecked?: boolean;      // true khi Places đã trả lời cho mọi địa điểm; false hoặc thiếu: chưa có khoá, khoá sai, Places lỗi
   durationMs?: number;
   preview?: AiPlanPreview;      // kết quả đã xác minh, chờ người dùng Áp dụng (FR-15)
   createdAt: Timestamp;
@@ -282,6 +284,19 @@ interface AiPlanRequest {
 ```ts
 interface AiUsage { uid: string; day: IsoDate; count: number }   // ≤ 5 / ngày giờ VN (A-14)
 ```
+
+### `geocodes/{hash}` và `system/geocoder` — tìm vị trí (DEC-15)
+- **US:** US-PLAN-01, US-PLAN-03 · **Ai ghi:** API · Cách dùng ở [ai-contract.md](./ai-contract.md) §5
+
+```ts
+interface Geocode {              // khoá: băm tên địa điểm + điểm đến
+  place: { placeId: string; location: LatLng } | null;   // null: đã hỏi, không thấy đúng nơi
+  checkedAt: Timestamp;          // dùng lại 180 ngày nếu thấy, 30 ngày nếu không
+}
+interface GeocoderGate { nextAt: number }                // mili giây; giữ nhịp 1 lượt mỗi giây cho mọi máy chủ
+```
+
+Không có thông tin người dùng hay chuyến đi trong hai collection này.
 
 ### `adminAuditLogs/{logId}` — AdminAuditLog
 - **US:** US-ADMIN-01, US-ADMIN-02 · **Ai ghi:** API
@@ -321,7 +336,7 @@ Client **không có quyền ghi** collection nào; mọi ghi qua API (Admin SDK)
 | `trips/{id}` | active và uid ∈ `memberIds` | Organizer sửa; User tạo | `organizerId`, `memberIds` chỉ API đặt |
 | `members` | active và thành viên | API khi tạo chuyến, tham gia | không trùng thành viên (FR-21) |
 | `invites` | ✗ (xem qua API) | Organizer tạo, thu hồi | hết hạn 7 ngày (A-4) |
-| `items` | active và thành viên | Organizer (A-1) | BR-11: `location` chỉ từ Places |
+| `items` | active và thành viên | Organizer (A-1) | BR-11: `location` chỉ từ OpenStreetMap |
 | `tasks` | active và thành viên | thành viên tạo; sửa nếu là người tạo, người được giao, hoặc Organizer (A-1) | BR-09 |
 | `budget` | active và thành viên | Organizer (A-9) | tổng tỷ lệ = 100 |
 | `expenses` | active và thành viên | thành viên tạo; người tạo hoặc Organizer sửa, xoá (A-10) | BR-04, BR-09; đánh dấu settlement `stale` (BR-06) |
@@ -329,6 +344,7 @@ Client **không có quyền ghi** collection nào; mọi ghi qua API (Admin SDK)
 | `payees` | [PROP] active, thành viên và chính chủ. Người khác xem theo khoản chuyển qua API | chính chủ | — |
 | `aiRequests` | ✗ (xem qua API) | Organizer của chuyến | giới hạn lượt |
 | `aiUsage` | ✗ | API | transaction |
+| `geocodes`, `system` | ✗ | API | `system/geocoder` ghi bằng transaction |
 | `adminAuditLogs` | ✗ (xem qua API) | Admin | — |
 
 Mẫu Rules cho collection con của chuyến (GĐ4 viết đầy đủ và test bằng Emulator):
@@ -353,7 +369,7 @@ match /trips/{tripId} {
 | `Settlement.status = 'stale'` | Mỗi lần thêm, sửa, xoá khoản chi | API trong cùng batch ghi (BR-06) |
 | `TripMember.displayName`, `avatarUrl` | Người dùng sửa hồ sơ | API cập nhật mọi chuyến người đó thuộc về |
 | Tổng đã chi, tỷ lệ sử dụng | Khi hiển thị | Client tính từ `expenses` realtime (không lưu) |
-| `ItineraryItem.verified` | Khi tạo hoặc sửa địa điểm | API sau khi đối chiếu Places |
+| `ItineraryItem.verified` | Sau khi có lịch AI, tìm dần; về `false` khi sửa địa điểm | API sau khi đối chiếu OpenStreetMap |
 
 ## 7. Vòng đời và xoá dữ liệu
 

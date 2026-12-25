@@ -2,7 +2,7 @@
 topic: Software Architecture
 status: DRAFT
 sources: [00-ai-harness/decision-log.md, 03-requirements/prd.md, 03-requirements/user-stories/us-01-auth-and-profile.md, 03-requirements/user-stories/us-02-ai-itinerary-generator.md, 03-requirements/user-stories/us-04-group-task-checklist.md, 04-architecture/db-schema.md, 04-architecture/api-spec.md, 04-architecture/ai-contract.md]
-updated: 15/12/2026
+updated: 25/12/2026
 ---
 
 > **Liên kết ngữ cảnh:** [Architecture Skill](../00-ai-harness/architecture-skill.md) | [Module Solution](../00-ai-harness/architecture-solution.md) | [DB Schema](./db-schema.md) | [API Spec](./api-spec.md) | [AI Contract](./ai-contract.md) | [Decision Log](../00-ai-harness/decision-log.md) | [PRD](../03-requirements/prd.md)
@@ -15,7 +15,7 @@ updated: 15/12/2026
 
 - **Ba khối tự viết:** SPA React (`apps/web`), API Express (`apps/api`), gói kiểu dùng chung (`packages/shared`). Cả hai app deploy lên **Vercel**; Express chạy thành một Vercel Function [DEC: DEC-04].
 - **Firebase** lo đăng nhập (Auth) và dữ liệu (Firestore). **Mọi thao tác ghi đi qua API**; client chỉ đọc Firestore cho phần cần realtime (checklist, lịch trình, khoản chi).
-- **Dịch vụ ngoài chỉ gọi từ API:** Gemini (sinh lịch), Google Places (xác minh địa điểm), SMTP (email OTP, thông báo khoá). Client chỉ dùng Maps JavaScript API để vẽ bản đồ, với khoá giới hạn theo domain.
+- **Dịch vụ ngoài gọi từ API:** Gemini (sinh lịch), Nominatim của OpenStreetMap (tìm vị trí địa điểm), SMTP (email OTP, thông báo khoá). Client chỉ tải ảnh bản đồ OpenStreetMap để vẽ, không cần khoá [DEC: DEC-15].
 - Khoá tài khoản có hiệu lực tức thì ở API (`checkRevoked`) và chậm nhất khi ID token hết hạn ở listener Firestore (xem §5, rủi ro R-A1).
 
 ## 1. Bối cảnh hệ thống (C4 mức 1)
@@ -25,7 +25,7 @@ flowchart LR
     U["Nguoi dung (Traveler)<br/>P1 sinh vien, P2 nguoi di lam"] -->|Trinh duyet mobile, desktop| TM["TrekMate"]
     AD["System Admin"] -->|Trinh duyet| TM
     TM -->|Sinh lich trinh| GEM["Google Gemini API"]
-    TM -->|Tim dia diem, ve ban do| MAP["Google Maps Platform"]
+    TM -->|Tim dia diem, ve ban do| MAP["OpenStreetMap"]
     TM -->|Dang nhap, du lieu| FB["Firebase (Auth, Firestore)"]
     TM -->|Gui OTP, thong bao| MAIL["Dich vu email (SMTP)"]
     U -->|Quet VietQR| BANK["App ngan hang cua nguoi dung"]
@@ -52,11 +52,11 @@ flowchart TB
     WEB -->|Dang nhap SDK| AUTH
     WEB -->|REST /api/v1 + ID token| API
     WEB -->|Doc realtime (onSnapshot), Rules| FS
-    WEB -->|Maps JS API (khoa gioi han domain)| MAPS["Google Maps"]
+    WEB -->|Anh ban do (Leaflet)| MAPS["OpenStreetMap tiles"]
     API -->|Admin SDK: verify token, claim, revoke| AUTH
     API -->|Admin SDK: doc, ghi| FS
     API -->|GEMINI_API_KEY| GEM["Gemini API"]
-    API -->|PLACES_API_KEY| PLACES["Places API (New)"]
+    API -->|1 luot moi giay| PLACES["Nominatim (OpenStreetMap)"]
     API -->|SMTP| MAIL["Email"]
 ```
 
@@ -77,8 +77,8 @@ flowchart TB
 | Mọi thao tác ghi (chuyến, lịch, task, chi, ngân sách, lời mời) | API | Kiểm BR và quyền một chỗ; Rules chặn ghi từ client |
 | Đọc tổng quan, danh sách chuyến, lời mời | API | Cần ghép nhiều collection, ẩn dữ liệu không thuộc quyền |
 | Đọc checklist, lịch trình, khoản chi | FE đọc Firestore | Realtime ≤ 5 giây (NFR-09) mà không cần WebSocket ở API |
-| Sinh lịch AI, xác minh địa điểm | API | Khoá Gemini, Places; giới hạn lượt (NFR-06, NFR-07) |
-| Vẽ bản đồ, marker | FE (Maps JS API) | Khoá trình duyệt giới hạn theo domain |
+| Sinh lịch AI, tìm vị trí địa điểm | API | Khoá Gemini; giới hạn lượt; giữ nhịp 1 lượt mỗi giây chung cho mọi người dùng (NFR-06, NFR-07) |
+| Vẽ bản đồ, marker | FE (Leaflet, ảnh OpenStreetMap) | Không cần khoá; luôn hiện nguồn © OpenStreetMap |
 | Tính tổng đã chi, tỷ lệ, màu cảnh báo | FE | Từ dữ liệu realtime; quy tắc BR-02 đặt ở `packages/shared` để FE và test dùng chung |
 | Tính quyết toán | API | Kết quả lưu lại và đánh dấu `stale` (BR-05, BR-06) |
 | Chuỗi VietQR | FE | Dữ liệu công khai trong chuyến, không cần secret [PROP] |
@@ -149,7 +149,7 @@ sequenceDiagram
 - **Xác thực:** mọi endpoint trừ `/health`, `/auth/register` cần ID token; API gọi `verifyIdToken(token, true)` để phát hiện token bị thu hồi hoặc user bị vô hiệu.
 - **Phân quyền:** custom claim `role`, `status` chỉ API đặt (BR-12); quyền trong chuyến kiểm bằng `memberIds` và `organizerId` đọc từ Firestore, không tin client gửi.
 - **Rules:** từ chối ghi mọi collection; cho đọc khi token có `status == 'active'` và uid thuộc `memberIds` ([db-schema.md](./db-schema.md) §5).
-- **Secret:** `GEMINI_API_KEY`, `PLACES_API_KEY`, `FIREBASE_SERVICE_ACCOUNT`, `SMTP_*` chỉ ở biến môi trường của project API trên Vercel. Khoá Maps JS ở FE là khoá riêng, giới hạn theo domain.
+- **Secret:** `GEMINI_API_KEY`, `FIREBASE_SERVICE_ACCOUNT`, `SMTP_*` chỉ ở biến môi trường của project API trên Vercel.
 - **Dữ liệu cá nhân:** OTP lưu băm; log không chứa mật khẩu, OTP, token, nội dung prompt (NFR-12).
 - **Rủi ro R-A1:** listener Firestore ở FE vẫn đọc được tới khi ID token cũ hết hạn (thời hạn token do Firebase đặt, tra khi chạy) sau khi bị khoá. Giảm thiểu: FE gọi `GET /me` khi mở app và mỗi lần API trả `account-locked` thì đăng xuất ngay. Đã chấp nhận cho MVP [DEC: DEC-11].
 
@@ -157,12 +157,12 @@ sequenceDiagram
 
 | NFR | Cơ chế | Nơi kiểm |
 |---|---|---|
-| NFR-01 AI < 30 giây | Timeout 20 giây Gemini + 8 giây Places song song, hoặc 27 giây Gemini khi chưa có khoá Places; huỷ khi quá | Log `durationMs`, test T4 ai-contract |
+| NFR-01 AI < 30 giây | Timeout 27 giây cho Gemini, huỷ khi quá; tìm vị trí chạy sau ở yêu cầu riêng | Log `durationMs`, test T4 ai-contract |
 | NFR-02 Uptime ≥ 99,5% | Vercel; `GET /health` cho dịch vụ giám sát gọi mỗi 5 phút | Báo cáo giám sát T5 |
-| NFR-03 Toạ độ thật | Toạ độ chỉ từ Places, `verified` do server gán | Test T1, T2 ai-contract |
+| NFR-03 Toạ độ thật | Toạ độ chỉ từ OpenStreetMap, `verified` do server gán | Test T1, T2 ai-contract |
 | NFR-04 Dự toán ≤ 10% | Không thuộc kiến trúc; đo ở T5 | — |
 | NFR-05 CSAT | Không thuộc kiến trúc; khảo sát UAT | — |
-| NFR-06 Chi phí | Giới hạn 5 lượt / ngày, cache 24 giờ, field mask Places, log token | `aiUsage`, log |
+| NFR-06 Chi phí | Giới hạn 5 lượt / ngày, cache 24 giờ, lưu kết quả tìm vị trí, bản đồ miễn phí, log token | `aiUsage`, log |
 | NFR-07 Secret ở server | Ranh giới §3, biến môi trường §7 | Rà bundle FE trong CI (tìm chuỗi khoá) |
 | NFR-08 Khoá có hiệu lực ngay | `checkRevoked`, `disabled`, claim | Test Supertest với token cũ |
 | NFR-09 Realtime ≤ 5 giây | Firestore listener | Test hai trình duyệt (Playwright) |
@@ -190,11 +190,10 @@ flowchart LR
 | Biến môi trường | Ở đâu | Dùng cho |
 |---|---|---|
 | `VITE_FIREBASE_CONFIG` | web | Firebase JS SDK (không phải secret) |
-| `VITE_MAPS_BROWSER_KEY` | web | Maps JS API, giới hạn domain |
 | `FIREBASE_SERVICE_ACCOUNT` | api | Admin SDK; bắt buộc ở production (JSON một dòng) |
 | `FIREBASE_PROJECT_ID`, `FIREBASE_AUTH_EMULATOR_HOST`, `FIRESTORE_EMULATOR_HOST` | api | Chạy với Emulator ở máy và CI; production cấm biến Emulator (US-SETUP-02) |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | api | ai-contract §2 |
-| `PLACES_API_KEY` | api | Xác minh địa điểm |
+| `NOMINATIM_URL` | api | Tuỳ chọn, mặc định `https://nominatim.openstreetmap.org`; đổi khi dùng máy chủ Nominatim khác |
 | `SMTP_HOST`, `SMTP_PORT` (mặc định 465), `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | api | OTP, thông báo khoá. Production bắt buộc (trừ `SMTP_PORT`); máy mình bỏ trống thì mã OTP in ra terminal |
 | `WEB_ORIGIN` | api | CORS |
 | `AI_DAILY_LIMIT` | api | Mặc định 5 (A-14) |
@@ -214,7 +213,7 @@ apps/
       index.ts               export app (Vercel nhận diện)
       routes/                auth, me, trips, ai-plans, items, invites, tasks, budget, expenses, admin
       middleware/            auth, account-status, trip-access, validate, error-handler
-      services/              ai/, places/, mail/, otp/, settlement/
+      services/              gemini, geocoder, plans, items, trips, mail, otp, budget, admin
       lib/                   firebase-admin.ts, logger.ts
     test/                    Supertest + Emulator, fixtures/ai/
     seed/                    dữ liệu seed
@@ -236,7 +235,8 @@ package.json                 npm workspaces
 | ADR-04 | OTP tự làm: mã 6 số băm trong Firestore, gửi qua SMTP (Nodemailer) | Link xác minh email có sẵn của Firebase | Đúng yêu cầu "OTP" của Scope 1; nhóm tự lo hạn, số lần thử, chống spam; SMTP Gmail cho MVP | [DEC: DEC-10], A-2 |
 | ADR-05 | Model Gemini qua biến môi trường | Ghim tên model trong code | Đổi model không cần sửa code | [DEC: DEC-06] |
 | ADR-06 | Monorepo npm workspaces trong repo này | Repo code riêng | Một PR chứa cả code, test, tài liệu | [DEC: DEC-07] |
-| ADR-07 | Toạ độ chỉ từ Places, không từ AI | Tin toạ độ AI trả | Đúng Luật 1 và NFR-03; thêm chi phí Places | [DEC: skill.md Luật 1] |
+| ADR-07 | Toạ độ chỉ từ dịch vụ bản đồ, không từ AI | Tin toạ độ AI trả | Đúng Luật 1 và NFR-03; phải tìm vị trí sau khi có lịch | [DEC: skill.md Luật 1] |
+| ADR-08 | OpenStreetMap: Leaflet cho bản đồ, Nominatim công cộng để tìm vị trí | Google Places và Maps (đòi thẻ thanh toán); bỏ bản đồ | Không tốn tiền, không cần khoá. Đổi lại: 1 địa điểm mỗi giây chung cho mọi người dùng, không có cam kết uptime, một số địa điểm nhỏ không có trên bản đồ. Phải theo [quy định Nominatim](https://operations.osmfoundation.org/policies/nominatim/) và [quy định ảnh bản đồ](https://operations.osmfoundation.org/policies/tiles/). Đông người dùng thì chuyển sang máy chủ Nominatim riêng hoặc dịch vụ trả phí | [DEC: DEC-15] |
 
 ## Giả định
 
@@ -257,6 +257,6 @@ package.json                 npm workspaces
 
 ## Ghi chú triển khai [PROP]
 
-Bản đồ dùng Maps JavaScript API trên trình duyệt. Chỉ hoạt động có Place ID và toạ độ đã xác minh mới có ghim. Ước tính chiều dài tuyến mở theo đường chim bay bằng công thức Haversine. Thử đảo đoạn theo 2-opt và giữ nguyên điểm đầu cùng vị trí của hoạt động thiếu toạ độ. Chỉ ghi thứ tự qua API khi người tổ chức chọn Áp dụng. Chưa tính đường bộ hay thời gian di chuyển.
+Bản đồ dùng Leaflet và ảnh OpenStreetMap trên trình duyệt. Chỉ hoạt động có `placeId` và toạ độ đã xác minh mới có ghim. Ước tính chiều dài tuyến mở theo đường chim bay bằng công thức Haversine. Thử đảo đoạn theo 2-opt và giữ nguyên điểm đầu cùng vị trí của hoạt động thiếu toạ độ. Chỉ ghi thứ tự qua API khi người tổ chức chọn Áp dụng. Chưa tính đường bộ hay thời gian di chuyển.
 
 Web lắng nghe thay đổi chuyến, thành viên, lịch và công việc qua Firestore. Nếu các luồng chưa có ảnh chụp dữ liệu từ máy chủ, giao diện đọc lại chuyến qua API mỗi ba giây khi có mạng. Dừng lắng nghe và dừng bộ hẹn giờ khi chuyển chuyến.

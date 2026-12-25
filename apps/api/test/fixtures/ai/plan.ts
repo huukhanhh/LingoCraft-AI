@@ -11,5 +11,21 @@ export const valid = {
 };
 export const reply = (data: unknown) =>
   Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify(data) }] } }] });
-export const place = () =>
-  Response.json({ places: [{ id: 'test', location: { latitude: 16.4, longitude: 107.6 } }] });
+/** Nominatim giả: tìm thấy đúng tên được hỏi, trừ khi truyền `rows`. */
+export const place = (url: unknown, rows?: object[]) => {
+  const name = new URL(String(url)).searchParams.get('q');
+  return Response.json(
+    rows ?? [
+      {
+        osm_type: 'node',
+        osm_id: [...name!].reduce((sum, c) => sum * 31 + c.charCodeAt(0), 7) % 1e9,
+        category: 'tourism',
+        type: 'attraction',
+        name,
+        lat: '16.4',
+        lon: '107.6',
+      },
+    ],
+  );
+};
+export const isGeocode = (url: unknown) => String(url).includes('nominatim');

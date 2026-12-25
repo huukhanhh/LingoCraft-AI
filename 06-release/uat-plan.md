@@ -28,7 +28,7 @@ Hiện nhóm chỉ có bản [Production](https://trekmate-web-chi.vercel.app), 
 
 ## 3. Kịch bản
 
-UAT-03 chạy được với khoá Gemini hiện có. UAT-05 cần thêm khoá Places và Maps ([cách tạo](../05-development/deploy-vercel.md#tạo-khoá-places-và-maps)); chưa có thì hoãn ca này, không ghi Đạt. Nếu thêm khoá trong ngày, làm trước buổi thử để mọi người dùng cùng một bản. UAT-12 và UAT-13 thuộc story "Sau MVP" nên không tính vào điều kiện phát hành.
+UAT-03 chạy được với khoá Gemini hiện có. UAT-05 dùng bản đồ OpenStreetMap, không cần khoá; tạo lịch và chờ hết chữ "Đang tìm vị trí" trước buổi thử. UAT-12 và UAT-13 thuộc story "Sau MVP" nên không tính vào điều kiện phát hành.
 
 Chỉ đọc bối cảnh và nhiệm vụ cho người tham gia. Giao mọi ca Must cho cả hai người, đổi vai ở ca 06–07. Kịch bản thực hành có thể dùng dữ liệu tương đương. Nếu kiểm AC chính thức, dùng đúng bộ dữ liệu tại trang **Ma trận AC**. Mỗi US có ít nhất một AC tham chiếu.
 

@@ -3,7 +3,7 @@ import { applySchema, itemSchema, orderSchema, planSchema } from '@trekmate/shar
 import { firestore } from '../lib/firebase-admin.js';
 import { currentUser } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
-import { editItems } from '../services/items.js';
+import { editItems, locateItems } from '../services/items.js';
 import { plans } from '../services/plans.js';
 import type { RouteContext } from './index.js';
 export function itineraryRoutes(api: Router, ctx: RouteContext) {
@@ -29,6 +29,12 @@ export function itineraryRoutes(api: Router, ctx: RouteContext) {
       res.json({ status: 'applied' });
     },
   );
+  api.post('/trips/:tripId/ai-plans/:requestId/locate', ...organizer, async (req, res) => {
+    res.json(await service(req.params.tripId, res).locate(req.params.requestId));
+  });
+  api.post('/trips/:tripId/items/locate', ...organizer, async (req, res) => {
+    res.json(await locateItems(ctx, trip(req.params.tripId)));
+  });
   api.post('/trips/:tripId/items', ...organizer, validate(itemSchema), async (req, res) => {
     await editItems(trip(req.params.tripId), { action: 'save', input: req.body });
     res.sendStatus(204);

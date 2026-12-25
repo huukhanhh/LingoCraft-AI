@@ -1,27 +1,16 @@
+import 'leaflet/dist/leaflet.css';
+import type { Marker } from 'leaflet';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Item } from '@trekmate/shared';
+import type { Item, LatLng } from '@trekmate/shared';
 import { located } from '../../lib/route';
 
-let loaded: Promise<void> | undefined;
-const rejected = 'maps-key-rejected';
-// US-PLAN-03-AC03: script vẫn tải được khi khoá bị từ chối, Google chỉ báo qua hàm này
-window.gm_authFailure = () => {
-  loaded = Promise.reject();
-  loaded.catch(() => {});
-  window.dispatchEvent(new Event(rejected));
-};
-function maps() {
-  const key = import.meta.env.VITE_MAPS_BROWSER_KEY;
-  if (!key) return Promise.reject();
-  return (loaded ??= new Promise<void>((resolve, reject) => {
-    const tag = document.createElement('script');
-    tag.src = 'https://maps.googleapis.com/maps/api/js?language=vi&key=' + encodeURIComponent(key);
-    tag.onload = () => resolve();
-    tag.onerror = () => reject();
-    document.head.append(tag);
-  }));
-}
-/** Bản đồ các điểm đã xác minh trong một ngày. Lỗi Maps thì chỉ báo chữ, danh sách vẫn ở ngoài (US-PLAN-03-AC03). */
+/** Quy định: https://operations.osmfoundation.org/policies/tiles/. Đúng địa chỉ này và luôn ghi nguồn. */
+const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const SOURCE =
+  '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+const fade = (id: string, selected: string) => (!selected || id === selected ? 1 : 0.55);
+
+/** Bản đồ các điểm đã xác minh trong một ngày. Lỗi bản đồ thì chỉ báo chữ, danh sách vẫn ở ngoài (US-PLAN-03-AC03). */
 export function DayMap({
   rows,
   selected,
@@ -39,65 +28,62 @@ export function DayMap({
     rows.filter(located).map(({ id, location, title }) => ({ id, location, title })),
   );
   const points = useMemo(
-    () =>
-      JSON.parse(signature) as { id: string; location: google.maps.LatLngLiteral; title: string }[],
+    () => JSON.parse(signature) as { id: string; location: LatLng; title: string }[],
     [signature],
   );
-  const pins = useRef<google.maps.Marker[]>([]);
+  const pins = useRef(new Map<string, Marker>());
   const selection = useRef(selected);
   useEffect(() => {
     selection.current = selected;
-    pins.current.forEach((m, n) =>
-      m.setOpacity(!selected || points[n]?.id === selected ? 1 : 0.55),
-    );
-  }, [selected, points]);
+    pins.current.forEach((pin, id) => pin.setOpacity(fade(id, selected)));
+  }, [selected]);
   useEffect(() => {
-    const stop = () => fail(true);
-    window.addEventListener(rejected, stop);
-    return () => window.removeEventListener(rejected, stop);
-  }, []);
-  useEffect(() => {
+    if (!points.length) return;
     let active = true;
-    const markers: google.maps.Marker[] = [];
-    let line: google.maps.Polyline | undefined;
-    const first = points[0];
-    if (!first) return;
-    maps()
-      .then(() => {
+    let remove = () => {};
+    void import('leaflet')
+      .then(({ default: L }) => {
         if (!active || !root.current) return;
-        const map = new google.maps.Map(root.current, {
-          center: first.location,
-          zoom: 14,
-          mapTypeControl: false,
+        // Cuộn trang ngang qua bản đồ thì không được phóng to bản đồ
+        const map = L.map(root.current, { scrollWheelZoom: false });
+        remove = () => map.remove();
+        map.attributionControl.setPrefix(false);
+        let shown = false;
+        L.tileLayer(TILES, { maxZoom: 19, attribution: SOURCE })
+          .on('tileload', () => (shown = true))
+          .on('tileerror', () => {
+            if (!shown && active) fail(true);
+          })
+          .addTo(map);
+        const path = points.map((p) => p.location);
+        map.fitBounds(L.latLngBounds(path), { padding: [40, 40], maxZoom: 14, animate: false });
+        L.polyline(path, { className: 'map-line', interactive: false }).addTo(map);
+        points.forEach(({ id, location, title }, i) => {
+          const label = `${i + 1}. ${title}`;
+          const pin = L.marker(location, {
+            title: label,
+            opacity: fade(id, selection.current),
+            // Vùng chạm 44 px, vòng tròn bên trong 32 px
+            icon: L.divIcon({
+              className: 'map-pin',
+              html: `<span>${i + 1}</span>`,
+              iconSize: [44, 44],
+            }),
+          })
+            .on('click', () => select(id))
+            .addTo(map);
+          pin.getElement()?.setAttribute('aria-label', label);
+          pins.current.set(id, pin);
         });
-        const bounds = new google.maps.LatLngBounds();
-        points.forEach((item, i) => {
-          bounds.extend(item.location);
-          const marker = new google.maps.Marker({
-            map,
-            position: item.location,
-            label: String(i + 1),
-            title: item.title,
-            opacity: !selection.current || selection.current === item.id ? 1 : 0.55,
-          });
-          marker.addListener('click', () => select(item.id));
-          markers.push(marker);
-        });
-        pins.current = markers;
-        line = new google.maps.Polyline({
-          map,
-          path: points.map((p) => p.location),
-          geodesic: true,
-        });
-        if (points.length > 1) map.fitBounds(bounds, 40);
       })
       .catch(() => {
         if (active) fail(true);
       });
+    const current = pins.current;
     return () => {
       active = false;
-      markers.forEach((m) => m.setMap(null));
-      line?.setMap(null);
+      current.clear();
+      remove();
     };
   }, [points, select]);
   if (!points.length) return <p className="notice-soft">Chưa có vị trí đã xác minh trong ngày.</p>;
@@ -106,6 +92,10 @@ export function DayMap({
       Bản đồ tạm thời không khả dụng. Bạn vẫn có thể xem danh sách địa điểm.
     </p>
   ) : (
-    <div className={'rounded-card border-line overflow-hidden border ' + className} ref={root} />
+    // `isolate`: các lớp của Leaflet có z-index tới 1000, không được đè lên menu và thanh dưới đáy
+    <div
+      className={'rounded-card border-line isolate overflow-hidden border ' + className}
+      ref={root}
+    />
   );
 }

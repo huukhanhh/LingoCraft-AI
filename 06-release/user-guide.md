@@ -70,6 +70,8 @@ Muốn sửa, xoá hoặc đổi thứ tự, bấm nút **⋯** ở góc thẻ h
 
 ### Xem bản đồ và thứ tự đi
 
+Vị trí các địa điểm do AI gợi ý hiện dần sau khi tạo lịch, khoảng 1 giây một nơi. Bạn vẫn xem và áp dụng lịch được trong lúc chờ.
+
 Dùng để biết các điểm trong ngày nằm ở đâu và đi theo thứ tự nào cho gần (UAT-05).
 
 1. Trong tab **Lịch trình**, bấm **Xem bản đồ ngày 1** (số đổi theo ngày bạn đang chọn).

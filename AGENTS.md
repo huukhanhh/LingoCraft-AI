@@ -32,7 +32,7 @@ File này dùng chung cho mọi công cụ AI (Cursor, Codex, Claude Code, GitHu
 
 ## Stack đã chốt
 
-React + Vite + TypeScript + Tailwind CSS (FE); Node.js + Express trên Vercel Functions (BE); Firebase Authentication + Cloud Firestore qua Firebase Admin SDK; Gemini API (dòng Flash, model đặt ở biến môi trường `GEMINI_MODEL`); Google Maps Platform. Chi tiết và lý do ở `00-ai-harness/decision-log.md`.
+React + Vite + TypeScript + Tailwind CSS (FE); Node.js + Express trên Vercel Functions (BE); Firebase Authentication + Cloud Firestore qua Firebase Admin SDK; Gemini API (dòng Flash, model đặt ở biến môi trường `GEMINI_MODEL`); OpenStreetMap (Leaflet, Nominatim) cho bản đồ (DEC-15). Chi tiết và lý do ở `00-ai-harness/decision-log.md`.
 
 ## Lệnh kiểm tra code
 

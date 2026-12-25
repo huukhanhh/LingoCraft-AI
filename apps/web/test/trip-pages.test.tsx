@@ -6,6 +6,7 @@ import { ExpensesPage } from '../src/pages/trip/ExpensesPage';
 import { QRPage } from '../src/pages/trip/QRPage';
 import { SettlementPage } from '../src/pages/trip/SettlementPage';
 import { defaultRatios, type Expense, type Item, type Task, type TripView } from '@trekmate/shared';
+import { AIPage } from '../src/pages/trip/AIPage';
 import { MapPage } from '../src/pages/trip/MapPage';
 import { ItineraryPage } from '../src/pages/trip/ItineraryPage';
 import { TasksPage } from '../src/pages/trip/TasksPage';
@@ -168,11 +169,11 @@ it('TC-PLAN-02-11 (AC05, DEF-09): cảnh báo trùng giờ theo ngày sẽ lưu,
   const type = (label: string, value: string) =>
     fireEvent.change(screen.getByLabelText(label), { target: { value } });
   type('Giờ bắt đầu', '08:00');
-  expect(screen.getByRole('status')).toHaveTextContent('Trùng giờ với “Ăn sáng”');
+  expect(screen.getByText(/Trùng giờ với “Ăn sáng”/)).toHaveRole('status');
   type('Ngày thứ', '2');
-  expect(screen.queryByRole('status')).toBeNull();
+  expect(screen.queryByText(/Trùng giờ với/)).toBeNull();
   type('Giờ bắt đầu', '07:15');
-  expect(screen.getByRole('status')).toHaveTextContent('Trùng giờ với “Tắm biển”');
+  expect(screen.getByText(/Trùng giờ với “Tắm biển”/)).toHaveRole('status');
 });
 it('TC-COLLAB-03-08 (AC03, DEF-11, DEF-13): mất mạng, hai việc đều giữ nhãn Chưa lưu; hạn dạng dd/mm/yyyy', async () => {
   vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'));
@@ -414,14 +415,81 @@ it('TC-PLAN-03-06 (AC05, DEF-26): tuyến đã ngắn nhất → nói rõ, khôn
   expect(screen.getByText('Thứ tự hiện tại đã hợp lý.')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Áp dụng' })).toBeNull();
 });
-it('TC-PLAN-03-07 (AC03, DEF-19): Google từ chối khoá Maps → báo bản đồ không khả dụng, còn danh sách', async () => {
-  vi.stubEnv('VITE_MAPS_BROWSER_KEY', 'khoa-thu');
+it('TC-PLAN-03-07 (AC03, DEF-19): không tải được ảnh bản đồ → báo không khả dụng, còn danh sách', async () => {
   renderTrip(<MapPage />, { items: [point('Đại Nội', 1, '08:00')] });
-  expect(screen.queryByText(/Bản đồ tạm thời không khả dụng/)).toBeNull();
-  act(() => window.gm_authFailure?.());
+  const tile = await waitFor(() => {
+    const image = document.querySelector('.leaflet-tile');
+    expect(image).not.toBeNull();
+    return image!;
+  });
+  expect(tile.getAttribute('src')).toMatch(/^https:\/\/tile\.openstreetmap\.org\//);
+  expect(screen.getByRole('link', { name: 'OpenStreetMap' })).toHaveAttribute(
+    'href',
+    'https://www.openstreetmap.org/copyright',
+  );
+  fireEvent.error(tile);
   expect(await screen.findByText(/Bản đồ tạm thời không khả dụng/)).toBeVisible();
   expect(screen.getByText(/1\. Đại Nội/)).toBeInTheDocument();
-  vi.unstubAllEnvs();
+});
+it('TC-PLAN-03-08 (AC01, AC02): ghim đánh số, có tên cho trình đọc màn hình, bấm ghim thì chọn địa điểm', async () => {
+  renderTrip(<MapPage />, {
+    items: [point('Đại Nội', 1, '08:00'), point('Chợ Đông Ba', 2, '10:00')],
+  });
+  const pin = await screen.findByRole('button', { name: '2. Chợ Đông Ba', hidden: true });
+  const listed = () => screen.getAllByRole('button', { name: /Chợ Đông Ba.*10:00/ })[0];
+  expect(listed()).toHaveAttribute('aria-pressed', 'false');
+  fireEvent.click(pin);
+  expect(listed()).toHaveAttribute('aria-pressed', 'true');
+});
+const suggestion = (n: number, extra: Partial<Item> = {}): Item => ({
+  id: 'ai' + n,
+  day: 1,
+  order: n,
+  title: 'Hoạt động ' + n,
+  placeName: 'Nơi ' + n,
+  source: 'ai',
+  verified: false,
+  ...extra,
+});
+it('TC-PLAN-01-32 (DEC-15): Lịch trình tìm nốt vị trí, gọi tới khi hết, không còn bớt thì dừng', async () => {
+  const send = vi
+    .spyOn(globalThis, 'fetch')
+    .mockReset()
+    .mockResolvedValueOnce(Response.json({ pending: 2 }))
+    .mockResolvedValueOnce(Response.json({ pending: 2 }));
+  const refresh = renderTrip(<ItineraryPage />, { items: [0, 1, 2].map((n) => suggestion(n)) });
+  expect(screen.getByText(/Đang tìm vị trí trên bản đồ, còn 3 địa điểm/)).toBeVisible();
+  expect(await screen.findAllByText('Chưa có vị trí')).toHaveLength(3);
+  expect(send.mock.calls.map(([url]) => url)).toEqual(
+    Array(2).fill('/api/v1/trips/t1/items/locate'),
+  );
+  expect(refresh).toHaveBeenCalledTimes(2);
+});
+it('TC-PLAN-01-33 (DEC-15): đã hỏi hết hoặc hoạt động tự thêm thì không gọi', () => {
+  const send = vi.spyOn(globalThis, 'fetch').mockReset();
+  renderTrip(<ItineraryPage />, {
+    items: [suggestion(0, { placeChecked: true }), suggestion(1, { source: 'manual' })],
+  });
+  expect(screen.getAllByText('Chưa có vị trí')).toHaveLength(2);
+  expect(send).not.toHaveBeenCalled();
+});
+it('TC-PLAN-01-34 (DEC-15): xem trước hiện lịch ngay, vị trí về sau, vẫn áp dụng được', async () => {
+  const rows = [suggestion(0), suggestion(1)];
+  let answer = (_: Response) => {};
+  vi.spyOn(globalThis, 'fetch')
+    .mockReset()
+    .mockResolvedValueOnce(Response.json({ requestId: 'r', status: 'succeeded', preview: rows }))
+    .mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+  renderTrip(<AIPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Tạo gợi ý' }));
+  expect(await screen.findAllByText('Đang tìm vị trí…')).toHaveLength(2);
+  expect(screen.getByRole('button', { name: 'Áp dụng' })).toBeEnabled();
+  const found = { verified: true, placeChecked: true, placeId: 'x', location: { lat: 16, lng: 1 } };
+  const preview = [suggestion(0, found), suggestion(1, { placeChecked: true })];
+  answer(Response.json({ requestId: 'r', status: 'succeeded', preview }));
+  expect(await screen.findByText('Chưa có vị trí')).toBeVisible();
+  expect(screen.queryByText(/Đang tìm vị trí/)).toBeNull();
+  expect(screen.getAllByRole('link', { name: /Bản đồ/ })).toHaveLength(1);
 });
 const named = (name: string) => () => Response.json({ ...trip, name });
 const failed = (status: number, code: string) => () =>

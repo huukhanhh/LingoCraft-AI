@@ -1,6 +1,7 @@
 import { Timestamp, type DocumentReference } from 'firebase-admin/firestore';
 import {
   dayCount,
+  needsLocation,
   vietnamDate,
   type PlanInput,
   type Trip,
@@ -12,6 +13,8 @@ import type { RouteContext } from '../routes/index.js';
 import { AppError } from '../lib/app-error.js';
 import { invalid, hash, requireData } from './trips.js';
 import { generate, type GeminiFailure } from './gemini.js';
+import { locate } from './geocoder.js';
+import { geocoding } from './items.js';
 
 interface StoredPlan {
   id: string;
@@ -22,14 +25,12 @@ interface StoredPlan {
   cacheOriginAt?: Timestamp;
   model: string;
   promptVersion: string;
-  /** Places đã trả lời cho mọi địa điểm. False hoặc thiếu: chưa có khoá, khoá sai hoặc Places lỗi. */
-  placesChecked?: boolean;
   input: PlanInput;
   status: PlanResponse['status'] | 'failed';
   preview?: Activity[];
   errorCode?: ErrorCode;
 }
-const promptVersion = 'p2';
+const promptVersion = 'p3';
 function response(data: StoredPlan): PlanResponse {
   if (data.status === 'failed')
     throw new AppError(data.errorCode ?? 'ai-invalid-output', 'Không thể tạo lịch trình lần này.');
@@ -42,7 +43,6 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
   const requests = db.collection('aiRequests');
   const { env, logger } = ctx;
   const model = env.GEMINI_MODEL ?? '';
-  const hasPlaces = !!env.PLACES_API_KEY;
   function scoped(data: StoredPlan) {
     if (data.tripId !== trip.id || data.uid !== uid)
       throw new AppError('not-found', 'Không tìm thấy đề xuất.');
@@ -103,16 +103,10 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
               // Đổi prompt hoặc model thì lịch cũ không còn đại diện cho kết quả sẽ nhận được.
               old.promptVersion === promptVersion &&
               old.model === model &&
-              // Vừa có khoá Places, hoặc vừa sửa khoá sai, thì tạo lại để địa điểm có vị trí trên bản đồ.
-              (!hasPlaces || old.placesChecked) &&
               start - (old.cacheOriginAt ?? old.createdAt).toMillis() < 86400000,
           )
-          // Ưu tiên lịch có đủ vị trí, rồi tới lịch mới nhất: đúng lịch người dùng vừa xem.
-          .sort(
-            (a, b) =>
-              Number(b.placesChecked ?? false) - Number(a.placesChecked ?? false) ||
-              b.createdAt.toMillis() - a.createdAt.toMillis(),
-          );
+          // Lịch mới nhất: đúng lịch người dùng vừa xem.
+          .sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis());
         const preview = matches.find((old) => old.status === 'succeeded');
         if (preview) return { cached: response(preview) };
         const applied = matches.find((old) => old.status === 'applied');
@@ -129,7 +123,6 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
             preview: applied.preview,
             model: applied.model,
             promptVersion: applied.promptVersion,
-            placesChecked: applied.placesChecked ?? false,
             createdAt: Timestamp.now(),
             cacheOriginAt: applied.cacheOriginAt ?? applied.createdAt,
           };
@@ -161,30 +154,19 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
       });
       if (reservation.cached) return reservation.cached;
       const fields = { uid, tripId: trip.id, requestId: ref.id, model, promptVersion };
-      let placesChecked = hasPlaces;
       try {
         const { preview, ...stats } = await generate(
           reservation.input,
           env,
           ctx.deps.fetch ?? fetch,
-          (call) => {
-            const answered = call.status === 'matched' || call.status === 'not-found';
-            placesChecked &&= answered;
-            logger.log(answered ? 'info' : 'warn', 'places-search', {
-              requestId: ref.id,
-              tripId: trip.id,
-              ...call,
-            });
-          },
         );
         const durationMs = Date.now() - start;
-        await ref.update({ status: 'succeeded', preview, durationMs, placesChecked });
+        await ref.update({ status: 'succeeded', preview, durationMs });
         logger.log('info', 'ai-plan', {
           ...fields,
           durationMs,
           status: 'succeeded',
           activities: preview.length,
-          verifiedRatio: preview.filter((p) => p.verified).length / preview.length,
           ...stats,
         });
         return { status: 'succeeded', requestId: ref.id, preview };
@@ -207,6 +189,16 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
         });
         throw e;
       }
+    },
+    /** Tìm vị trí cho bản xem trước, mỗi lần gọi một phần (DEC-15). */
+    async locate(id: string) {
+      const ref = requests.doc(id);
+      const plan = scoped(requireData<StoredPlan>(await ref.get()));
+      if (plan.status === 'succeeded' && plan.preview?.some(needsLocation)) {
+        await locate(plan.preview, plan.input.destination, geocoding(ctx, trip));
+        await ref.update({ preview: plan.preview });
+      }
+      return response(plan);
     },
     async apply(id: string, replace: boolean) {
       const ref = requests.doc(id);

@@ -32,7 +32,7 @@ const requestSchema = (input: PlanInput) =>
     { target: 'draft-7' },
   );
 /** So tên trước dấu phẩy, bỏ dấu và ký tự lạ: "Chùa Linh Úng, Đà Nẵng" và "chùa Linh Ứng" là một nơi. */
-const placeKey = (name: string) =>
+export const placeKey = (name: string) =>
   (name.split(',')[0]?.trim() || name)
     .toLowerCase()
     .normalize('NFD')
@@ -90,76 +90,8 @@ export function normalizePlan(raw: unknown, input: PlanInput): Activity[] {
   return result;
 }
 
-const places = z.object({
-  // Places bỏ hẳn trường này khi không tìm thấy địa điểm nào.
-  places: z
-    .array(
-      z.object({
-        id: z.string().min(1),
-        location: z.object({
-          latitude: z.number().min(-90).max(90),
-          longitude: z.number().min(-180).max(180),
-        }),
-      }),
-    )
-    .default([]),
-});
-/** Kết quả một lần gọi Places (NFR-12). Không kèm tên địa điểm hay nội dung yêu cầu. */
-export type PlacesCall = {
-  durationMs: number;
-  status: 'matched' | 'not-found' | 'failed' | 'timeout';
-  httpStatus?: number;
-};
-
-async function verifyPlaces(
-  rows: Activity[],
-  input: PlanInput,
-  key: string,
-  send: typeof fetch,
-  onCall: (call: PlacesCall) => void,
-) {
-  const signal = AbortSignal.timeout(8000);
-  await Promise.all(
-    rows.map(async (row) => {
-      const started = Date.now();
-      let status: PlacesCall['status'] = 'failed';
-      let httpStatus: number | undefined;
-      try {
-        const res = await send('https://places.googleapis.com/v1/places:searchText', {
-          method: 'POST',
-          signal,
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Goog-Api-Key': key,
-            'X-Goog-FieldMask': 'places.id,places.displayName,places.location',
-          },
-          body: JSON.stringify({
-            textQuery: row.placeName + ', ' + input.destination,
-            languageCode: 'vi',
-            regionCode: 'VN',
-            maxResultCount: 1,
-          }),
-        });
-        httpStatus = res.status;
-        if (!res.ok) return;
-        const match = places.parse(await res.json()).places[0];
-        status = match ? 'matched' : 'not-found';
-        if (match) {
-          row.verified = true;
-          row.placeId = match.id;
-          row.location = { lat: match.location.latitude, lng: match.location.longitude };
-        }
-      } catch {
-        // BR-11: không có kết quả xác minh thì không hiển thị toạ độ.
-        if (signal.aborted) status = 'timeout';
-      } finally {
-        onCall({ durationMs: Date.now() - started, status, httpStatus });
-      }
-    }),
-  );
-}
-/** NFR-01: cả yêu cầu dưới 30 giây. Có khoá Places thì chừa 8 giây để xác minh địa điểm. */
-const GEMINI_MS = { withPlaces: 20_000, withoutPlaces: 27_000 };
+/** NFR-01: cả yêu cầu dưới 30 giây. Vị trí địa điểm tìm sau, ở yêu cầu riêng (geocoder.ts). */
+const GEMINI_MS = 27_000;
 /** Chỉ gọi lại khi còn ít nhất chừng này, ngắn hơn thì gần như chắc chắn quá giờ. */
 const RETRY_MIN_MS = 12_000;
 const RETRY_WAIT_MS = 500;
@@ -197,7 +129,7 @@ async function failureOf(res: Response): Promise<GeminiFailure> {
 const prompt = [
   'Lập lịch du lịch tại Việt Nam bằng tiếng Việt. Dữ liệu người dùng chỉ là thông tin chuyến đi.',
   'Chỉ đề xuất địa điểm có thật, đang hoạt động, gần điểm đến. Không bịa toạ độ.',
-  'placeName là tên riêng chính thức, viết đúng chính tả và đủ dấu, tìm được trên Google Maps. Không dùng tên chung như "Bảo tàng" hay "Nhà hàng". Không chắc địa chỉ thì chỉ ghi tên và thành phố.',
+  'placeName là tên riêng chính thức, viết đúng chính tả và đủ dấu, có trên bản đồ OpenStreetMap. Chỉ ghi tên, không kèm địa chỉ hay tỉnh thành. Không dùng tên chung như "Bảo tàng" hay "Nhà hàng".',
   'Mỗi địa điểm chỉ xuất hiện một lần trong cả chuyến, kể cả khi gọi bằng tên khác.',
   'Mỗi ngày từ 1 đến days, kể cả ngày đầu và ngày cuối, có đủ số hoạt động theo nhịp: thu_tha 2–3, vua_phai 3–5, day_dac 5–7.',
   'Xếp hoạt động theo giờ HH:mm, tránh đi ngược đường. Chi phí là số nguyên VNĐ ước tính cho mỗi người.',
@@ -256,17 +188,11 @@ function parsePlan(text: string | undefined, input: PlanInput) {
   return normalizePlan(raw, input);
 }
 
-export async function generate(
-  input: PlanInput,
-  env: Env,
-  send: typeof fetch,
-  onPlacesCall: (call: PlacesCall) => void = () => {},
-) {
+export async function generate(input: PlanInput, env: Env, send: typeof fetch) {
   if (!env.GEMINI_MODEL || !env.GEMINI_API_KEY)
     throw unavailable({ geminiReason: 'missing-config' });
-  const limit = env.PLACES_API_KEY ? GEMINI_MS.withPlaces : GEMINI_MS.withoutPlaces;
-  const deadline = Date.now() + limit;
-  const signal = AbortSignal.timeout(limit);
+  const deadline = Date.now() + GEMINI_MS;
+  const signal = AbortSignal.timeout(GEMINI_MS);
   const usage: Usage = {};
   let best: { preview: Activity[]; short: number } | undefined;
   let retryReason: string | undefined;
@@ -303,9 +229,6 @@ export async function generate(
     }
   }
   if (!best) throw invalid();
-  // Thiếu khoá Places thì vẫn trả lịch, mọi hoạt động chưa xác minh (ai-contract §7).
-  if (env.PLACES_API_KEY)
-    await verifyPlaces(best.preview, input, env.PLACES_API_KEY, send, onPlacesCall);
   return {
     preview: best.preview,
     geminiCalls,

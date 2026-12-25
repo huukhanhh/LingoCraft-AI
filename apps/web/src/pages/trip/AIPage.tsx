@@ -1,19 +1,29 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
-import { dayCount, type Activity, type PlanResponse } from '@trekmate/shared';
+import { dayCount, needsLocation, type Activity, type PlanResponse } from '@trekmate/shared';
 import { ActionForm, Field, Notice, useAction, values, write } from '../../components/ui';
 import { api, ApiError } from '../../lib/api-client';
 import { PreferenceFields, preferences } from '../user/PreferenceFields';
 import { ActivityDetails } from './ActivityDetails';
+import { Locating, OsmSource } from './Locating';
 import { tripDay, useTrip } from './trip-context';
+import { useLocating } from './useLocating';
 
 export function AIPage() {
   const { trip, path, owner, refresh } = useTrip();
   const navigate = useNavigate();
   const [plan, set] = useState<Extract<PlanResponse, { preview: Activity[] }>>();
   const action = useAction();
-  if (!owner) return <Navigate replace to=".." />;
   const root = path + '/ai-plans';
+  const waiting = plan?.preview.filter(needsLocation).length ?? 0;
+  const locating = useLocating(waiting > 0, async () => {
+    const next = await write<PlanResponse>(root + '/' + plan!.requestId + '/locate', {});
+    if (next.status === 'running') return 0;
+    // Người dùng có thể đã bấm "Sửa yêu cầu" trong lúc chờ
+    set((now) => (now?.requestId === next.requestId ? next : now));
+    return next.preview.filter(needsLocation).length;
+  });
+  if (!owner) return <Navigate replace to=".." />;
   async function generate(form: FormData) {
     set(undefined);
     const data = values(form);
@@ -70,6 +80,7 @@ export function AIPage() {
           {dayCount(trip) > 7 && <p>AI hỗ trợ tối đa 7 ngày.</p>}
         </ActionForm>
       </div>
+      <Locating count={locating ? waiting : 0} />
       {plan &&
         Array.from({ length: dayCount(trip) }, (_, i) => (
           <section className="stack" key={i}>
@@ -82,13 +93,14 @@ export function AIPage() {
                 .map((a) => (
                   <li key={a.order}>
                     <article className="card">
-                      <ActivityDetails item={a} />
+                      <ActivityDetails item={a} locating={locating} />
                     </article>
                   </li>
                 ))}
             </ol>
           </section>
         ))}
+      {plan && <OsmSource />}
       <Notice error={action.error} />
       <div className={'row' + (plan ? ' actions' : '')}>
         {plan && (

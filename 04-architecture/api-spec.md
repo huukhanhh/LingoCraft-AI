@@ -65,6 +65,8 @@ flowchart LR
 | 12 | POST | `/trips/:tripId/ai-plans` | Sinh lịch AI xem trước | Organizer | US-PLAN-01 | T4 |
 | 13 | GET | `/trips/:tripId/ai-plans/:requestId` | Lấy trạng thái, preview | Organizer | US-PLAN-01 | T4 |
 | 14 | POST | `/trips/:tripId/ai-plans/:requestId/apply` | Áp dụng preview vào lịch trình | Organizer | US-PLAN-01 | T4 |
+| 14b | POST | `/trips/:tripId/ai-plans/:requestId/locate` | Tìm vị trí cho bản xem trước, mỗi lần một phần | Organizer | US-PLAN-01, US-PLAN-03 | T5 |
+| 14c | POST | `/trips/:tripId/items/locate` | Tìm nốt vị trí cho lịch AI đã áp dụng | Organizer | US-PLAN-03 | T5 |
 | 15 | POST | `/trips/:tripId/items` | Thêm hoạt động thủ công | Organizer | US-PLAN-02 | T4 |
 | 16 | PATCH | `/trips/:tripId/items/:itemId` | Sửa hoạt động | Organizer | US-PLAN-02 | T4 |
 | 17 | DELETE | `/trips/:tripId/items/:itemId` | Xoá hoạt động | Organizer | US-PLAN-02 | T4 |
@@ -120,6 +122,11 @@ flowchart LR
 ### 14. `POST /trips/:tripId/ai-plans/:requestId/apply`
 - **Input:** `{ mode: 'replace' }`. Chuyến đã có lịch mà thiếu `mode` → `409 itinerary-exists` để FE hỏi xác nhận (US-PLAN-01-AC06).
 - **Các bước:** transaction kiểm tra chuyến và xoá items cũ (nếu replace) + ghi items mới + `aiRequests.status = 'applied'`. Gọi lại khi đã `applied` → trả 200 như cũ, không ghi lần hai (US-PLAN-01-AC02).
+
+### 14b, 14c. Tìm vị trí địa điểm
+- **Trả về:** 14b trả như `GET /ai-plans/:requestId`; 14c trả `{ pending: number }` là số địa điểm còn chờ. Web gọi lại tới khi hết, và dừng khi một lần gọi không bớt được địa điểm nào.
+- **Các bước:** tìm trong khoảng 8 giây theo [ai-contract.md](./ai-contract.md) §5. Chỉ xét hoạt động do AI gợi ý, có tên địa điểm, chưa xác minh và chưa hỏi. Nominatim lỗi vẫn trả 200, địa điểm giữ "Chưa có vị trí".
+- **14c:** không ghi đè hoạt động vừa bị sửa tên địa điểm hoặc xoá trong lúc tìm.
 
 ### 22. `POST /invites/:code/accept`
 - **Các bước:** transaction: lời mời `active` và chưa hết hạn → đã là thành viên thì trả 200 (không tạo trùng, FR-21) → chuyến đủ 20 người → `trip-full` → thêm `members/{uid}`, thêm uid vào `memberIds`.

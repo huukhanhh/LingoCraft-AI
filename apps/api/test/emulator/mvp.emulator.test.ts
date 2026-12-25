@@ -190,19 +190,16 @@ it('TC-TRIP, TC-COLLAB-01/04: tham gia lặp, thu hồi, giao việc và phân q
   await request(app).get(invite).set(guest.auth).expect(410);
 });
 
-import { valid, reply, place } from '../fixtures/ai/plan.js';
+import { valid, reply } from '../fixtures/ai/plan.js';
 it('TC-ITEM, TC-PLAN-01 T5/T6/T8: lưu thứ tự, cache, giới hạn, áp dụng đúng một lần', async () => {
   const owner = await active();
   const member = await active();
-  const send = vi.fn(async (url: Parameters<typeof fetch>[0]) =>
-    String(url).includes('places.googleapis.com') ? place() : reply(valid),
-  );
+  const send = vi.fn(async () => reply(valid));
   const api = createApp({
     env: {
       ...env,
       GEMINI_MODEL: 'test',
       GEMINI_API_KEY: 'test',
-      PLACES_API_KEY: 'test',
       AI_DAILY_LIMIT: 1,
     },
     deps: { ...createFirebaseDeps(env), fetch: send },
@@ -268,7 +265,7 @@ it('TC-ITEM, TC-PLAN-01 T5/T6/T8: lưu thứ tự, cache, giới hạn, áp dụ
   const { requestId } = (await generate(owner.auth).expect(200)).body;
   expect((await generate(owner.auth).expect(200)).body.requestId).toBe(requestId);
   expect((await generate(owner.auth, 'khác').expect(429)).body.error.code).toBe('ai-limit-reached');
-  expect(send).toHaveBeenCalledTimes(9);
+  expect(send).toHaveBeenCalledTimes(1);
   const url = path + '/ai-plans/' + requestId;
   await request(api).get(url).set(owner.auth).expect(200);
   const apply = () =>
@@ -287,7 +284,7 @@ it('TC-ITEM, TC-PLAN-01 T5/T6/T8: lưu thứ tự, cache, giới hạn, áp dụ
   expect(reopened.status).toBe('succeeded');
   expect(reopened.requestId).not.toBe(requestId);
   expect((await generate(owner.auth).expect(200)).body.requestId).toBe(reopened.requestId);
-  expect(send).toHaveBeenCalledTimes(9);
+  expect(send).toHaveBeenCalledTimes(1);
   await request(api)
     .post(path + '/ai-plans/' + reopened.requestId + '/apply')
     .set(owner.auth)
@@ -336,8 +333,7 @@ it('TC-PLAN-01-10 (DEF-12): yêu cầu AI khác đầu vào khi đang chạy →
   const gate = new Promise<void>((resolve) => (release = resolve));
   let started = () => {};
   const calling = new Promise<void>((resolve) => (started = resolve));
-  const send = vi.fn(async (url: Parameters<typeof fetch>[0]) => {
-    if (String(url).includes('places.googleapis.com')) return place();
+  const send = vi.fn(async () => {
     started();
     await gate;
     return reply(valid);
@@ -347,7 +343,6 @@ it('TC-PLAN-01-10 (DEF-12): yêu cầu AI khác đầu vào khi đang chạy →
       ...env,
       GEMINI_MODEL: 'test',
       GEMINI_API_KEY: 'test',
-      PLACES_API_KEY: 'test',
       AI_DAILY_LIMIT: 2,
     },
     deps: { ...createFirebaseDeps(env), fetch: send },
@@ -382,7 +377,7 @@ it('TC-SETUP-03-03: đổi model hoặc prompt thì không dùng lại lịch c�
   const send = vi.fn<typeof fetch>(async () => reply(valid));
   const app = (model: string) =>
     createApp({
-      env: { ...env, GEMINI_MODEL: model, GEMINI_API_KEY: 'test', PLACES_API_KEY: undefined },
+      env: { ...env, GEMINI_MODEL: model, GEMINI_API_KEY: 'test' },
       deps: { ...createFirebaseDeps(env), fetch: send },
     });
   const { id } = (
@@ -410,54 +405,6 @@ it('TC-SETUP-03-03: đổi model hoặc prompt thì không dùng lại lịch c�
   expect(send).toHaveBeenCalledTimes(3);
 });
 
-it('TC-SETUP-03-04: vừa thêm hoặc vừa sửa khoá Places thì tạo lại lịch, có vị trí; bỏ khoá thì vẫn dùng lại', async () => {
-  const owner = await active();
-  const send = vi.fn<typeof fetch>(async (url, init) => {
-    if (!String(url).includes('places.googleapis.com')) return reply(valid);
-    const key = new Headers(init?.headers).get('X-Goog-Api-Key');
-    return key === 'sai' ? Response.json({}, { status: 403 }) : place();
-  });
-  const app = (PLACES_API_KEY?: string) =>
-    createApp({
-      env: { ...env, GEMINI_MODEL: 'test', GEMINI_API_KEY: 'test', PLACES_API_KEY },
-      deps: { ...createFirebaseDeps(env), fetch: send },
-    });
-  const { id } = (
-    await request(app())
-      .post(base + '/trips')
-      .set(owner.auth)
-      .send(trip)
-      .expect(201)
-  ).body;
-  const generate = async (key?: string) =>
-    (
-      await request(app(key))
-        .post(base + '/trips/' + id + '/ai-plans')
-        .set(owner.auth)
-        .send({ interests: [], pace: 'thu_tha' })
-        .expect(200)
-    ).body;
-  const before = await generate();
-  expect(before.preview[0].verified).toBe(false);
-  const denied = await generate('sai');
-  expect(denied.requestId).not.toBe(before.requestId);
-  expect(denied.preview[0].verified).toBe(false);
-  const after = await generate('test');
-  expect(after.requestId).not.toBe(denied.requestId);
-  expect(after.preview[0]).toMatchObject({ verified: true, location: { lat: 16.4 } });
-  const calls = send.mock.calls.length;
-  // Áp dụng rồi mở lại vẫn nhớ là đã hỏi Places
-  await request(app('test'))
-    .post(`${base}/trips/${id}/ai-plans/${after.requestId}/apply`)
-    .set(owner.auth)
-    .send({ mode: 'replace' })
-    .expect(200);
-  const reopened = await generate('test');
-  expect(reopened.preview[0].verified).toBe(true);
-  expect((await generate('test')).requestId).toBe(reopened.requestId);
-  expect((await generate()).preview[0].verified).toBe(true);
-  expect(send).toHaveBeenCalledTimes(calls);
-});
 it('TC-SETUP-03-02: lỗi dịch vụ hoàn lượt, đầu ra sai trừ lượt, log không chứa ghi chú', async () => {
   const owner = await active();
   const log = vi.fn();
@@ -471,7 +418,6 @@ it('TC-SETUP-03-02: lỗi dịch vụ hoàn lượt, đầu ra sai trừ lượt
       ...env,
       GEMINI_MODEL: 'test',
       GEMINI_API_KEY: 'test',
-      PLACES_API_KEY: 'test',
       AI_DAILY_LIMIT: 1,
     },
     deps: { ...createFirebaseDeps(env), fetch: send },
@@ -507,11 +453,11 @@ it('TC-SETUP-03-02: lỗi dịch vụ hoàn lượt, đầu ra sai trừ lượt
     }),
   );
 });
-it('TC-PLAN-01-17 (DEF-32): chưa có khoá Places vẫn tạo và áp dụng được lịch AI', async () => {
+it('TC-PLAN-01-17 (DEF-32): chưa tìm vị trí vẫn tạo và áp dụng được lịch AI', async () => {
   const owner = await active();
   const send = vi.fn<typeof fetch>(async () => reply(valid));
   const api = createApp({
-    env: { ...env, GEMINI_MODEL: 'test', GEMINI_API_KEY: 'test', PLACES_API_KEY: undefined },
+    env: { ...env, GEMINI_MODEL: 'test', GEMINI_API_KEY: 'test' },
     deps: { ...createFirebaseDeps(env), fetch: send },
   });
   const { id } = (

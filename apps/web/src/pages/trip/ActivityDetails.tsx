@@ -1,10 +1,10 @@
 import { Link } from 'react-router';
-import type { Activity } from '@trekmate/shared';
+import { needsLocation, type Activity } from '@trekmate/shared';
 import { Icon } from '../../components/Icon';
 import { money } from '../../components/ui';
 
 /** Nội dung một hoạt động, dùng cho lịch đã lưu (có `id`) và bản xem trước của AI. */
-export function ActivityDetails({ item }: { item: Activity }) {
+export function ActivityDetails({ item, locating }: { item: Activity; locating?: boolean }) {
   const cost =
     item.estimatedCost == null
       ? undefined
@@ -41,9 +41,7 @@ export function ActivityDetails({ item }: { item: Activity }) {
                 'https://www.google.com/maps/search/?api=1&query=' +
                 item.location.lat +
                 ',' +
-                item.location.lng +
-                '&query_place_id=' +
-                encodeURIComponent(item.placeId ?? '')
+                item.location.lng
               }
             >
               <Icon name="pin" className="size-4" />
@@ -51,7 +49,9 @@ export function ActivityDetails({ item }: { item: Activity }) {
             </a>
           )
         ) : (
-          <small className="text-sm">Chưa có vị trí</small>
+          <small className="text-sm">
+            {locating && needsLocation(item) ? 'Đang tìm vị trí…' : 'Chưa có vị trí'}
+          </small>
         )}
         {item.source === 'ai' && <span className="tag">Gợi ý AI</span>}
       </div>

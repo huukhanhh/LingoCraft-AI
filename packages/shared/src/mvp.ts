@@ -97,8 +97,13 @@ export type Activity = z.infer<typeof itemSchema> & {
   verified: boolean;
   placeId?: string;
   location?: { lat: number; lng: number };
+  /** Đã hỏi OpenStreetMap, dù có tìm thấy hay không. */
+  placeChecked?: boolean;
   source: 'ai' | 'manual';
 };
+/** Địa điểm do AI gợi ý còn chờ tìm vị trí. */
+export const needsLocation = (row: Activity) =>
+  row.source === 'ai' && !!row.placeName && !row.verified && !row.placeChecked;
 /**
  * US-PLAN-02-AC05: hai hoạt động cùng ngày có chồng giờ không.
  * Không có giờ bắt đầu thì không tính; không có thời lượng thì coi như một thời điểm.
@@ -126,6 +131,8 @@ export type PlanInput = z.infer<typeof planSchema> &
 export type PlanResponse =
   | { requestId: string; status: 'running' }
   | { requestId: string; status: 'succeeded' | 'applied'; preview: Activity[] };
+/** Số địa điểm còn chờ tìm vị trí sau lần gọi này. */
+export type LocateResponse = { pending: number };
 export const applySchema = z.object({ mode: z.literal('replace').optional() });
 export type TripView = Trip & {
   members: Member[];

@@ -18,7 +18,9 @@ import {
 import { ActivityDetails } from './ActivityDetails';
 import { DayMap } from './DayMap';
 import { DayPicker } from './DayPicker';
+import { Locating, OsmSource } from './Locating';
 import { openingDay, useTrip } from './trip-context';
+import { useItemLocating } from './useLocating';
 
 type Slot = Pick<Item, 'day' | 'startTime' | 'durationMin'>;
 const cardId = (item: Item) => 'hoat-dong-' + item.id;
@@ -136,7 +138,7 @@ function ItemForm({
     </ActionForm>
   );
 }
-/** Cột phải trên máy tính. Điện thoại không vẽ, để khỏi tải Google Maps khi chưa cần. */
+/** Cột phải trên máy tính. Điện thoại không vẽ, để khỏi tải bản đồ khi chưa cần. */
 function DayAside({ items }: { items: Item[] }) {
   const [selected, select] = useState('');
   const priced = items.filter((i) => i.estimatedCost != null);
@@ -158,7 +160,9 @@ function DayAside({ items }: { items: Item[] }) {
   );
 }
 export function ItineraryPage() {
-  const { trip, owner, path, refresh } = useTrip();
+  const workspace = useTrip();
+  const { trip, owner, path, refresh } = workspace;
+  const locating = useItemLocating(workspace);
   const [search] = useSearchParams();
   const [selected, choose] = useState(() => openingDay(trip, search.get('day')));
   const day = Math.min(selected, dayCount(trip));
@@ -227,6 +231,7 @@ export function ItineraryPage() {
           {owner && editing === 'new' && (
             <ItemForm day={day} action={action} onSaved={saved} onCancel={() => open()} />
           )}
+          <Locating count={locating} />
           {!editing && <Notice error={action.error} />}
           {!items.length && editing !== 'new' && (
             <div className="card empty">
@@ -239,7 +244,7 @@ export function ItineraryPage() {
               <li key={i.id}>
                 <article className="card" id={cardId(i)} tabIndex={-1}>
                   <div className="flex items-start gap-2">
-                    <ActivityDetails item={i} />
+                    <ActivityDetails item={i} locating={locating > 0} />
                     {owner && (
                       <Menu label={'Thao tác với ' + i.title}>
                         <button
@@ -282,6 +287,7 @@ export function ItineraryPage() {
               </li>
             ))}
           </ol>
+          {items.some((i) => i.verified) && <OsmSource />}
         </div>
         {wide && items.length > 0 && <DayAside items={items} />}
       </div>

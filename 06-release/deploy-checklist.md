@@ -24,8 +24,8 @@
 | ☐ | Firebase `trekmate-prod`: bật đăng nhập email và mật khẩu | Đăng ký, đăng nhập đã chạy |
 | ☐ | Đăng `firestore.rules`; đăng `firestore.indexes.json` và chờ index sẵn sàng | Rules của commit f118282 đã đăng, file không đổi từ đó. `firestore.indexes.json` rỗng, không có index nào phải chờ |
 | ☐ | API đủ biến bắt buộc: `WEB_ORIGIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_SERVICE_ACCOUNT`, `SMTP_*`, `MAIL_FROM` | Đủ, API khởi động được |
-| ☐ | API có `GEMINI_API_KEY`, `GEMINI_MODEL`, `PLACES_API_KEY` riêng cho Production, có giới hạn chi tiêu và cảnh báo 80% | Hai biến Gemini đã chạy được, tạo được lịch; **thiếu** `PLACES_API_KEY`, [cách tạo](../05-development/deploy-vercel.md#tạo-khoá-places-và-maps) |
-| ☐ | Web có `VITE_MAPS_BROWSER_KEY`, chỉ cho phép domain Production | **Thiếu** |
+| ☐ | API có `GEMINI_API_KEY`, `GEMINI_MODEL` riêng cho Production, có giới hạn chi tiêu và cảnh báo 80% | Hai biến Gemini đã chạy được, tạo được lịch |
+| ☐ | Bản đồ: có dòng © OpenStreetMap, log `geocode` không có 403, 429 | Không cần khoá (DEC-15); chưa kiểm trên web thật |
 | ☐ | Không có biến Emulator trên hai project | Đã xem trên Vercel ngày 25/12/2026: không có trên cả hai project |
 | ☐ | Tài khoản Admin đầu tiên có claim `role: admin`, đặt bằng script | Có script, cách chạy ở [deploy-vercel.md](../05-development/deploy-vercel.md) §5 |
 
@@ -45,7 +45,7 @@
 | ☐ | [`/api/v1/health`](https://trekmate-eight.vercel.app/api/v1/health) trả `ok` | Đã trả `ok` |
 | ☐ | Đăng ký bằng hộp thư thử, nhận OTP, đăng nhập | Chưa thử lại; chạy được ở bản trước PR #16 |
 | ☐ | Tạo chuyến, mở lịch trình; tài khoản ngoài chuyến mở link chuyến bị chặn | Chưa kiểm trên web thật |
-| ☐ | Tạo một lịch AI, mở bản đồ | Lịch AI đã chạy ở bản 91b3c97; bản đồ chờ khoá |
+| ☐ | Tạo một lịch AI, mở bản đồ | Lịch AI đã chạy ở bản 91b3c97; bản đồ chưa kiểm |
 | ☐ | Khoá một tài khoản thử: phiên cũ bị từ chối, có email báo | Chưa kiểm trên web thật |
 | ☐ | Chạy `node scripts/check-bundle-secrets.mjs apps/web/dist` trên bản build Production | CI đã chạy với bản build của CI |
 | ☐ | Bật giám sát trang chủ và `/health` mỗi 5 phút (NFR-02) | Chưa cài |
