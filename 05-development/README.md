@@ -73,7 +73,7 @@ Các dòng **MVP** ghi nhận phần tích hợp trên nhánh `feat/trekmate-mvp
 | US-ADMIN-02 | Done | Nhật ký chỉ đọc | Đạt trên web thật |
 | US-AUTH-04, US-TRIP-04 (sau MVP) | In review | Yêu cầu thư đặt lại mật khẩu qua Firebase và trang giới thiệu | Kiểm tra đường dẫn đặt lại mật khẩu trên domain thật |
 | Link chỉ để xem (FR-34, sau MVP) | Done | Người tổ chức bật ở tab Thành viên; khách xem lịch trình không cần đăng nhập (DEC-17) | Đạt trên web thật 25/12/2026: tạo, xem, tắt. Ghim bản đồ trên trang công khai mới đạt ở máy test |
-| Đăng nhập bằng Google (FR-33, sau MVP) | Done | Nút **Tiếp tục với Google** ở đăng nhập và đăng ký (DEC-18) | PO đăng nhập được trên web thật 25/12/2026. DEF-37 đã được PO xác nhận. Chuyển thẳng sang trang Google, không cửa sổ phụ (DEF-38), chờ PO thử lại |
+| Đăng nhập bằng Google (FR-33, sau MVP) | Done | Nút **Tiếp tục với Google** ở đăng nhập và đăng ký (DEC-18) | PO đăng nhập được trên web thật 25/12/2026. DEF-37 đã được PO xác nhận. Chuyển thẳng sang trang Google, không cửa sổ phụ (DEF-38), PO đã xác nhận |
 | Tìm địa điểm (FR-35, sau MVP) | Done | Lịch trình → **Tìm địa điểm**: chọn loại, khu vực, lọc theo tên, thêm vào ngày (DEC-19) | Chưa có bộ lọc chi phí. Đã kiểm trên web thật 25/12/2026 |
 | Lịch mẫu (F-S2-04, sau MVP) | In review | Màn Tạo lịch AI hiện lịch mẫu cùng điểm đến và số ngày, mở không tốn lượt (DEC-22) | Danh sách trống tới khi có người tạo lịch mới. Kiểm trên web thật |
 

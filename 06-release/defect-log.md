@@ -6,7 +6,7 @@
 
 ## TL;DR
 
-- 38 lỗi: 1 Critical, 4 High, 18 Medium, 15 Low. 36 lỗi đã sửa và kiểm lại, DEF-38 đã sửa và chờ kiểm lại. **Còn `Open`: DEF-36 (Low)**, ghi ở Known Issues. Lỗi mới mở từ DEF-39.
+- 38 lỗi: 1 Critical, 4 High, 18 Medium, 15 Low. 37 lỗi đã sửa và kiểm lại. **Còn `Open`: DEF-36 (Low)**, ghi ở Known Issues. Lỗi mới mở từ DEF-39.
 - DEF-01…27 do Tester tìm khi đối chiếu AC. DEF-28 tìm thấy khi rà mã, DEF-29…31 đã sửa trước đợt đối chiếu; cả bốn ghi lần đầu ở [PR #14](https://github.com/huukhanhh/LingoCraft-AI/pull/14).
 - Chưa có lỗi từ người dùng vì chưa chạy UAT.
 
@@ -55,7 +55,7 @@ Mã TC tra ở [test-cases.md](../05-development/test-cases.md) §2.
 | DEF-35 | Sửa ngày chuyến xong, tiêu đề còn hiện ngày cũ gần 2 giây | US-TRIP-02 | Low | Verified | [#27](https://github.com/huukhanhh/LingoCraft-AI/pull/27) | TC-TRIP-02-11, TC-TRIP-03-08 | Tester |
 | DEF-36 | Bị khoá khi đang đăng nhập, tải lại trang thì về Đăng nhập mà không nói lý do | US-AUTH-05, US-ADMIN-01 | Low | Open | | | Tester |
 | DEF-37 | Đăng nhập xong vào lại trang mở từ trước, không vào Chuyến đi của tôi | US-AUTH-01-AC01, FR-33 | Medium | Verified | [#43](https://github.com/huukhanhh/LingoCraft-AI/pull/43) | TC-AUTH-01-09, -19, TC-AUTH-05-01 | PO |
-| DEF-38 | Đăng nhập Google chậm, hiện tên miền Firebase, có lúc kẹt ở tab trắng | FR-33 | Medium | Fixed | [#50](https://github.com/huukhanhh/LingoCraft-AI/pull/50), [#51](https://github.com/huukhanhh/LingoCraft-AI/pull/51) | TC-AUTH-08-16…18 | PO |
+| DEF-38 | Đăng nhập Google chậm, hiện tên miền Firebase, có lúc kẹt ở tab trắng | FR-33 | Medium | Verified | [#50](https://github.com/huukhanhh/LingoCraft-AI/pull/50), [#51](https://github.com/huukhanhh/LingoCraft-AI/pull/51) | TC-AUTH-08-16…18 | PO |
 
 ## 2. Tái hiện, mong đợi
 
@@ -169,6 +169,7 @@ Mọi lỗi tái hiện bằng tài khoản `@example.test` hoặc dữ liệu g
 3. Nguyên nhân: `signInWithPopup` chờ tải khung ẩn của Firebase rồi mới mở cửa sổ, và cửa sổ đi qua trang trung gian của Firebase. Lần sửa đầu (PR #50): mở cửa sổ bằng thư viện Google Identity Services.
 4. PO thử lại: hết tên Firebase, nhưng cửa sổ kẹt ở trang trắng `accounts.google.com/gsi/transform` một lúc rồi mới vào. Đây là trang của thư viện, dùng để chuyển kết quả từ cửa sổ về web. Vì sao kẹt thì chưa rõ; đo từ máy của PO, máy chủ Google trả lời nhanh.
 5. Lần sửa hai (PR #51): bỏ cửa sổ và thư viện. Cả tab chuyển sang trang Google rồi quay thẳng về `/auth/google` của web. Thiếu `VITE_GOOGLE_CLIENT_ID` thì dùng cửa sổ của Firebase.
+6. PO kiểm lại trên web thật ngày 25/12/2026: đạt.
 
 ## 3. Quy tắc cập nhật
 
