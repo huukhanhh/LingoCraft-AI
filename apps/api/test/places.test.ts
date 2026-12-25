@@ -14,6 +14,17 @@ it('TC-PLACE-01-01 (FR-35): nhận ra khu vực từ điểm đến người dù
     ['Vịnh Hạ Long', 'ha-long'],
     ['Vĩnh Long', 'vinh-long'],
     ['Vinh', 'vinh'],
+    ['TP. Vinh, Nghệ An', 'vinh'],
+    ['Vinh - Cửa Lò', 'vinh'],
+    ['Vinh Ha Long', 'ha-long'],
+    ['Vinh Long', 'vinh-long'],
+    ['vinh nha trang', 'nha-trang'],
+    ['Vĩnh Phúc', null],
+    ['Vinh Hy', 'phan-rang'],
+    ['Hanoi', 'ha-noi'],
+    ['Nhatrang, Khanh Hoa', 'nha-trang'],
+    ['DakLak', 'buon-ma-thuot'],
+    ['Lâm Đồng', 'da-lat'],
     ['Mũi Né', 'phan-thiet'],
     ['SaPa', 'sa-pa'],
     ['Bangkok', null],
@@ -50,4 +61,43 @@ it('TC-PLACE-01-03 (FR-35): lọc theo loại; khu vực chọn tay thắng đi�
   expect(listPlaces('Bangkok', 'sight')).toMatchObject({ area: null, places: [] });
   expect(findPlace('hue', sights.places[0]!.id)).toEqual(sights.places[0]);
   expect(findPlace('hue', 'khong-co')).toBeUndefined();
+});
+
+it('TC-PLACE-01-07 (FR-35): nơi nổi tiếng nằm đúng chỗ, không lạc sang khu vực khác', () => {
+  for (const [area, name, lat, lng] of [
+    ['ha-noi', 'Hồ Gươm', 21.0287, 105.8522],
+    ['ha-noi', 'Lăng Bác', 21.0368, 105.8346],
+    ['ha-noi', 'Văn Miếu Quốc Tử Giám', 21.0294, 105.8355],
+    ['ha-noi', 'Chợ Đồng Xuân', 21.0381, 105.8494],
+    ['tp-ho-chi-minh', 'Chợ Bến Thành', 10.7725, 106.698],
+    ['tp-ho-chi-minh', 'Nhà thờ Đức Bà', 10.7798, 106.699],
+    ['tp-ho-chi-minh', 'Hồ Con Rùa', 10.7827, 106.6959],
+    ['da-nang', 'Cầu Rồng', 16.0611, 108.2274],
+    ['da-nang', 'Biển Mỹ Khê', 16.062, 108.247],
+    ['ba-na', 'Bà Nà Hills', 15.9977, 107.9886],
+    ['hoi-an', 'Chùa Cầu', 15.8771, 108.326],
+    ['hue', 'Chùa Thiên Mụ', 16.4537, 107.5447],
+    ['hue', 'Lăng Khải Định', 16.399, 107.5905],
+    ['da-lat', 'Hồ Xuân Hương', 11.9416, 108.443],
+    ['da-lat', 'Thác Datanla', 11.902, 108.45],
+    ['nha-trang', 'Tháp Bà Ponagar', 12.2654, 109.1955],
+    ['phu-quoc', 'Dinh Cậu', 10.2171, 103.9563],
+    ['vung-tau', 'Bãi Sau', 10.335, 107.093],
+    ['ninh-binh', 'Tràng An', 20.2506, 105.9],
+    ['ninh-binh', 'Chùa Bái Đính', 20.277, 105.864],
+    ['can-tho', 'Bến Ninh Kiều', 10.0337, 105.788],
+  ] as const) {
+    const place = listPlaces('', 'sight', area).places.find((p) => p.name === name);
+    expect(place, name).toBeDefined();
+    const { location } = place!;
+    expect(Math.hypot(location.lat - lat, location.lng - lng) * 111, name).toBeLessThan(2.6);
+  }
+  for (const [area, name] of [
+    ['ha-noi', 'Tràng An'],
+    ['tp-ho-chi-minh', 'Mũi Né'],
+    ['tp-ho-chi-minh', 'Hồ Xuân Hương'],
+    ['da-nang', 'Bà Nà Hills'],
+    ['can-tho', 'Lăng Bác'],
+  ] as const)
+    expect(listPlaces('', 'sight', area).places.map((p) => p.name)).not.toContain(name);
 });

@@ -31,18 +31,29 @@ const words = (text: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()} `;
 const bare = (text: string) => ` ${placeKey(text.replaceAll(',', ' '))} `;
+const joined = (text: string) => ` ${bare(text).replaceAll(' ', '')} `;
+
+/** "Vinh" trùng chữ không dấu của "vịnh", "Vĩnh", nên chỉ nhận khi đứng riêng: "Vinh, Nghệ An". */
+const isVinh = (destination: string) =>
+  destination
+    .split(/[,–\-/&]/)
+    .some((part) => /^ (tp |thành phố )?vinh (nghệ an )?$/.test(words(part)));
 
 /**
  * Khu vực được nhắc đầu tiên trong điểm đến: "Đà Nẵng – Hội An" chọn Đà Nẵng. So cả dấu trước,
- * để "Vịnh Hạ Long" không thành thành phố Vinh; không khớp mới bỏ dấu ("Da Nang").
+ * để "Vịnh Hạ Long" không thành thành phố Vinh; không khớp mới bỏ dấu ("Da Nang"),
+ * rồi bỏ cả khoảng trắng trong tên ("Danang").
  */
 export function areaOf(destination: string): string | null {
-  for (const key of [words, bare]) {
-    const text = key(destination);
+  for (const [key, text] of [
+    [words, words(destination)],
+    [bare, bare(destination)],
+    [joined, bare(destination)],
+  ] as const) {
     const [best] = areas()
       .flatMap(({ id, name, aliases }) => [name, ...aliases].map((a) => ({ id, key: key(a) })))
       .map((option) => ({ ...option, at: text.indexOf(option.key) }))
-      .filter(({ at }) => at >= 0)
+      .filter(({ at, key }) => at >= 0 && (key !== ' vinh ' || isVinh(destination)))
       .sort((a, b) => a.at - b.at || b.key.length - a.key.length);
     if (best) return best.id;
   }

@@ -543,12 +543,14 @@ it('TC-PLAN-01-33 (DEC-15): đã hỏi hết hoặc hoạt động tự thêm th
 });
 it('TC-PLAN-01-34 (DEC-15): xem trước hiện lịch ngay, vị trí về sau, vẫn áp dụng được', async () => {
   const rows = [suggestion(0), suggestion(1)];
+  // Tạo sẵn để trả lời được cả khi web chưa kịp gọi
   let answer = (_: Response) => {};
+  const located = new Promise<Response>((resolve) => (answer = resolve));
   vi.spyOn(globalThis, 'fetch')
     .mockReset()
     .mockResolvedValueOnce(Response.json([]))
     .mockResolvedValueOnce(Response.json({ requestId: 'r', status: 'succeeded', preview: rows }))
-    .mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+    .mockReturnValueOnce(located);
   renderTrip(<AIPage />);
   fireEvent.click(screen.getByRole('button', { name: 'Tạo gợi ý' }));
   expect(await screen.findAllByText('Đang tìm vị trí…')).toHaveLength(2);

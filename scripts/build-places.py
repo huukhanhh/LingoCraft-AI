@@ -34,11 +34,11 @@ AREAS = [
     ("Mỹ Sơn", 15.775, 108.115, 7, []),
     ("Huế", 16.463, 107.590, 14, ["Hue"]),
     ("Lăng Cô", 16.245, 108.075, 9, []),
-    ("Đà Lạt", 11.940, 108.440, 13, ["Dalat"]),
-    ("Nha Trang", 12.240, 109.190, 11, []),
+    ("Đà Lạt", 11.940, 108.440, 13, ["Dalat", "Lâm Đồng"]),
+    ("Nha Trang", 12.240, 109.190, 11, ["Khánh Hòa", "Khánh Hoà"]),
     ("Cam Ranh", 11.920, 109.155, 14, []),
     ("Phú Quốc", 10.215, 103.980, 26, []),
-    ("Phan Thiết", 10.940, 108.180, 24, ["Mũi Né", "Mui Ne"]),
+    ("Phan Thiết", 10.940, 108.180, 24, ["Mũi Né", "Mui Ne", "Bình Thuận"]),
     ("Vũng Tàu", 10.350, 107.085, 8, []),
     ("Hồ Tràm", 10.480, 107.390, 14, ["Hồ Cốc", "Xuyên Mộc"]),
     ("Côn Đảo", 8.690, 106.610, 10, []),
@@ -82,7 +82,7 @@ AREAS = [
     ("Quy Nhơn", 13.775, 109.225, 13, ["Bình Định", "Quy Nhon"]),
     ("Tuy Hòa", 13.095, 109.310, 12, ["Phú Yên", "Tuy Hoà"]),
     ("Phan Rang", 11.570, 108.990, 14, ["Ninh Thuận", "Vĩnh Hy", "Ninh Chữ"]),
-    ("Buôn Ma Thuột", 12.670, 108.040, 12, ["Đắk Lắk", "Đăk Lăk", "Dak Lak", "Ban Mê Thuột"]),
+    ("Buôn Ma Thuột", 12.670, 108.040, 12, ["Đắk Lắk", "Đăk Lăk", "Đắc Lắc", "Dak Lak", "Ban Mê Thuột", "Buôn Mê Thuột"]),
     ("Pleiku", 13.980, 108.005, 12, ["Gia Lai"]),
     ("Kon Tum", 14.350, 108.005, 9, []),
     ("Măng Đen", 14.605, 108.285, 9, []),
@@ -141,16 +141,41 @@ NOT_SIGHT = re.compile(
     r"|cho thue|thue|taxi|xe|tour|dich vu|quan|nha hang|cafe|coffee|ca phe|karaoke|massage|studio|dat nen"
     r"|chung cu|gym|yoga|billiards?|bida|bong da|the thao|doan|gdpt|gia dinh phat tu|ca doan|hoi|truong"
     r"|trung tam|van phong|chi nhanh|ho boi|be boi|ho cau|cau long|cau ca|cho meo|thu y|ho so|resort"
-    r"|cay canh|ca canh|ca koi|hai san|do an|ktv|travel|du lich viet|vinh hang|nghia trang|dieu hoa|ho tung mau|dien hoa|cho hoa|cung cap|nang luong|complex|vat lieu|noi that|dien (may|lanh|thoai|tu|nuoc|luc)"
+    r"|cay canh|ca canh|ca koi|hai san|do an|ktv|travel|du lich viet|vinh hang|nghia trang|dieu hoa|ho tung mau|dien hoa|cho hoa|cung cap|nang luong|complex|fanpage|mart|trip|o to|dien (sat|dan dung|co)|lang nhau|queen|goi|bamibup|vat lieu|noi that|dien (may|lanh|thoai|tu|nuoc|luc)"
     r"|cho tot|lang nuong|ho tieu|bien (bac|quang cao|so)|dong ho|dong phuc|dinh cu|dinh duong)\b"
 )
+# Nơi nổi tiếng: chỉ nhận bản ghi cách toạ độ này dưới 2,5 km, ở mọi khu vực.
+LANDMARKS = {
+    "ho hoan kiem": (21.0287, 105.8522), "ho guom": (21.0287, 105.8522), "lang bac": (21.0368, 105.8346),
+    "van mieu quoc tu giam": (21.0294, 105.8355), "hoang thanh thang long": (21.0352, 105.8403),
+    "cho dong xuan": (21.0381, 105.8494), "chua huong": (20.618, 105.745), "chua thay": (21.024, 105.693),
+    "cho ben thanh": (10.7725, 106.698), "nha tho duc ba": (10.7798, 106.699), "cho lon": (10.7497, 106.651),
+    "ho con rua": (10.7827, 106.6959), "dinh doc lap": (10.777, 106.6953), "cau rong": (16.0611, 108.2274),
+    "bien my khe": (16.062, 108.247), "ba na hills": (15.9977, 107.9886), "ngu hanh son": (16.004, 108.263),
+    "cho con": (16.0678, 108.2142), "dai noi": (16.4698, 107.5786), "dai noi hue": (16.4698, 107.5786),
+    "chua thien mu": (16.4537, 107.5447), "bien thuan an": (16.555, 107.645), "lang khai dinh": (16.399, 107.5905),
+    "lang tu duc": (16.4327, 107.5659), "lang minh mang": (16.3876, 107.5706), "chua cau": (15.8771, 108.326),
+    "ho xuan huong": (11.9416, 108.443), "ho tuyen lam": (11.895, 108.43), "lang cu lan": (12.03, 108.36),
+    "thac datanla": (11.902, 108.45), "thac hang cop": (11.955, 108.535), "thien vien truc lam": (11.9036, 108.4356),
+    "thap ba ponagar": (12.2654, 109.1955), "thap ba": (12.2654, 109.1955), "mui ne": (10.945, 108.285),
+    "bai sau": (10.335, 107.093), "bai truoc": (10.3455, 107.074), "hon thom": (9.955, 104.017),
+    "bai sao": (10.057, 104.037), "dinh cau": (10.2171, 103.9563), "trang an": (20.2506, 105.9),
+    "chua bai dinh": (20.277, 105.864), "tam coc bich dong": (20.217, 105.936), "bai chay": (20.955, 107.045),
+    "fansipan": (22.303, 103.775), "fansipan sapa": (22.303, 103.775), "deo ma pi leng": (23.24, 105.41),
+    "ben ninh kieu": (10.0337, 105.788), "cho noi cai rang": (10.003, 105.745), "mui ca mau": (8.61, 104.73),
+    "dao hai tac": (10.17, 104.33), "bien do son": (20.71, 106.79), "dong phong nha": (17.582, 106.283),
+    "ky co": (13.86, 109.29), "eo gio": (13.888, 109.295), "nui ba den": (11.375, 106.17),
+    "bien ho": (14.048, 108.0), "mieu ba chua xu nui": (10.6815, 105.0805), "bao tang quang ninh": (20.9505, 107.102),
+}  # fmt: skip
 # Nơi bán hàng, dịch vụ bị gắn nhầm nhãn quán ăn, cà phê, khách sạn
 NOT_VENUE = re.compile(
     r"\b(bao hiem|bat dong san|bds|cong ty|tnhh|cty|dntn|ton nhua|xa go|vat lieu|noi that|phu kien|media|livestream"
     r"|truyen thong|su kien|quang cao|in an|wedding|tiec cuoi|studio|spa|gym|karaoke|ktv|massage|shop|sua chua"
     r"|dien (may|lanh|thoai)|may tinh|laptop|nguyen lieu|dung cu|may pha|thiet bi|nhuong quyen|setup|giao hang"
     r"|dai ly|phan phoi|tap hoa|van phong|cho thue|thue xe|taxi|tour|travel|ve may bay|truong|trung tam|kidzone"
-    r"|phong kham|nha thuoc|my pham|thoi trang|hoc vien|tuyen dung|gia si|combo|chung cu|dat nen|hoi nhom)\b"
+    r"|phong kham|nha thuoc|my pham|thoi trang|hoc vien|tuyen dung|gia si|combo|chung cu|dat nen|hoi nhom|thpt|thcs|mam non"
+    r"|tham my|nail|trip|nha sach|sieu thi|gaming|games?|cyber\w*|phong may|net|nha xe|xe ghep|lai xe|o ?to|tinh xa"
+    r"|giay in|cho xe|sach|dien thoai|the gioi di dong|bao tri|cam do|vang bac|ka ra oke|billiards?|bida|xe may|cho ve|ve bong da)\b"
 )
 GENERIC = {
     "cong vien", "pho di bo", "hai dang", "cao nguyen", "dien bien phu", "ho chi minh", "hang de", "lang xua",
@@ -206,6 +231,11 @@ def download(release: str) -> list[dict]:
     return [r for r in rows if r["addresses"] and r["addresses"][0]["country"] in ("VN", None)]
 
 
+def short(name: str) -> str:
+    """"Đại Nội Huế - Kinh Đô Triều Nguyễn" thành "Đại Nội Huế"."""
+    return tidy(re.split(r"\s+[-–|]\s+|,|\(", name)[0].strip())
+
+
 def kind_of(row: dict, name: str) -> str | None:
     basic = row["basic_category"]
     if basic in BASIC:
@@ -222,6 +252,41 @@ def kind_of(row: dict, name: str) -> str | None:
     return "sight"
 
 
+TRAVEL = {"travel_and_transportation", "services_and_business", "shopping", "lifestyle_services"}
+
+
+def km_between(a: tuple[float, float], b: tuple[float, float]) -> float:
+    return math.hypot((a[0] - b[0]) * 111, (a[1] - b[1]) * 111 * math.cos(math.radians(a[0])))
+
+
+def true_spots(rows: list[dict]) -> dict[str, list[tuple[float, float]]]:
+    """Mọi chỗ trên cả nước có nhắc tên từng nơi tham quan, để biết nơi đó thật sự nằm ở đâu.
+
+    Hãng tour, cửa hàng ở thành phố lớn hay mượn tên nơi nổi tiếng ở tỉnh khác nên không tính.
+    """
+    keys = {r["sight"] for r in rows if r["sight"]}
+    spots = collections.defaultdict(list)
+    for r in rows:
+        if ((r["taxonomy"] or {}).get("hierarchy") or [""])[0] in TRAVEL and not r["sight"]:
+            continue
+        words = r["key"].split()
+        for key in {" ".join(words[i : i + n]) for n in range(2, 6) for i in range(len(words) - n + 1)} & keys:
+            spots[key].append((r["lat"], r["lng"]))
+    return spots
+
+
+def in_place(key: str, at: tuple[float, float], spots: list[tuple[float, float]]) -> int:
+    """Số lần tên được nhắc trong 1,5 km quanh `at`; 0 khi nơi thật nằm chỗ khác."""
+    if key in LANDMARKS:
+        return 1000 if km_between(at, LANDMARKS[key]) < 2.5 else 0
+    cells = collections.Counter((round(a / 0.03), round(b / 0.03)) for a, b in spots)
+    biggest = max(cells.values(), default=0)
+    around = sum(km_between(at, s) < 4 for s in spots)
+    if biggest >= 4 and around < biggest * 0.4:
+        return 0
+    return sum(km_between(at, s) < 1.5 for s in spots)
+
+
 def main(release: str) -> None:
     rows = download(release)
     cells = collections.defaultdict(list)
@@ -230,6 +295,9 @@ def main(release: str) -> None:
         r["key"] = plain(r["name"])
         r["lat"], r["lng"] = r["bbox"]["ymin"], r["bbox"]["xmin"]
         cells[int(r["lat"] * 2), int(r["lng"] * 2)].append(r)
+        name = short(r["name"])
+        r["sight"] = " ".join(plain(name).split()[:5]) if kind_of(r, name) == "sight" else ""
+    spots = true_spots(rows)
 
     result = []
     for area, lat, lng, km, aliases in AREAS:
@@ -249,8 +317,7 @@ def main(release: str) -> None:
         for kind, limit in LIMIT.items():
             picked = []
             for r in near:
-                name = re.split(r"\s+[-–|]\s+|,|\(", r["name"])[0].strip() if kind == "sight" else r["name"]
-                name = tidy(name)
+                name = short(r["name"]) if kind == "sight" else tidy(r["name"])
                 if not 4 <= len(name) <= (45 if kind == "sight" else 60) or JUNK.search(name):
                     continue
                 if r["operating_status"] not in (None, "open") or kind_of(r, name) != kind:
@@ -261,9 +328,13 @@ def main(release: str) -> None:
                 score = r["confidence"] + 0.1 * bool(r["websites"])
                 if kind == "sight":
                     known = mentions[" ".join(key.split()[:5])]
-                    if r["confidence"] < 0.6 or known < 2:
+                    here = in_place(r["sight"], (r["lat"], r["lng"]), spots[r["sight"]])
+                    if r["confidence"] < 0.6 or known < 2 or not here:
                         continue
-                    score = math.log2(known) + r["confidence"]
+                    if r["sight"] in LANDMARKS:
+                        # Bản ghi gần đúng chỗ nhất
+                        here = 1000 - 100 * km_between((r["lat"], r["lng"]), LANDMARKS[r["sight"]])
+                    score = math.log2(known) + here / 1000 + r["confidence"] / 10_000
                 elif r["confidence"] < 0.85:
                     continue
                 elif r["brand"] and kind != "stay":
