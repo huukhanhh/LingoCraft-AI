@@ -3,6 +3,7 @@ import { tripFields, tripSchema, taskSchema, taskPatch } from '@trekmate/shared'
 import { firestore } from '../lib/firebase-admin.js';
 import { currentUser } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
+import { removeMember } from '../services/trip-members.js';
 import { sharedTrip, tripService } from '../services/trips.js';
 import type { RouteContext } from './index.js';
 
@@ -32,6 +33,15 @@ export function tripRoutes(api: Router, { env, guards }: RouteContext) {
   });
   api.delete('/trips/:tripId/invites/:code', ...tripOrganizer, async (req, res) => {
     await service(res).revoke(req.params.tripId, req.params.code);
+    res.sendStatus(204);
+  });
+  api.delete('/trips/:tripId/members/:uid', ...tripMember, async (req, res) => {
+    await removeMember(
+      firestore(env),
+      req.params.tripId,
+      currentUser(res.locals).uid,
+      req.params.uid,
+    );
     res.sendStatus(204);
   });
   api.post('/trips/:tripId/share', ...tripOrganizer, async (req, res) => {
