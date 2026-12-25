@@ -6,7 +6,7 @@
 
 ## TL;DR
 
-- 37 lỗi: 1 Critical, 4 High, 17 Medium, 15 Low. 35 lỗi đã sửa và kiểm lại, DEF-37 đã sửa và chờ kiểm lại. **Còn `Open`: DEF-36 (Low)**, ghi ở Known Issues. Lỗi mới mở từ DEF-38.
+- 38 lỗi: 1 Critical, 4 High, 17 Medium, 16 Low. 36 lỗi đã sửa và kiểm lại, DEF-38 đã sửa và chờ kiểm lại. **Còn `Open`: DEF-36 (Low)**, ghi ở Known Issues. Lỗi mới mở từ DEF-39.
 - DEF-01…27 do Tester tìm khi đối chiếu AC. DEF-28 tìm thấy khi rà mã, DEF-29…31 đã sửa trước đợt đối chiếu; cả bốn ghi lần đầu ở [PR #14](https://github.com/huukhanhh/LingoCraft-AI/pull/14).
 - Chưa có lỗi từ người dùng vì chưa chạy UAT.
 
@@ -54,7 +54,8 @@ Mã TC tra ở [test-cases.md](../05-development/test-cases.md) §2.
 | DEF-34 | Lịch AI có ngày chỉ 1–2 hoạt động, lặp địa điểm, sai tên | US-PLAN-01-AC01 | Medium | Verified | [#26](https://github.com/huukhanhh/LingoCraft-AI/pull/26) | TC-PLAN-01-21, -22, -23 | Tester |
 | DEF-35 | Sửa ngày chuyến xong, tiêu đề còn hiện ngày cũ gần 2 giây | US-TRIP-02 | Low | Verified | [#27](https://github.com/huukhanhh/LingoCraft-AI/pull/27) | TC-TRIP-02-11, TC-TRIP-03-08 | Tester |
 | DEF-36 | Bị khoá khi đang đăng nhập, tải lại trang thì về Đăng nhập mà không nói lý do | US-AUTH-05, US-ADMIN-01 | Low | Open | | | Tester |
-| DEF-37 | Đăng nhập xong vào lại trang mở từ trước, không vào Chuyến đi của tôi | US-AUTH-01-AC01, FR-33 | Medium | Fixed | [#43](https://github.com/huukhanhh/LingoCraft-AI/pull/43) | TC-AUTH-01-09, -19, TC-AUTH-05-01 | PO |
+| DEF-37 | Đăng nhập xong vào lại trang mở từ trước, không vào Chuyến đi của tôi | US-AUTH-01-AC01, FR-33 | Medium | Verified | [#43](https://github.com/huukhanhh/LingoCraft-AI/pull/43) | TC-AUTH-01-09, -19, TC-AUTH-05-01 | PO |
+| DEF-38 | Cửa sổ đăng nhập Google mở chậm và hiện tên miền Firebase | FR-33 | Low | Fixed | [#50](https://github.com/huukhanhh/LingoCraft-AI/pull/50) | TC-AUTH-08-16…18 | PO |
 
 ## 2. Tái hiện, mong đợi
 
@@ -159,6 +160,13 @@ Mọi lỗi tái hiện bằng tài khoản `@example.test` hoặc dữ liệu g
 1. Trong một tab đã từng mở trang có mã QR, đăng nhập bằng Google.
 2. Thực tế: vào lại trang QR cũ. Mong đợi: vào Chuyến đi của tôi.
 3. Nguyên nhân: web nhớ mọi trang mở lúc chưa đăng nhập và dùng lại cho bất kỳ tài khoản nào, không giới hạn thời gian. Cách sửa: chỉ quay lại lời mời, hoặc trang đang xem khi phiên của chính tài khoản đó hết hạn, trong 30 phút.
+4. PO kiểm lại trên web thật ngày 25/12/2026: đạt.
+
+**DEF-38.** Web thật, 25/12/2026, PO gặp khi đăng nhập bằng Google.
+
+1. Bấm **Tiếp tục với Google**.
+2. Thực tế: cửa sổ mở chậm, lúc tải hiện địa chỉ `trekmate-prod.firebaseapp.com`. Mong đợi: mở thẳng trang chọn tài khoản của Google.
+3. Nguyên nhân: `signInWithPopup` chờ tải khung ẩn của Firebase rồi mới mở cửa sổ, và cửa sổ đi qua trang trung gian của Firebase. Cách sửa: mở cửa sổ bằng Google Identity Services rồi đổi kết quả lấy phiên Firebase. Thiếu `VITE_GOOGLE_CLIENT_ID` hoặc script Google chưa tải thì dùng lại cách cũ.
 
 ## 3. Quy tắc cập nhật
 
