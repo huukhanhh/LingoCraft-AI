@@ -7,6 +7,28 @@ import { Avatar, useScreenFocus } from '../components/ui';
 
 export const dashboard = '/app/trips';
 
+// DEF-36. Chỉ dùng để chọn thông báo khi SDK không khôi phục được phiên.
+// Không lưu danh tính, không dùng cờ này để cấp quyền.
+const ACTIVE_MARK = 'trekmate.hadActiveSession';
+
+export function markActiveSession() {
+  try {
+    localStorage.setItem(ACTIVE_MARK, '1');
+  } catch {
+    // Trình duyệt chặn lưu trữ vẫn có thể dùng phiên hiện tại.
+  }
+}
+
+export function clearActiveSessionMark(): boolean {
+  try {
+    const marked = localStorage.getItem(ACTIVE_MARK) === '1';
+    localStorage.removeItem(ACTIVE_MARK);
+    return marked;
+  } catch {
+    return false;
+  }
+}
+
 /** Quá chừng này thì người dùng đã sang việc khác, đăng nhập xong nên vào danh sách chuyến. */
 const RETURN_MS = 30 * 60_000;
 const isInvite = (path: string) => path.startsWith('/invite/');
@@ -59,6 +81,7 @@ export function SessionEvents() {
       const inside = /^\/(app|admin)(\/|$)/.test(pathname);
       // Vừa bấm Đăng xuất: màn đang mở gọi API không còn phiên, không phải là hết hạn
       if (!locked && inside && !owner) return;
+      clearActiveSessionMark();
       if (locked) forget();
       else remember(pathname + search, inside ? owner : null);
       void signOut().catch(() => undefined);
@@ -103,6 +126,7 @@ export function Workspace({ children }: { children: ReactNode }) {
             <button
               className="bare"
               onClick={async () => {
+                clearActiveSessionMark();
                 forget();
                 setOwner(null);
                 await signOut();
