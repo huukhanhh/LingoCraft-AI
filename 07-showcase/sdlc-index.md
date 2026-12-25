@@ -8,7 +8,7 @@ TrekMate giúp nhóm du lịch tự lên lịch, giao việc và quyết toán. 
 
 ## 1. Sản phẩm
 
-Bản đề xuất v1.0.0 chưa gắn thẻ. [Ghi chú](../06-release/release-notes.md) · [Cách chạy cục bộ](../05-development/dev-setup.md) · [Hướng dẫn](../06-release/user-guide.md) · [Video 78 giây](./demo.mp4). URL Production và ngày phát hành sẽ lấy từ [sổ triển khai](../06-release/README.md). Tài khoản đề xuất `organizer@example.test` và `member@example.test` chưa được cấp trên môi trường đích. Cấp tài khoản riêng và bàn giao thông tin truy cập trực tiếp.
+Bản đề xuất v1.0.0 chưa gắn thẻ. [Ghi chú](../06-release/release-notes.md) · [Cách chạy cục bộ](../05-development/dev-setup.md) · [Hướng dẫn](../06-release/user-guide.md) · [Video 79 giây](./demo.mp4). URL Production và ngày phát hành sẽ lấy từ [sổ triển khai](../06-release/README.md). Tài khoản đề xuất `organizer@example.test` và `member@example.test` chưa được cấp trên môi trường đích. Cấp tài khoản riêng và bàn giao thông tin truy cập trực tiếp.
 
 | Lịch theo ngày | Việc chung | Quyết toán |
 |---|---|---|
