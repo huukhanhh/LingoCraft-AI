@@ -23,6 +23,7 @@ Hiện nhóm chỉ có bản [Production](https://trekmate-web-chi.vercel.app), 
 | ☐ | Hai tài khoản dự phòng đã xác minh, còn đủ 5 lượt AI trong ngày | UAT-03 |
 | ☐ | Một chuyến có lịch AI, thêm tay một hoạt động để có điểm thiếu vị trí | UAT-05 |
 | ☐ | Một chuyến bốn thành viên, chưa có khoản chi | UAT-08, 09, 10 |
+| ☐ | Thông tin nhận tiền của Tester để vai An nhập, không dùng tài khoản ngân hàng của người thử | UAT-10 |
 | ☐ | Tài khoản Admin ([cách đặt](../05-development/deploy-vercel.md#đặt-admin-đầu-tiên)) và một tài khoản phụ để khoá | UAT-14 |
 | ☐ | Một bản sao của [phiếu nhập](../07-showcase/phieu-nhom.xlsx) cho vòng này | Ghi kết quả |
 
@@ -43,7 +44,7 @@ Chỉ đọc bối cảnh và nhiệm vụ cho người tham gia. Giao mọi ca 
 | UAT-07 | Must | P1 và P2 mở hai thiết bị | Nhờ bạn thuê xe máy trước ngày đi hai ngày. Để bạn báo xong rồi tự xác nhận tiến độ. | US-COLLAB-04-AC01, US-COLLAB-03-AC02 | Đúng hạn, người phụ trách và trạng thái. Phiên kia đổi trong tối đa 5 giây. |
 | UAT-08 | Should | P1 giữ quỹ | Chia hạn mức 14 triệu đồng và xác định còn bao nhiêu khi nhóm đã chi 7 triệu. | US-BUDGET-01-AC01, US-BUDGET-02-AC01 | Tổng phân bổ khớp, còn 7 triệu đồng. |
 | UAT-09 | Should | P2 ứng tiền | Trên chuyến riêng, ghi An trả 1,2 triệu tiền ở và Bình trả 400 nghìn, chia đều bốn người. Chốt khoản cần hoàn. | US-BUDGET-03-AC01, US-BUDGET-04-AC01 | Mỗi người chịu 400 nghìn. Hai người còn lại hoàn An mỗi người 400 nghìn. |
-| UAT-10 | Should | P2 cần hoàn tiền | Kiểm tra chứng từ chuyển khoản của Chi cho An bằng dữ liệu mẫu. Dừng trước giao dịch. | US-BUDGET-05-AC01 | Đúng người nhận, đúng 400 nghìn đồng. Không chuyển tiền. |
+| UAT-10 | Should | P2 cần hoàn tiền | Tiếp nối UAT-09 trên hai thiết bị: An nhập thông tin nhận tiền, Chi mở VietQR của khoản cần hoàn và quét bằng ứng dụng ngân hàng. Dừng trước giao dịch. | US-BUDGET-05-AC01 | Đúng người nhận, đúng 400 nghìn đồng. Không chuyển tiền. |
 | UAT-11 | Should | P2 lập kế hoạch thường xuyên | Đổi tên, lưu sở thích rồi mở lại tài khoản. | US-AUTH-06-AC01, US-AUTH-07-AC01 | Thông tin được lưu và dùng lại được. |
 | UAT-12 | Tuỳ chọn | P1 quên mật khẩu | Yêu cầu lấy lại mật khẩu bằng hộp thư thử. | US-AUTH-04-AC01 | Thông báo chung, không tiết lộ email đã đăng ký hay chưa. |
 | UAT-13 | Tuỳ chọn | Khách mới đến từ một đường dẫn cũ | Tìm cách bắt đầu từ trang giới thiệu, sau đó quay về nơi an toàn từ đường dẫn sai. | US-TRIP-04-AC01, US-SYSTEM-01-AC01 | Đi đến trang phù hợp trạng thái đăng nhập và thoát được trang 404. |

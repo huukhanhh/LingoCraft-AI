@@ -17,7 +17,7 @@
 
 - **Kiểm:** 27 story, 137 AC trong [bảng story](../05-development/README.md).
 - **Không đối chiếu:** US-AUTH-04 (quên mật khẩu) và US-TRIP-04 (trang giới thiệu), 3 AC. Hai story này xếp "Sau MVP" nhưng màn hình đã có trên web.
-- **Còn In review:** US-BUDGET-05 chờ quét QR bằng ứng dụng ngân hàng; US-ADMIN-01 chờ thử email thật.
+- **Còn In review:** US-ADMIN-01 chờ thử email thật.
 
 ## 2. Môi trường
 
@@ -73,7 +73,7 @@ CI: [lần chạy trên 6450582](https://github.com/huukhanhh/LingoCraft-AI/acti
 | US-BUDGET-02 | 6 | 6 | — |
 | US-BUDGET-03 | 7 | 7 | AC04 kiểm qua API |
 | US-BUDGET-04 | 5 | 5 | — |
-| US-BUDGET-05 | 6 | 6 | AC01: QR giải mã bằng thư viện, chưa quét bằng app ngân hàng |
+| US-BUDGET-05 | 6 | 6 | AC01: ứng dụng ngân hàng đọc được mã (25/12/2026). Mã do màn VietQR trên web thật tạo từ thông tin nhận tiền thật; người trả và số tiền 10.000 ₫ là giả lập trong trình duyệt |
 | **Tổng** | **137** | **136 (99,3%)** | |
 
 ## 5. Kiểm theo luồng
@@ -85,7 +85,7 @@ Luồng lấy từ [prototype-screens.md](../02-design-system/prototype-screens.
 | FLOW-01 Đăng ký, xác minh, đăng nhập | Đạt | DEF-07 | Đi lại với hộp thư thật; lần chạy được gần nhất là bản trước PR #16 |
 | FLOW-02 Tạo chuyến, lịch trình, bản đồ | Đạt với AI và bản đồ giả | DEF-04, 05, 09, 10, 12, 19, 20, 26 | Lịch AI, tìm vị trí và bản đồ đã chạy; còn đi lại trọn luồng ở UAT |
 | FLOW-03 Mời bạn, chia việc | Đạt với hai phiên | DEF-11, 13, 14, 15 | Hai thiết bị khác mạng |
-| FLOW-04 Ngân sách, quyết toán | Đạt | DEF-03, 16, 17, 21, 23, 24, 25 | Quét VietQR, dừng trước khi chuyển tiền |
+| FLOW-04 Ngân sách, quyết toán | Đạt | DEF-03, 16, 17, 21, 23, 24, 25 | Ứng dụng ngân hàng đã đọc được mã. Chưa chạy trọn luồng: hai thành viên, khoản chi, quyết toán, mở mã (UAT-09, UAT-10) |
 | FLOW-05 Khoá tài khoản | Đạt | DEF-27 | Email báo khoá qua SMTP thật |
 
 ## 6. NFR
@@ -121,7 +121,7 @@ Chi tiết: [Defect Log](./defect-log.md).
 
 Đối chiếu [tiêu chí phát hành](../00-ai-harness/release-skill.md) §5: không còn lỗi Critical hay High, CI xanh. Còn thiếu:
 
-1. Tester quét thử VietQR và nhận thử email khoá tài khoản.
+1. Tester nhận thử email khoá tài khoản.
 2. PO chọn kênh hỗ trợ cho màn tài khoản bị khoá.
 3. Nhóm chạy [UAT](./uat-plan.md), PO ghi quyết định vào [uat-result.md](./uat-result.md).
 4. Tester kiểm NFR-08 và phần còn lại của NFR-07 trên web thật.

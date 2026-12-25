@@ -51,7 +51,7 @@ Các giới hạn cần biết:
 - Lịch AI có thể ghi sai tên, sai địa chỉ hoặc gợi ý một nơi hai lần dưới tên khác (DEF-34). Cách vượt: xem lại trước khi bấm Áp dụng.
 - Vị trí địa điểm trong lịch AI hiện dần, khoảng 1 giây một nơi. Một số địa điểm nhỏ chưa có trên OpenStreetMap thì ghi "Chưa có vị trí" và không có ghim. Cách vượt: xem danh sách địa điểm.
 - Màn tài khoản bị khoá chưa ghi kênh liên hệ hỗ trợ.
-- VietQR chưa được quét thử bằng ứng dụng ngân hàng. Kiểm tra kỹ tên và số tiền trước khi chuyển.
+- VietQR đã quét thử được bằng một ứng dụng ngân hàng, chưa thử với các ứng dụng khác. Kiểm tra kỹ tên và số tiền trước khi chuyển.
 - Quãng đường trên bản đồ tính theo đường thẳng.
 
 ## Chưa có trong bản này
