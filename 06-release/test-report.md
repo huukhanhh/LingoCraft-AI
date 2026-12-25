@@ -25,7 +25,7 @@
 |---|---|---|
 | CI trên GitHub | Test tự động, quét secret trong bundle | Cả Firebase Emulator |
 | Máy kiểm thử, 24/12/2026 | Đối chiếu AC, đo giao diện | Chromium, 360, 390 và 1280 px; Firebase Emulator; AI, Places, Maps, email là bản giả |
-| Web thật [trekmate-web-chi.vercel.app](https://trekmate-web-chi.vercel.app), API [trekmate-eight.vercel.app](https://trekmate-eight.vercel.app/api/v1/health) | Health, bundle, form hồ sơ khi đã đăng nhập (commit 884bfd8); lịch AI với Gemini thật (commit 91b3c97, acb271d); sửa thông tin chuyến, dùng lại lịch AI đã tạo (commit fd555c4) | Chrome. Đăng ký nhận OTP và đăng nhập đã chạy với hộp thư thật ở bản trước PR #16, chưa thử lại trên bản hiện tại |
+| Web thật [trekmate-web-chi.vercel.app](https://trekmate-web-chi.vercel.app), API [trekmate-eight.vercel.app](https://trekmate-eight.vercel.app/api/v1/health) | Health, bundle, form hồ sơ khi đã đăng nhập (commit 884bfd8); lịch AI với Gemini thật (commit 91b3c97, acb271d); sửa thông tin chuyến, dùng lại lịch AI đã tạo (commit fd555c4); mở tổng quan, lịch trình, công việc với giao diện mới (commit 68bcdb3) | Chrome. Đăng ký nhận OTP và đăng nhập đã chạy với hộp thư thật ở bản trước PR #16, chưa thử lại trên bản hiện tại |
 
 Vai trò người kiểm: Tester. Các đợt đối chiếu AC chạy trên commit 97f1e39, 2a89575 và 1aa8ec0; phần sửa sau đó được kiểm lại theo từng lỗi, không đi lại toàn bộ AC trên commit 68bcdb3. Đợt kiểm bổ sung trên commit 0113515 đi thử bằng trình duyệt US-AUTH-03-AC03…05, US-BUDGET-01-AC02, US-BUDGET-05-AC05, US-COLLAB-01-AC05 và AC06.
 
