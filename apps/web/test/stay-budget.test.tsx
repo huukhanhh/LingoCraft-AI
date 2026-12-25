@@ -110,3 +110,18 @@ it('TC-STAY-01-12: còn tiền nhưng dưới một nghìn mỗi đêm thì khô
   expect(suggestion()).toHaveTextContent(/dưới 1\.000 ₫/i);
   expect(suggestion()).not.toHaveTextContent(/đã dùng hết/i);
 });
+
+it('TC-AUTH-05-19: hai mức tiền 12 chữ số giữ nguyên dòng và có thể xếp dọc', async () => {
+  render(
+    page({
+      ...budget,
+      total: 999999999999,
+      ratios: { transport: 0, food: 0, reserve: 0, lodging: 100 },
+    }),
+  );
+  await screen.findByText('Nhà nghỉ ven sông');
+  const group = screen.getByText('499.999.999.000 ₫');
+  expect(group).toHaveClass('whitespace-nowrap');
+  expect(screen.getByText('124.999.999.000 ₫')).toHaveClass('whitespace-nowrap');
+  expect(group.closest('dl')).toHaveClass('flex-wrap');
+});
