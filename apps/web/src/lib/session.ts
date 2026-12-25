@@ -84,7 +84,6 @@ export async function loginWithGoogle(): Promise<GoogleResult> {
   auth.languageCode = 'vi';
   try {
     const { user } = await sdk.signInWithPopup(auth, provider);
-    if ((await user.getIdTokenResult()).claims.status === 'active') return 'ok';
     const { customToken } = await api<GoogleSignInResponse>('/auth/google', { method: 'POST' });
     if (customToken) await sdk.signInWithCustomToken(auth, customToken);
     else await user.getIdToken(true);

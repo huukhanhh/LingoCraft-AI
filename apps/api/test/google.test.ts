@@ -22,12 +22,12 @@ describe('POST /auth/google (FR-33)', () => {
     ]);
   });
 
-  it('TC-AUTH-08-02: phiên mật khẩu chưa xác minh OTP → 403, không kích hoạt; đã active → không ghi', async () => {
+  it('TC-AUTH-08-02: phiên mật khẩu chưa xác minh OTP → 403, không kích hoạt, kể cả khi đã active', async () => {
     const pending = post('pending');
     expect((await pending.res).status).toBe(403);
     expect(pending.deps.googleActivated).toEqual([]);
     const active = post('member');
-    expect((await active.res).status).toBe(200);
+    expect((await active.res).status).toBe(403);
     expect(active.deps.googleActivated).toEqual([]);
   });
 

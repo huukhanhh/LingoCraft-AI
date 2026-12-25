@@ -63,8 +63,8 @@ export interface ResendOtpResponse {
 }
 
 /**
- * Output `200` của `POST /auth/google`. Có `customToken` thì client đăng nhập lại bằng token đó
- * vì mọi phiên cũ đã bị thu hồi; không có thì gọi `getIdToken(true)`.
+ * Output `200` của `POST /auth/google`. Có `customToken` thì client đăng nhập bằng token đó
+ * vì API đã tạo tài khoản mới; không có thì gọi `getIdToken(true)`.
  */
 export interface GoogleSignInResponse {
   status: 'active';

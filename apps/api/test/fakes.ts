@@ -134,12 +134,14 @@ export function fakeDeps() {
       async getProfile(uid: string) {
         return { displayName: accounts.get(uid)?.displayName ?? null };
       },
-      async getDisplayName(uid: string) {
-        return accounts.get(uid)?.displayName ?? null;
+      async getContact(uid: string) {
+        const account = accounts.get(uid);
+        return account ? { email: account.email, displayName: account.displayName } : null;
       },
       async activate(uid: string) {
         check('activate');
         activated.push(uid);
+        return true;
       },
       async activateGoogle(uid: string, profile: { email: string; displayName: string }) {
         googleActivated.push({ uid, ...profile });
@@ -148,6 +150,7 @@ export function fakeDeps() {
       async markEmailVerified(uid: string) {
         check('markEmailVerified');
         emailVerified.push(uid);
+        return true;
       },
       async deleteAccount(uid: string) {
         accounts.delete(uid);

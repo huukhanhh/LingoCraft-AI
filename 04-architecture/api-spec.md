@@ -102,28 +102,28 @@ flowchart LR
 
 ### 3. `POST /auth/otp/verify`
 - **Input:** `{ code: string }` (6 chữ số).
-- **Các bước (một transaction trên `otpCodes/{uid}`):** không có mã hoặc hết hạn → `otp-expired`; `attemptsLeft = 0` → `otp-attempts-exceeded`; sai → giảm `attemptsLeft` → `otp-invalid` kèm `attemptsLeft`; đúng → xoá `otpCodes/{uid}`, claim `status: 'active'`, `users.status = 'active'`. Lần sai thứ 5 giữ document với `attemptsLeft = 0` thay vì xoá, để lần 6 báo đúng `otp-attempts-exceeded` (US-AUTH-03-AC04) `[PROP]`. Tài khoản đã active gọi lại → 200, không ghi.
+- **Các bước (một transaction trên `otpCodes/{uid}`):** không có mã hoặc hết hạn → `otp-expired`; `attemptsLeft = 0` → `otp-attempts-exceeded`; sai → giảm `attemptsLeft` → `otp-invalid` kèm `attemptsLeft`; đúng → xoá `otpCodes/{uid}`, claim `status: 'active'`, `users.status = 'active'`, `emailVerified = true`. Email trên Firebase Auth khác `users.email` → `forbidden`, không kích hoạt. Lần sai thứ 5 giữ document với `attemptsLeft = 0` thay vì xoá, để lần 6 báo đúng `otp-attempts-exceeded` (US-AUTH-03-AC04) `[PROP]`. Tài khoản đã active gọi lại → 200, không ghi.
 - **Output:** `200 { status: 'active' }`. Client gọi `getIdToken(true)` để lấy claim mới.
 - **Lỗi:** `otp-invalid` 400 · `otp-expired` 400 · `otp-attempts-exceeded` 429.
 - **AC phủ:** US-AUTH-03-AC01…AC04.
 
 ### 4. `POST /auth/otp/resend`
 - **Input:** không có. **Quyền:** Pending (bộ `pendingOrActive`).
-- **Các bước:** còn trong 60 giây kể từ `lastSentAt` → `otp-resend-too-soon`; ngược lại sinh mã mới thay mã cũ (5 lượt, hạn 10 phút tính lại) → gửi email; email lỗi → xoá mã, `email-send-failed` 502.
+- **Các bước:** còn trong 60 giây kể từ `lastSentAt` → `otp-resend-too-soon`; ngược lại sinh mã mới thay mã cũ (5 lượt, hạn 10 phút tính lại) → gửi tới `users.email` (không lấy email trong token); email lỗi → xoá mã, `email-send-failed` 502.
 - **Output:** `200 { retryAfterSec: 60 }`. Tài khoản đã active → `200 { retryAfterSec: 0 }`, không gửi.
 - **Lỗi:** `otp-resend-too-soon` 429 kèm `retryAfterSec` (US-AUTH-03-AC05) · `email-send-failed` 502.
 
 ### 4b. `POST /auth/google` (FR-33, DEC-18)
-- **Input:** không có. Client đăng nhập Google bằng SDK (`signInWithPopup`) trước, rồi gọi khi claim chưa `active`.
-- **Các bước:** đã active → 200, không ghi. Token phải có `sign_in_provider = google.com` và `email_verified`, ngược lại `forbidden`. Tạo hoặc cập nhật `users/{uid}` (tên theo Google, 2–50 ký tự), claim `active` / `user`, xoá `otpCodes/{uid}`. Nếu `users/{uid}` đã có từ lần đăng ký dở dang: bỏ mật khẩu và thu hồi mọi phiên trước.
-- **Output:** `200 { status: 'active', customToken? }`. Có `customToken` thì client `signInWithCustomToken` vì phiên cũ đã bị thu hồi; không có thì `getIdToken(true)`.
+- **Input:** không có. Client đăng nhập Google bằng SDK (`signInWithPopup`) rồi gọi ngay.
+- **Các bước:** token phải có `sign_in_provider = google.com`, `email_verified`, và tài khoản Google được nối phải cùng email, ngược lại `forbidden`. Đã active và `users.email` trùng email đang đăng nhập → 200, không ghi. Chưa active → xoá Auth user, `users/{uid}`, `otpCodes/{uid}` rồi tạo tài khoản mới cùng email (đã xác minh, nối Google, tên theo Google 2–50 ký tự, claim `active` / `user`). Đã active nhưng `users.email` là email khác (chủ cũ tự đổi email trên Firebase) → trả tài khoản cũ về `users.email`, gỡ Google, thu hồi phiên, rồi tạo tài khoản mới.
+- **Output:** `200 { status: 'active', customToken? }`. Có `customToken` thì client `signInWithCustomToken` để vào tài khoản mới; không có thì `getIdToken(true)`.
 - **Lỗi:** `forbidden` 403 · `account-locked` 403. Phiên Google gọi `/auth/otp/resend` → `validation-failed` 400.
 
 ### 5. `GET /me`
 - **Quyền:** Pending, User (bộ `pendingOrActive`); locked hoặc user bị disable → 403 `account-locked`.
 - **Output:** `200 { uid, email, displayName, status, role }`. `status`, `role` lấy từ custom claim trên token, `displayName` từ `users/{uid}` (null khi chưa có).
 - **FE dùng:** sau đăng nhập và khi vào `/app/*`: `pending` → AUTH-03, `account-locked` → AUTH-05 (US-AUTH-01-AC03, AC04).
-- **Phụ:** tài khoản active mà token còn `email_verified: false` thì đánh dấu đã xác minh trên Firebase Auth (DEC-18); lỗi thì bỏ qua.
+- **Phụ:** tài khoản active mà token còn `email_verified: false` và email còn trùng `users.email` thì đánh dấu đã xác minh trên Firebase Auth (DEC-18); lỗi thì bỏ qua.
 
 ### 12. `POST /trips/:tripId/ai-plans`
 - **Input:** `AiPlanInput` trừ các trường lấy từ chuyến ([ai-contract.md](./ai-contract.md) §3.1). Header `Idempotency-Key`.

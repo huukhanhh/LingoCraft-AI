@@ -18,7 +18,6 @@ export async function signInWithGoogle(
   logger: Logger,
   user: AuthUser,
 ): Promise<GoogleSignInResponse> {
-  if (user.status === 'active') return { status: 'active' };
   if (!user.google || !user.email) {
     throw new AppError('forbidden', 'Phiên này không đăng nhập bằng Google.');
   }
@@ -26,6 +25,7 @@ export async function signInWithGoogle(
     email: user.email.toLowerCase(),
     displayName: displayNameFor(user.google.name, user.email),
   });
-  logger.log('info', 'Kích hoạt tài khoản Google', { uid: user.uid });
-  return { status: 'active', ...(customToken && { customToken }) };
+  if (!customToken) return { status: 'active' };
+  logger.log('info', 'Tạo tài khoản Google', { previousUid: user.uid });
+  return { status: 'active', customToken };
 }

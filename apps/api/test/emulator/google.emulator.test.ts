@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/create-app.js';
 import { createFirebaseDeps } from '../../src/lib/deps.js';
 import { firebaseAuth, firestore } from '../../src/lib/firebase-admin.js';
-import { emulatorEnv, resetEmulators, signIn, signInGoogle, sleep } from './setup.js';
+import { emulatorEnv, identity, resetEmulators, signIn, signInGoogle } from './setup.js';
 
 /** FR-33 với Firebase thật: tài khoản mới, tài khoản đã có và tài khoản đăng ký dở dang. */
 const env = emulatorEnv();
@@ -37,37 +37,42 @@ beforeEach(async () => {
   await resetEmulators();
 });
 
+/** Đăng nhập Google trọn luồng như web: gọi API rồi vào bằng custom token nếu có. */
+async function google(email = EMAIL) {
+  const idToken = await signInGoogle(email);
+  const res = await post('/auth/google', idToken);
+  expect(res.status).toBe(200);
+  const { customToken } = res.body as { customToken?: string };
+  if (!customToken) return idToken;
+  return (await identity('signInWithCustomToken', { token: customToken })).idToken as string;
+}
+const STRANGER = 'nguoi.la@example.test';
+
 describe('Đăng nhập Google trên Emulator', () => {
-  it('TC-AUTH-08-06: email mới → hồ sơ và claim active, không cần OTP; gọi lại không đổi vai trò', async () => {
-    const tok = await signInGoogle(EMAIL);
-    expect((await me(tok)).body.status).toBe('pending');
-    expect((await post('/auth/google', tok)).body).toEqual({ status: 'active' });
-    const { uid } = await auth.getUserByEmail(EMAIL);
-    expect((await db.collection('users').doc(uid).get()).data()).toMatchObject({
-      uid,
+  it('TC-AUTH-08-06: email mới → hồ sơ và claim active, không cần OTP; lần sau vào đúng tài khoản đó', async () => {
+    const profile = (await me(await google())).body;
+    expect(profile).toMatchObject({ email: EMAIL, displayName: 'Nguyễn Hà', status: 'active' });
+    expect((await db.collection('users').doc(profile.uid).get()).data()).toMatchObject({
+      uid: profile.uid,
       email: EMAIL,
-      displayName: 'Nguyễn Hà',
       status: 'active',
       role: 'user',
       interests: [],
     });
-    expect((await me(await signInGoogle(EMAIL))).body).toMatchObject({ status: 'active' });
+    expect((await db.collection('users').get()).size).toBe(1);
 
-    // Token cũ còn ghi pending không được hạ quyền tài khoản vừa thành Admin
-    await auth.setCustomUserClaims(uid, { status: 'active', role: 'admin' });
-    await post('/auth/google', tok);
-    expect((await auth.getUser(uid)).customClaims).toEqual({ status: 'active', role: 'admin' });
+    await auth.setCustomUserClaims(profile.uid, { status: 'active', role: 'admin' });
+    expect((await me(await google())).body).toMatchObject({ uid: profile.uid, role: 'admin' });
   });
 
-  it('TC-AUTH-08-07: người khác đăng ký trước mà chưa xác minh → mất mật khẩu, mất phiên, mã cũ bị xoá', async () => {
+  it('TC-AUTH-08-07: người khác đăng ký trước mà chưa xác minh → mật khẩu, phiên, mã cũ hết hiệu lực', async () => {
     const { uid } = (await register()).body as { uid: string };
     const stranger = await signIn(EMAIL, PASSWORD);
-    await sleep(1100); // Firebase thu hồi phiên theo giây
-    const res = await post('/auth/google', await signInGoogle(EMAIL));
-    expect(res.body).toEqual({ status: 'active', customToken: expect.any(String) });
+    const profile = (await me(await google())).body;
+    expect(profile).toMatchObject({ displayName: 'Nguyễn Hà', status: 'active' });
     expect((await me(stranger)).status).toBe(401);
     await expect(signIn(EMAIL, PASSWORD)).rejects.toThrow();
-    expect((await db.collection('users').doc(uid).get()).get('displayName')).toBe('Nguyễn Hà');
+    expect((await db.collection('users').doc(uid).get()).exists).toBe(false);
     expect((await db.collection('otpCodes').doc(uid).get()).exists).toBe(false);
   });
 
@@ -75,8 +80,65 @@ describe('Đăng nhập Google trên Emulator', () => {
     const { uid } = (await register()).body as { uid: string };
     await post('/auth/otp/verify', await signIn(EMAIL, PASSWORD), { code: codes[0]! });
     expect((await auth.getUser(uid)).emailVerified).toBe(true);
-    const profile = (await me(await signInGoogle(EMAIL))).body;
-    expect(profile).toMatchObject({ uid, displayName: 'Người lạ', status: 'active' });
+    expect((await me(await google())).body).toMatchObject({ uid, displayName: 'Người lạ' });
     expect((await me(await signIn(EMAIL, PASSWORD))).body.uid).toBe(uid);
+  });
+
+  it('TC-AUTH-08-12: tài khoản tạo thẳng trên Firebase bằng email người khác → bị thay, phiên cũ chết', async () => {
+    const made = await identity('signUp', { email: EMAIL, password: PASSWORD });
+    const stranger = made.idToken as string;
+    expect((await post('/auth/otp/resend', stranger)).status).toBe(400);
+    const profile = (await me(await google())).body;
+    expect(profile.uid).not.toBe(made.localId);
+    expect((await me(stranger)).status).toBe(401);
+    await expect(signIn(EMAIL, PASSWORD)).rejects.toThrow();
+  });
+
+  it('TC-AUTH-08-13: người lạ nối Google của họ vào tài khoản mang email người khác → không vào được', async () => {
+    await register();
+    const linked = await signInGoogle(STRANGER, 'Lạ', await signIn(EMAIL, PASSWORD));
+    expect((await post('/auth/google', linked)).status).toBe(403);
+    const victim = (await me(await google())).body;
+    expect(victim).toMatchObject({ email: EMAIL, status: 'active' });
+    // Emulator không gỡ chỉ mục Google của tài khoản đã xoá nên không đăng nhập lại STRANGER được
+    const { providerData } = await auth.getUser(victim.uid);
+    expect(providerData.map((p) => p.email)).toEqual([EMAIL]);
+    expect((await me(linked)).status).toBe(401);
+  });
+
+  it('TC-AUTH-08-14: đổi email sang người khác trước khi nhập OTP → không kích hoạt, mã chỉ gửi về email đăng ký', async () => {
+    await post('/auth/register', undefined, {
+      displayName: 'Lạ',
+      email: STRANGER,
+      password: PASSWORD,
+    });
+    await identity('update', { idToken: await signIn(STRANGER, PASSWORD), email: EMAIL });
+    const { uid } = await auth.getUserByEmail(EMAIL);
+    const res = await post('/auth/otp/verify', await signIn(EMAIL, PASSWORD), { code: codes[0]! });
+    expect(res.status).toBe(403);
+    const record = await auth.getUser(uid);
+    expect(record.emailVerified).toBe(false);
+    expect(record.customClaims?.status).toBe('pending');
+  });
+
+  it('TC-AUTH-08-15: tài khoản active đổi email sang người khác → không được đánh dấu; chủ email có tài khoản riêng', async () => {
+    const { uid } = (
+      await post('/auth/register', undefined, {
+        displayName: 'Lạ',
+        email: STRANGER,
+        password: PASSWORD,
+      })
+    ).body as { uid: string };
+    await post('/auth/otp/verify', await signIn(STRANGER, PASSWORD), { code: codes[0]! });
+    await identity('update', { idToken: await signIn(STRANGER, PASSWORD), email: EMAIL });
+    const stranger = await signIn(EMAIL, PASSWORD);
+    await me(stranger);
+    expect((await auth.getUser(uid)).emailVerified).toBe(false);
+
+    const victim = (await me(await google())).body;
+    expect(victim).toMatchObject({ email: EMAIL, displayName: 'Nguyễn Hà', status: 'active' });
+    expect(victim.uid).not.toBe(uid);
+    expect((await auth.getUser(uid)).email).toBe(STRANGER);
+    expect((await me(await google())).body.uid).toBe(victim.uid);
   });
 });

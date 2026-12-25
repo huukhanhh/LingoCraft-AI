@@ -39,26 +39,36 @@ export async function signIn(email: string, password: string): Promise<string> {
   return body.idToken;
 }
 
-/** Đăng nhập Google giả lập: Auth Emulator nhận `id_token` là JSON thay cho token thật của Google. */
-export async function signInGoogle(email: string, name = 'Nguyễn Hà'): Promise<string> {
+/** Gọi thẳng REST của Auth như một client có web key, không qua API của TrekMate. */
+export async function identity(method: string, body: object): Promise<Record<string, unknown>> {
   const host = process.env.FIREBASE_AUTH_EMULATOR_HOST;
-  const idToken = JSON.stringify({ sub: 'g-' + email, email, email_verified: true, name });
   const res = await fetch(
-    `http://${host}/identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=demo-key`,
+    `http://${host}/identitytoolkit.googleapis.com/v1/accounts:${method}?key=demo-key`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        postBody: new URLSearchParams({ id_token: idToken, providerId: 'google.com' }).toString(),
-        requestUri: 'http://localhost',
-        returnSecureToken: true,
-        returnIdpCredential: true,
-      }),
+      body: JSON.stringify({ returnSecureToken: true, ...body }),
     },
   );
-  const body = (await res.json()) as { idToken?: string };
-  if (!body.idToken) throw new Error(`Đăng nhập Google giả lập thất bại cho ${email}`);
-  return body.idToken;
+  const json = (await res.json()) as Record<string, unknown>;
+  if (!res.ok) throw new Error(`accounts:${method} lỗi: ${JSON.stringify(json)}`);
+  return json;
+}
+
+/** Đăng nhập Google giả lập: Auth Emulator nhận `id_token` là JSON thay cho token thật của Google. */
+export async function signInGoogle(
+  email: string,
+  name = 'Nguyễn Hà',
+  linkTo?: string,
+): Promise<string> {
+  const idToken = JSON.stringify({ sub: 'g-' + email, email, email_verified: true, name });
+  const body = await identity('signInWithIdp', {
+    postBody: new URLSearchParams({ id_token: idToken, providerId: 'google.com' }).toString(),
+    requestUri: 'http://localhost',
+    returnIdpCredential: true,
+    ...(linkTo && { idToken: linkTo }),
+  });
+  return body.idToken as string;
 }
 
 /** Xoá sạch Auth và Firestore của Emulator giữa các test. */
