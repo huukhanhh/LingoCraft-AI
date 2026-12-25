@@ -107,6 +107,7 @@ export function plans(ctx: RouteContext, trip: DocumentReference, uid: string) {
         hash(JSON.stringify([trip.id, uid, sample.version, target, travelerCount])),
       );
       return db.runTransaction(async (tx) => {
+        requireData<Trip>(await tx.get(trip));
         const old = (await tx.get(ref)).data() as StoredPlan | undefined;
         if (old) return response(old);
         const plan: StoredPlan = {

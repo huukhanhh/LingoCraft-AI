@@ -5,6 +5,9 @@ import { describe, expect, it } from 'vitest';
 import { createApp } from '../../src/create-app.js';
 import { createFirebaseDeps } from '../../src/lib/deps.js';
 import { firebaseAuth, firestore } from '../../src/lib/firebase-admin.js';
+import { budgetService } from '../../src/services/budget.js';
+import { commentService } from '../../src/services/comments.js';
+import { tripService } from '../../src/services/trips.js';
 import { emulatorEnv, signIn } from './setup.js';
 
 const env = emulatorEnv();
@@ -204,5 +207,33 @@ describe('Task 3: Xoá chuyến (DEC-23)', () => {
     // Chuyến khác và aiRequests của chuyến khác vẫn còn nguyên
     expect((await db.collection('trips').doc(otherId).get()).exists).toBe(true);
     expect((await db.collection('aiRequests').doc(`req-${otherId}`).get()).exists).toBe(true);
+  });
+
+  it('TC-TRIP-DELETE-01-10: xoá nhiều đợt và chặn các thao tác đã qua middleware trước khi xoá', async () => {
+    const { id, path, owner } = await createRichTrip();
+    const trip = db.collection('trips').doc(id);
+    const batch = db.batch();
+    for (let i = 0; i < 400; i++) batch.create(db.collection('invites').doc(), { tripId: id });
+    await batch.commit();
+
+    await request(app).delete(path).set(owner.auth).expect(204);
+    await request(app).delete(path).set(owner.auth).expect(403);
+    // Mô phỏng request đã qua kiểm quyền nhưng service ghi dữ liệu sau DELETE.
+    await expect(tripService(db, owner.uid).invite(id)).rejects.toMatchObject({
+      code: 'not-found',
+    });
+    await expect(
+      commentService(trip, owner.uid).create({ text: 'Gửi muộn' }),
+    ).rejects.toMatchObject({ code: 'not-found' });
+    await expect(
+      budgetService(trip, owner.uid).bank({
+        bankBin: '123456',
+        accountNo: '1234',
+        accountName: 'DEMO',
+      }),
+    ).rejects.toMatchObject({ code: 'not-found' });
+    expect((await db.collection('invites').where('tripId', '==', id).get()).empty).toBe(true);
+    expect((await trip.collection('payees').get()).empty).toBe(true);
+    expect((await trip.collection('comments').get()).empty).toBe(true);
   });
 });

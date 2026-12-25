@@ -181,6 +181,7 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-COMMENT-01-07…12 | F-S2-07, DEC-21 | C | Mục Bình luận cuối trang Tổng quan hiện tên, giờ, nội dung; lỗi rỗng/quá dài hiện dưới ô nhập và giữ chữ; gửi/lỗi mạng; quyền hiện nút Xoá và xác nhận trước khi xoá; lỗi tải có Thử lại | `apps/web/test/comments.test.tsx` | ✅ |
 | TC-TRIP-DELETE-01-01…04 | DEC-23 | E | Chưa đăng nhập 401, thành viên thường/người ngoài 403 giữ nguyên dữ liệu; Organizer xoá trả 204, mất khỏi danh sách mọi thành viên, link mời và link chia sẻ hết dùng, dọn sạch 8 collection con, `invites` và `aiRequests` mà không ảnh hưởng chuyến khác | `apps/api/test/emulator/trip-delete.emulator.test.ts` | ✅ |
 | TC-TRIP-DELETE-01-05…09 | DEC-23 | C | Chỉ Organizer thấy nút Xoá chuyến; hộp xác nhận cảnh báo đầy đủ, phải gõ đúng tên chuyến mới bấm được; xoá xong về Chuyến đi của tôi; mất mạng báo lỗi và bấm lại được; Huỷ đóng hộp không gọi API | `apps/web/test/delete-trip.test.tsx` | ✅ |
+| TC-TRIP-DELETE-01-10 | DEC-23 | E | Xoá 402 lời mời qua nhiều batch, xoá lần nữa nhận 403, chặn ghi muộn lời mời, bình luận và thông tin nhận tiền | `apps/api/test/emulator/trip-delete.emulator.test.ts` | ✅ |
 
 ### 2.1. Đối chiếu các luồng trên nhánh feat/trekmate-mvp-integration
 
@@ -230,6 +231,7 @@ Các nhóm dưới đây trỏ tới bài kiểm thử cụ thể. Một bài t�
 | 25/12/2026 | Ghép in lịch trình và bình luận với bản có Tìm địa điểm | như trên, thêm Chromium 360 và 1280 px, hai tài khoản | Lint, typecheck, build xanh. Test: shared 16/16, api 138/138, web 140/140 (tổng 294), Emulator 55/55. Bản PDF A4 5 trang không cắt đôi hoạt động; gửi, báo lỗi 501 ký tự, xoá bình luận đạt |
 | 25/12/2026 | Lịch mẫu (F-S2-04, DEC-22) | như trên, Chromium 360 và 1280 px | Lint, typecheck, build xanh. Test: shared 16/16, api 139/139, web 141/141 (tổng 296), Emulator 57/57. Đi tay với AI giả: chuyến thứ hai mở lịch mẫu và áp dụng |
 | 25/12/2026 | Xoá chuyến (`feat/xoa-chuyen`, DEC-23) | `npm run lint && npm run typecheck && npm test && npm run build`, `npx prettier --check .`, `npm run test:emulator` | Lint, format, typecheck, build xanh. Test: shared 16/16, api 139/139, web 153/153 (tổng 308/308); Emulator 59/59 |
+| 25/12/2026 | DEC-23 sau khi ghép `eb201cd` | `npm ci`, lint, typecheck, test, build, format:check, test:emulator | Đạt 312/312 (shared 16, API 139, web 157) và 60/60 Emulator. Bản sao sạch, Java 21, Firestore cổng 18081 do 8080 đang dùng. |
 
 SMTP, Gemini, Nominatim và ảnh bản đồ dùng dữ liệu hoặc dịch vụ mô phỏng. Đã kiểm tra cả trường hợp bản đồ không tải được. Chưa gửi thư thật, đo chất lượng lịch AI thật, xác minh QR bằng ngân hàng, deploy hay UAT.
 

@@ -1,33 +1,28 @@
-import type { DocumentReference, Firestore } from 'firebase-admin/firestore';
+import type { Firestore } from 'firebase-admin/firestore';
 
 const BATCH_SIZE = 400;
 
-async function deleteRefs(db: Firestore, refs: DocumentReference[]): Promise<void> {
-  for (let i = 0; i < refs.length; i += BATCH_SIZE) {
-    const batch = db.batch();
-    for (const ref of refs.slice(i, i + BATCH_SIZE)) batch.delete(ref);
-    await batch.commit();
-  }
-}
-
-/**
- * Xoá hoàn toàn một chuyến đi (DEC-23, db-schema.md §7).
- * Xoá document chuyến và các lời mời trước để mọi thành viên, link mời và link chia sẻ
- * mất hiệu lực ngay, sau đó dọn toàn bộ collection con và aiRequests của chuyến.
- */
+/** DEC-23. Thu hồi quyền trước khi dọn dữ liệu, chỉ đọc mã document từng đợt. */
 export async function deleteTrip(db: Firestore, tripId: string): Promise<void> {
-  const tripRef = db.collection('trips').doc(tripId);
-  const inviteSnap = await db.collection('invites').where('tripId', '==', tripId).get();
+  const trip = db.collection('trips').doc(tripId);
+  const related = (name: 'invites' | 'aiRequests') =>
+    db.collection(name).where('tripId', '==', tripId).select().limit(BATCH_SIZE);
 
-  await deleteRefs(db, [tripRef, ...inviteSnap.docs.map((doc) => doc.ref)]);
-
-  await db.recursiveDelete(tripRef);
-
-  const aiSnap = await db.collection('aiRequests').where('tripId', '==', tripId).get();
-  if (!aiSnap.empty) {
-    await deleteRefs(
-      db,
-      aiSnap.docs.map((doc) => doc.ref),
-    );
+  // Các thao tác tạo lời mời đọc chuyến trong transaction. Sau khi xoá chuyến
+  // không thể phát sinh lời mời mới, kể cả khi request đã qua middleware.
+  await trip.delete();
+  async function clear(name: 'invites' | 'aiRequests') {
+    const query = related(name);
+    for (;;) {
+      const page = await query.get();
+      if (page.empty) return;
+      const batch = db.batch();
+      for (const doc of page.docs) batch.delete(doc.ref);
+      await batch.commit();
+      if (page.size < BATCH_SIZE) return;
+    }
   }
+  await clear('invites');
+  await db.recursiveDelete(trip);
+  await clear('aiRequests');
 }

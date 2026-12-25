@@ -159,13 +159,16 @@ export function tripService(db: Firestore, uid: string) {
     async invite(tripId: string) {
       const code = randomBytes(24).toString('base64url');
       const expiresAt = Timestamp.fromMillis(Date.now() + 7 * 86400000);
-      await invites.doc(code).create({
-        tripId,
-        createdBy: uid,
-        code,
-        status: 'active',
-        createdAt: Timestamp.now(),
-        expiresAt,
+      await db.runTransaction(async (tx) => {
+        requireData<Trip>(await tx.get(trips.doc(tripId)));
+        tx.create(invites.doc(code), {
+          tripId,
+          createdBy: uid,
+          code,
+          status: 'active',
+          createdAt: Timestamp.now(),
+          expiresAt,
+        });
       });
       return { code, expiresAt: expiresAt.toDate().toISOString() };
     },
