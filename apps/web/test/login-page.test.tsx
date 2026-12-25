@@ -180,6 +180,21 @@ it('TC-COLLAB-01-08: khách đăng nhập xong quay lại đúng lời mời', a
   expect(calls.mock.calls.at(-1)?.[0]).toBe('/api/v1/invites/abc123');
 });
 
+it('TC-COLLAB-01-11 (US-COLLAB-01-AC03): hết phiên ở trang lời mời → đăng nhập lại về đúng lời mời', async () => {
+  const calls = mockApi(
+    [200, me('active')],
+    [401, { error: { code: 'session-expired', message: 'Phiên đã hết hạn.' } }],
+    [200, me('active')],
+    [200, me('active')],
+    [404, { error: { code: 'not-found', message: 'Lời mời không còn.' } }],
+  );
+  renderAt('/invite/abc123');
+  fireEvent.click(await screen.findByRole('link', { name: 'Về trang đăng nhập' }));
+  fillAndSubmit();
+  expect(await screen.findByText('Lời mời không còn.')).toBeVisible();
+  expect(calls.mock.calls.at(-1)?.[0]).toBe('/api/v1/invites/abc123');
+});
+
 it('TC-AUTH-01-18: mật khẩu ẩn sẵn; Hiện / Ẩn không gửi form, không mất dữ liệu', () => {
   const fetch = vi.spyOn(globalThis, 'fetch');
   vi.mocked(login).mockClear();

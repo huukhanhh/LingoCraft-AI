@@ -60,7 +60,7 @@ export function SessionEvents() {
       // Vừa bấm Đăng xuất: màn đang mở gọi API không còn phiên, không phải là hết hạn
       if (!locked && inside && !owner) return;
       if (locked) forget();
-      else if (inside) remember(pathname + search, owner);
+      else remember(pathname + search, inside ? owner : null);
       void signOut().catch(() => undefined);
       navigate('/auth/account-status?reason=' + (locked ? 'locked' : 'expired'), { replace: true });
     }
