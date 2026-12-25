@@ -407,6 +407,7 @@ match /trips/{tripId} {
 ## 7. Vòng đời và xoá dữ liệu
 
 - Xoá chuyến (Organizer): xoá document chuyến và toàn bộ collection con, thu hồi lời mời còn hiệu lực. Chưa có US xoá chuyến trong MVP → `[PROP]`, chờ PO.
+- Rời chuyến và mời thành viên ra (DEC-24): `DELETE /trips/:tripId/members/:uid` chạy trong một transaction: chặn nếu là Organizer hoặc còn tên trong `expenses` (`payerId`/`sharerIds`); ngược lại bỏ `uid` khỏi `memberIds`, xoá `members/{uid}` và `payees/{uid}`, đặt `assigneeId = null` ở `tasks` đang giao cho `uid`, đánh dấu `settlements/latest` là `stale` nếu có, và khi Organizer mời người khác ra thì chuyển mọi `invites` đang `active` của chuyến sang `revoked`. Giữ nguyên `comments` cũ (đọc ra tên "Thành viên").
 - Khoá tài khoản không xoá dữ liệu; mở khoá trả lại quyền như cũ.
 - `otpCodes/{uid}` xoá ngay sau khi xác minh thành công.
 - `aiRequests` giữ 30 ngày cho thống kê NFR-01, NFR-06 `[PROP]`.
