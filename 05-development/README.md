@@ -70,10 +70,11 @@ Các dòng **MVP** ghi nhận phần tích hợp trên nhánh `feat/trekmate-mvp
 | US-BUDGET-01…04 | Done | Hạn mức, cảnh báo, khoản chi, quyết toán | Kiểm tra trên Firebase thật |
 | US-BUDGET-05 | Done | Thông tin nhận tiền và VietQR | Đạt trên web thật từ phiên Organizer: khoản chi, quyết toán hai thành viên, quét mã bằng ứng dụng ngân hàng. Còn thử từ phiên người chuyển ở UAT-09, UAT-10 |
 | US-ADMIN-01 | Done | Tìm tài khoản, khoá, mở khoá, email | Đạt trên web thật, đã nhận email khoá và mở khoá. Còn xem phiên cũ trên máy thứ hai ở UAT-14 |
+| Task 3 (DEC-23) | In review | Organizer xác nhận bằng tên chuyến, xoá dữ liệu và vô hiệu hoá link | Kiểm tra từ phiên thành viên đang mở chuyến |
 | US-ADMIN-02 | Done | Nhật ký chỉ đọc | Đạt trên web thật |
 | US-AUTH-04, US-TRIP-04 (sau MVP) | In review | Yêu cầu thư đặt lại mật khẩu qua Firebase và trang giới thiệu | Kiểm tra đường dẫn đặt lại mật khẩu trên domain thật |
 | Link chỉ để xem (FR-34, sau MVP) | Done | Người tổ chức bật ở tab Thành viên; khách xem lịch trình không cần đăng nhập (DEC-17) | Đạt trên web thật 25/12/2026: tạo, xem, tắt. Ghim bản đồ trên trang công khai mới đạt ở máy test |
-| Đăng nhập bằng Google (FR-33, sau MVP) | Done | Nút **Tiếp tục với Google** ở đăng nhập và đăng ký (DEC-18) | PO đăng nhập được trên web thật 25/12/2026. DEF-37 đã được PO xác nhận. Cửa sổ mở thẳng Google (DEF-38), chờ PO thử lại |
+| Đăng nhập bằng Google (FR-33, sau MVP) | Done | Nút **Tiếp tục với Google** ở đăng nhập và đăng ký (DEC-18) | PO đăng nhập được trên web thật 25/12/2026. DEF-37 đã được PO xác nhận. Chuyển thẳng sang trang Google, không cửa sổ phụ (DEF-38), PO đã xác nhận |
 | Tìm địa điểm (FR-35, sau MVP) | Done | Lịch trình → **Tìm địa điểm**: chọn loại, khu vực, lọc theo tên, thêm vào ngày (DEC-19) | Chưa có bộ lọc chi phí. Đã kiểm trên web thật 25/12/2026 |
 | Lịch mẫu (F-S2-04, sau MVP) | In review | Màn Tạo lịch AI hiện lịch mẫu cùng điểm đến và số ngày, mở không tốn lượt (DEC-22) | Danh sách trống tới khi có người tạo lịch mới. Kiểm trên web thật |
 

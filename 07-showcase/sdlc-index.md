@@ -56,7 +56,7 @@ Dùng hai cửa sổ và chuyến Huế đã chuẩn bị. Đổi sang video n�
 | 23 | T4 | Unit and Integration Test Results | [CI](https://github.com/huukhanhh/LingoCraft-AI/actions/runs/51800904981) · [Kết quả](../06-release/test-report.md) | Có | 296/296 |
 | 24 | T4 | Updated technical documentation | [Kỹ thuật](../05-development/README.md) · [Cấu hình](../05-development/deploy-vercel.md) | Có | Ghi cả chênh lệch cần phản hồi |
 | 25 | T5 | Test Execution Report | [Báo cáo](../06-release/test-report.md) | Một phần | Đã chạy trên môi trường giả lập. Còn kiểm trên web thật |
-| 26 | T5 | Defect Log | [Nhật ký lỗi](../06-release/defect-log.md) | Có | 37 lỗi được truy vết |
+| 26 | T5 | Defect Log | [Nhật ký lỗi](../06-release/defect-log.md) | Có | 38 lỗi được truy vết |
 | 27 | T5 | UAT Results | [Kịch bản](../06-release/uat-plan.md) · [Biên bản](../06-release/uat-result.md) | Thiếu | Chưa có kết quả thực tế và quyết định PO |
 | 28 | T5 | Deployed MVP | [Checklist triển khai](../06-release/deploy-checklist.md) | Một phần | Bản thử đang chạy trên web thật, chưa phát hành v1.0.0 |
 | 29 | T5 | Release Notes | [Ghi chú](../06-release/release-notes.md) | Có | Bản đề xuất của ứng viên, chưa gắn thẻ |

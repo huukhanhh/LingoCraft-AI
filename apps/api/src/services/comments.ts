@@ -59,12 +59,15 @@ export function commentService(trip: DocumentReference, uid: string) {
 
       const ref = comments.doc();
       const now = Timestamp.now();
-      await ref.create({
-        id: ref.id,
-        authorId: uid,
-        text: input.text,
-        createdAt: now,
-      } satisfies StoredComment);
+      await db.runTransaction(async (tx) => {
+        requireData<Trip>(await tx.get(trip));
+        tx.create(ref, {
+          id: ref.id,
+          authorId: uid,
+          text: input.text,
+          createdAt: now,
+        } satisfies StoredComment);
+      });
 
       return {
         id: ref.id,

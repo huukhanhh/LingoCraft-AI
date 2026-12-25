@@ -1,10 +1,20 @@
 import { useOutletContext } from 'react-router';
 import { dayCount, vietnamDate, type Trip, type TripView } from '@trekmate/shared';
 
+import { ApiError } from '../../lib/api-client';
+
+export function tripGone(error: unknown) {
+  return (
+    error instanceof ApiError &&
+    (error.status === 404 || (error.status === 403 && error.code === 'not-trip-member'))
+  );
+}
+
 export type TripWorkspace = {
   trip: TripView;
   owner: boolean;
   path: string;
+  onDeleteSent?: () => void;
   refresh: () => Promise<void>;
 };
 export const useTrip = () => useOutletContext<TripWorkspace>();

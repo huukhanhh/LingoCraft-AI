@@ -75,7 +75,10 @@ export function budgetService(trip: DocumentReference, uid: string) {
       });
     },
     async bank(input: Payee) {
-      await payees.doc(uid).set({ ...input, updatedAt: Timestamp.now() });
+      await db.runTransaction(async (tx) => {
+        requireData<Trip>(await tx.get(trip));
+        tx.set(payees.doc(uid), { ...input, updatedAt: Timestamp.now() });
+      });
     },
     async transfer(index: number, version: unknown) {
       return db.runTransaction(async (tx) => {
