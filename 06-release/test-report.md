@@ -8,8 +8,8 @@
 
 - **Chưa đủ điều kiện phát hành v1.0.0.** Chưa chạy UAT, và bản trên web còn thiếu khoá Places, Maps nên chưa kiểm được xác minh địa điểm và bản đồ thật.
 - Lịch AI đã chạy với Gemini thật: 6 lịch từ 3 đến 7 ngày, mỗi lịch mất 3,3–10,9 giây.
-- Bản kiểm: commit [fd555c4](https://github.com/huukhanhh/LingoCraft-AI/commit/fd555c4), ngày 25/12/2026.
-- Test tự động: 209/209 đạt, thêm 34/34 trên Firebase Emulator.
+- Bản kiểm: commit [68bcdb3](https://github.com/huukhanhh/LingoCraft-AI/commit/68bcdb3), ngày 25/12/2026.
+- Test tự động: 220/220 đạt, thêm 35/35 trên Firebase Emulator.
 - 136/137 AC trong phạm vi đạt trên môi trường giả lập. AC còn lại chờ PO chọn kênh hỗ trợ.
 - 35 lỗi đã ghi nhận, đều đã sửa và kiểm lại.
 
@@ -27,7 +27,7 @@
 | Máy kiểm thử, 24/12/2026 | Đối chiếu AC, đo giao diện | Chromium, 360, 390 và 1280 px; Firebase Emulator; AI, Places, Maps, email là bản giả |
 | Web thật [trekmate-web-chi.vercel.app](https://trekmate-web-chi.vercel.app), API [trekmate-eight.vercel.app](https://trekmate-eight.vercel.app/api/v1/health) | Health, bundle, form hồ sơ khi đã đăng nhập (commit 884bfd8); lịch AI với Gemini thật (commit 91b3c97, acb271d); sửa thông tin chuyến, dùng lại lịch AI đã tạo (commit fd555c4) | Chrome. Đăng ký nhận OTP và đăng nhập đã chạy với hộp thư thật ở bản trước PR #16, chưa thử lại trên bản hiện tại |
 
-Vai trò người kiểm: Tester. Các đợt đối chiếu AC chạy trên commit 97f1e39, 2a89575 và 1aa8ec0; phần sửa sau đó được kiểm lại theo từng lỗi, không đi lại toàn bộ AC trên commit fd555c4. Đợt kiểm bổ sung trên commit 0113515 đi thử bằng trình duyệt US-AUTH-03-AC03…05, US-BUDGET-01-AC02, US-BUDGET-05-AC05, US-COLLAB-01-AC05 và AC06.
+Vai trò người kiểm: Tester. Các đợt đối chiếu AC chạy trên commit 97f1e39, 2a89575 và 1aa8ec0; phần sửa sau đó được kiểm lại theo từng lỗi, không đi lại toàn bộ AC trên commit 68bcdb3. Đợt kiểm bổ sung trên commit 0113515 đi thử bằng trình duyệt US-AUTH-03-AC03…05, US-BUDGET-01-AC02, US-BUDGET-05-AC05, US-COLLAB-01-AC05 và AC06.
 
 ## 3. Kết quả tự động
 
@@ -35,11 +35,11 @@ Vai trò người kiểm: Tester. Các đợt đối chiếu AC chạy trên com
 |---|---:|---:|---:|
 | `packages/shared` | 16 | 16 | 0 |
 | `apps/api` | 99 | 99 | 0 |
-| `apps/web` | 94 | 94 | 0 |
-| **Tổng** | **209** | **209** | **0** |
-| Firebase Emulator | 34 | 34 | 0 |
+| `apps/web` | 105 | 105 | 0 |
+| **Tổng** | **220** | **220** | **0** |
+| Firebase Emulator | 35 | 35 | 0 |
 
-CI: [lần chạy trên fd555c4](https://github.com/huukhanhh/LingoCraft-AI/actions/runs/51631873141).
+CI: [lần chạy trên 68bcdb3](https://github.com/huukhanhh/LingoCraft-AI/actions/runs/51709587125).
 
 ## 4. Phủ AC
 
