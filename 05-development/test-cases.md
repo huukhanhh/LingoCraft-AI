@@ -91,6 +91,17 @@ Loại: **U** unit · **I** integration API (phụ thuộc giả) · **E** integ
 | TC-AUTH-01-17 | US-AUTH-01, FR-03 | Tay | Chromium 390 px với Emulator: mở `/app/trips` chưa đăng nhập → AUTH-01; pending mở `/app/trips` → AUTH-03; xác minh → USER-01; Đăng xuất; sai mật khẩu báo chung; đăng nhập lại → USER-01 (23/12/2026, Claude Code thay Thành viên 1) | — | ✅ |
 | TC-AUTH-01-18 | AUTH-01 | C | Mật khẩu ẩn sẵn; Hiện / Ẩn không gửi form, không mất dữ liệu | `apps/web/test/login-page.test.tsx` | ✅ |
 | TC-AUTH-05-04 | US-AUTH-05-AC01, DEF-07 | C | Mở thẳng AUTH-05 không có lý do → AUTH-01, không báo nhầm đã bị khoá | `apps/web/test/login-page.test.tsx` | ✅ |
+| TC-AUTH-05-10 | DEF-36 | C | Từng active rồi mất phiên → ended và hướng dẫn đăng nhập lại | `apps/web/test/require-active.test.tsx` | ✅ |
+| TC-AUTH-05-11 | DEF-36 | C | Chủ động đăng xuất, kể cả từ tab khác → đăng nhập | `apps/web/test/require-active.test.tsx` | ✅ |
+| TC-AUTH-05-12 | DEF-36 | C | Chưa từng có phiên → đăng nhập | `apps/web/test/require-active.test.tsx` | ✅ |
+| TC-AUTH-05-13 | DEF-36 | C | Chỉ báo ended một lần khi mở vùng riêng | `apps/web/test/require-active.test.tsx` | ✅ |
+| TC-AUTH-05-14 | DEF-36 | C | Mở lời mời khi mất phiên → giữ đường dẫn sau đăng nhập | `apps/web/test/require-active.test.tsx` | ✅ |
+| TC-AUTH-05-15 | DEF-36 | C | expired và locked giữ nội dung riêng, không báo ended lần nữa | `apps/web/test/require-active.test.tsx` | ✅ |
+| TC-AUTH-05-16 | DEF-36 | C | Mất mạng khi gọi /me → cho thử lại và giữ cờ phiên | `apps/web/test/require-active.test.tsx` | ✅ |
+| TC-AUTH-05-17 | DEF-39 | C | Chờ 7.999 ms chưa báo, đủ 8 giây có thông báo cho trình đọc màn hình và nút Thử lại. Dữ liệu về thì vào trang | `apps/web/test/require-active.test.tsx` | ✅ |
+| TC-AUTH-05-18 | DEF-39 | C | Hồ sơ trả nhanh → không xuất hiện thông báo muộn | `apps/web/test/require-active.test.tsx` | ✅ |
+| TC-AUTH-05-19 | DEC-25 | C | Hai số tiền 12 chữ số không ngắt dòng và có thể xếp dọc | `apps/web/test/stay-budget.test.tsx` | ✅ |
+| TC-AUTH-05-20 | DEF-36 | C | Tải lại khi đang chuyển sang màn thông báo → vẫn thấy lý do mất phiên | `apps/web/test/require-active.test.tsx` | ✅ |
 | TC-AUTH-08-01…04 | FR-33, DEC-18 | I, U | `POST /auth/google`: phiên Google lần đầu thì kích hoạt; phiên không phải Google 403; không xin được OTP; chỉ tin email Google đã xác minh | `apps/api/test/google.test.ts` | ✅ |
 | TC-AUTH-08-05 | DEC-18 | I | `GET /me` đánh dấu email đã xác minh cho tài khoản cũ; lỗi thì vẫn trả hồ sơ | `apps/api/test/me.test.ts` | ✅ |
 | TC-AUTH-08-06…08 | FR-33, DEC-18 | E | Email mới có hồ sơ, claim active, không đổi vai trò Admin; tài khoản dở dang bị thay, mật khẩu và phiên cũ hết hiệu lực; tài khoản đã xác minh vào đúng chỗ và giữ mật khẩu | `apps/api/test/emulator/google.emulator.test.ts` | ✅ |
@@ -251,6 +262,7 @@ Các nhóm dưới đây trỏ tới bài kiểm thử cụ thể. Một bài t�
 | 25/12/2026 | Rời chuyến và mời thành viên ra (`feat/roi-chuyen`, DEC-24) | `npm run lint && npm run typecheck && npm test && npm run build`, `npx prettier --check .`, `npm run test:emulator` | Lint, format, typecheck, build xanh. Test: shared 16/16, api 139/139, web 154/154 (tổng 309/309); Emulator 62/62 |
 | 25/12/2026 | DEC-24 sau review PR #54 và ghép `32ad4a6` | `npm ci`, lint, typecheck, test, build, format:check, test:emulator (Java 21, cổng 18081) | Đạt 331/331 (shared 16, API 139, web 176) và 67/67 Emulator. Chrome 360 và 1280 px, tên đầy đủ, mời ra có thông báo và focus, tự rời khi phản hồi DELETE trễ 4,5 giây không hiện 403. |
 | 25/12/2026 | Task 5 (DEC-25, TC-STAY-01) | `npm ci`, lint, typecheck, test, build, format:check, test:emulator (Java 21, Firestore 18081) | Đạt 344/344 (shared 20, API 139, web 185), Emulator 67/67. Chrome 360 và 1280 px, 4 người, 2 đêm, hạn mức lưu trú 3.000.000 ₫. Sau khi nhập chi phí lưu trú 600.000 ₫ rồi quay lại, mức nhóm giảm từ 1.500.000 xuống 1.200.000 ₫ và mỗi người từ 375.000 xuống 300.000 ₫ mỗi đêm. |
+| 25/12/2026 | Task 6 (DEF-36, DEF-39) | `npm ci`, lint, typecheck, test, build, format:check, test:emulator (Java 21, Firestore 18081) | Đạt 356/356 (shared 20, API 139, web 197), Emulator 67/67. Chrome 360 và 1280 px với Firebase Emulator, trì hoãn accounts:lookup và khoá tài khoản rồi tải lại. Ở 320 và 360 px, 499.999.999.000 ₫ và 124.999.999.000 ₫ xếp dọc, không ngắt số hay tràn ngang. Chrome 360 px, khoá tài khoản sau khi trang Lưu trú hiện dữ liệu rồi tải lại → 6/6 lần thấy ended. Khi khoá ngay lúc trang còn tải và lập tức reload, 2/6 lần thấy ended, 4/6 về đăng nhập. Trong 3/4 lần về đăng nhập, Chrome ghi nhận điều hướng locked trước reload (đã vào locked thì phải xoá cờ). Một lần chưa xác định được màn trước reload. |
 
 SMTP, Gemini, Nominatim và ảnh bản đồ dùng dữ liệu hoặc dịch vụ mô phỏng. Đã kiểm tra cả trường hợp bản đồ không tải được. Chưa gửi thư thật, đo chất lượng lịch AI thật, xác minh QR bằng ngân hàng, deploy hay UAT.
 
